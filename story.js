@@ -33,10 +33,18 @@ const NOTES = {
   mizrach: ['Mizrach', 'History', 'Mizrach means east, and it comes from the word for the sun’s shining out. In Europe Jews traditionally pray facing east, towards Jerusalem, and many homes hang a decorated sign with this word on the eastern wall.'],
   mob: ['The night of the lamp', 'Our story', 'We made this night up. No mob met a clay man in 1590. But the fear was real: Jews in Prague were attacked in 1389, when much of the community was killed, and expelled from the city in the 1540s and again in 1557.'],
   stb: ['Bartolomějská Street', 'History', 'The Czechoslovak secret police, the StB, had offices and cells in Bartolomějská Street in Prague. Václav Havel was among those held there.'],
+  files: ['Making room', 'History', 'When the regime fell, the secret police burned and shredded files. It began in the last week of November 1989, and a general’s order followed on 1 December. In our story they start two weeks early. Much was lost for good, but many registers survived, and they show which files once existed.'],
+  kinder: ['The children’s trains', 'History', 'Between March and August 1939, trains took 669 mostly Jewish children from Prague to Britain, organised by Nicholas Winton, Doreen Warriner, Trevor Chadwick and others. Many children on the transports to Britain wore a numbered label. The last train to get through left Prague on 2 August. Another was due on 1 September, the day the war began, and those children never reached Britain. Most of the parents were murdered. The Stein family is our invention.'],
+  terezin: ['Terezín', 'History', 'From November 1941 the Germans used this fortress town north of Prague as a ghetto. From there trains went on “to the East”, to ghettos, killing sites and camps, most of them in the end to Auschwitz. The words on the paperwork did not say what they meant.'],
+  nikolsburg: ['Mikulov, or Nikolsburg', 'History', 'A border town in South Moravia, and for centuries one of the great Jewish communities of the region. Rabbi Loew was rabbi there for about twenty years before he came to Prague. Germany took the town in October 1938, after the Munich agreement. Most of its Jews fled, many only as far as the next town the Germans would take. More than three hundred of them were murdered.'],
+  neptune: ['Chests in a lake', 'History', 'In 1964 the Czechoslovak secret police sank chests in Černé jezero, the Black Lake, and had them found in front of television cameras. They held blank paper. The Nazi documents shown to the press afterwards had come from Moscow, and were meant to embarrass West Germany. It was called Operation Neptune. An officer who worked on it, Ladislav Bittman, described it after he defected.'],
+  prints: ['Cover the names', 'History', 'People who compare fingerprints for a living can be swayed by what they already expect. In tests, experts shown the same pair of prints with a different story attached sometimes changed their minds. Hiding the names is good practice.'],
+  border: ['Villages that were wiped out', 'History', 'After 1948 the strip along Czechoslovakia’s western and southern border was closed with wire and guards, and in the 1950s more than a hundred emptied villages inside it were demolished. The report on page forty and the village in it are our invention.'],
   invented: ['What we made up', 'Our story', 'Adam, his father, Judith, Lila, Růžena, the captain and the Keeper are invented. So are number 17, the clay seal, the door below it and the five clay pieces. The inscription on the rabbi’s tomb in this game is shortened, and the year on the real one never needed Adam’s help.']
 };
 
 const ITEMS = {
+  passport: { name: 'Passport', look: () => say('adam', 'Mine again. I could be home by tonight.') },
   toe: { name: 'Clay toe', look: () => talk('adam', 'East, and three strokes. It’s still damp.', 'adam', 'I have carried stranger things. No, I haven’t.') },
   notebook: { name: 'Father’s notebook', look: () => talk('father', '“Truth stands on three legs: the first, the middle and the last.”', 'father', '“Remove the first and what is left is dead.”', 'adam', f.under ? 'The three ringed letters. First, middle, last.' : 'He wrote like that. Shopping lists, too.') },
   package: { name: 'Package', look: () => talk('adam', 'My name, in Father’s handwriting. No note. I’ll open it at the worktable.') },
@@ -101,11 +109,11 @@ const LOST = [['machine', 'Somebody’s voice'], ['knife', 'Something still wet'
 const found = id => (f.found || []).includes(id), allFound = () => LOST.every(l => found(l[0]));
 async function find(id, ...lines) {
   if (found(id)) return talk('adam', lines[lines.length - 1]); f.found = [...(f.found || []), id]; f.hintN = 0; sfx.snap(); drawList(); for (let i = 0; i < lines.length; i++) { const l = lines[i]; await (Array.isArray(l) ? say(l[0], l[1]) : say('adam', l)); }
-  if (allFound()) await talk('adam', 'That’s everything they left. None of it is what they came for.', 'adam', 'He used to hide my birthday present and draw me a clue. It only ever made sense from one place in the room.', 'adam', 'His chair.');
+  if (S.room === 'study' && allFound()) await talk('adam', 'That’s everything they left. None of it is what they came for.', 'adam', 'He used to hide my birthday present and draw me a clue. It only ever made sense from one place in the room.', 'adam', 'His chair.');
 }
-const drawList = () => { const on = S.room === 'study' && !f.notebook; body.classList.toggle('search', on); if (on) $('list').replaceChildren(...LOST.map(([id, l]) => { const e = document.createElement('li'); e.textContent = l; e.className = found(id) ? 'got' : ''; return e; })); };
+const drawList = () => { const L = S.room === 'archive' ? ABSENT : LOST, on = S.room === 'study' ? !f.notebook : S.room === 'archive' && !f.deal; body.classList.toggle('search', on); if (on) $('list').replaceChildren(...L.map(([id, l]) => { const e = document.createElement('li'); e.textContent = l; e.className = found(id) ? 'got' : ''; return e; })); };
 const LOOK = ['desk', 'shelf', 'door'];
-async function turn(d) { const a = S.room === 'office' ? ['judith', 'bench'] : LOOK; await lookTo(a[(a.indexOf(f.dir) + d + a.length) % a.length], d); }
+async function turn(d) { const a = { office: ['judith', 'bench'], archive: ['captain', 'files', 'table'] }[S.room] || LOOK; await lookTo(a[(a.indexOf(f.dir) + d + a.length) % a.length], d); }
 async function lookTo(to, d) { S.pan = { from: f.dir, to, d, t0: G.t }; A.hiss(.25, 500, .12); await wait(calm ? 60 : 460); S.pan = null; f.dir = to; }
 async function toStudy() {
   await fade(1); await card('Cambridge', 'The last train. The police have gone, and taken their tape with them, more or less.'); f.dir = 'door'; enter('study', 192, 190, 1); await uncard(); await fade(0);
@@ -266,9 +274,73 @@ async function takePassport() {
   sfx.brush(); await talk('tell', 'He reads every page of it, the empty ones too. Then he puts it inside his own coat.', 'adam', 'My flight is at ten.', 'captain', 'It was.');
   await talk('captain', 'We opened your parcel before you did. Your father’s page sent us up a ladder. Eleven men in the attic of a synagogue, all night. We found a pigeon.', 'captain', 'So he was hiding something, and it is not there. Find it, and you may go home.', 'adam', 'And if I can’t?', 'captain', 'Then you will see Prague in the spring. People pay for that.', 'captain', 'Your pocket is dripping.');
   f.toeTold = await choose([['It’s a toe.', 'truth'], ['A stone, from the cemetery.', 'lie'], ['Say nothing.', 'none']]);
-  await talk('captain', { truth: 'My superiors would ask whose. I write: “one toe-shaped stone”.', lie: 'One leaves stones there, Doctor. One does not take them. I write: “one toe-shaped stone”.', none: 'Good. You are learning. I write: “one toe-shaped stone”.' }[f.toeTold], 'captain', 'Nine o’clock. Bartolomějská Street. They will know your name.'); learn('stb'); learn('invented');
-  await wait(400); await fade(1, 900); unstill();
-  $('card').innerHTML = '<b>End of act one</b><p></p><p></p><button>Back to title</button> <button>Read the field notes</button>'; const p = $('card').querySelectorAll('p'); p[0].textContent = 'He came for two days. He has a toe, a direction, and no passport.'; p[1].textContent = `Field notes found: ${f.notes.length} of ${Object.keys(NOTES).length}. To be continued.`; $('card').classList.add('on', 'end'); f.done = 1; $('card').querySelectorAll('button')[1].onclick = e => { e.stopPropagation(); openNotes(); }; save(); try { localStorage.removeItem(SAVE); } catch { }
+  await talk('captain', { truth: 'My superiors would ask whose. I write: “one toe-shaped stone”.', lie: 'One leaves stones there, Doctor. One does not take them. I write: “one toe-shaped stone”.', none: 'Good. You are learning. I write: “one toe-shaped stone”.' }[f.toeTold], 'captain', 'Nine o’clock. Bartolomějská Street. They will know your name.'); learn('stb');
+  await wait(400); await fade(1, 900); unstill(); f.done = 1; await toArchive();
+}
+
+// ---- chapter seven: the police archive -------------------------------------------
+const ABSENT = [['page', 'A page'], ['face', 'A photograph'], ['box', 'A box'], ['name', 'A name']];
+async function toArchive() {
+  await card('End of act one', 'He came for two days. He has a toe, a direction, and no passport.', 3600); await uncard(); await card('Friday, 10 November', 'Bartolomějská Street, nine o’clock. They kept him in the corridor until it was dark.', 3200);
+  f.lit = 0; f.hintN = 0; f.dir = 'captain'; enter('archive', 192, 190, 1); await uncard(); await fade(0); save();
+  await talk('captain', { truth: 'You told me it was a toe. I have thought about it all day. I believe you.', lie: 'You told me it was a stone from the cemetery. I had a man count the stones. He was wet, and he was angry, and none was missing.', none: 'Last night you said nothing. I have had all day to decide what you meant by it.' }[f.toeTold] || 'Doctor Stone. You came. Most people do.');
+  await talk('captain', 'Your father has a file. Forty pages, twenty-five years. My colleagues read it and saw a fool.', 'captain', 'You read paper for a living. Tell me what you see.', 'adam', 'I mend paper. I don’t inform on it.', 'captain', 'Forty pages, Doctor. Then perhaps your passport.');
+  await talk('adam', 'Somebody has tidied in here, and lately. I know tidying when I see it.', 'adam', 'So: not what’s here. What isn’t.'); learn('files');
+}
+async function absent(id, ...lines) {
+  const was = found(id); await find(id, ...lines); if (was || !ABSENT.every(l => found(l[0]))) return;
+  await talk('adam', 'A page, a photograph, a box and a name. All gone in the same week.', 'adam', 'Now I know what to ask for.');
+}
+async function doCaptain() {
+  if (f.free) return passportBack();
+  if (!ABSENT.every(l => found(l[0]))) {
+    const c = await choose([['What are you looking for?', 'what'], ['Why is everything being shredded?', 'why'], ['I’ll go on reading.', 'bye']]);
+    if (c === 'what') await talk('captain', 'What he was hiding. For twenty-five years I have known that there was something. It is like a stone in the shoe.'); if (c === 'why') await talk('captain', 'We are making room.', 'adam', 'What for?', 'captain', 'That is what everyone upstairs would like to know.'); return;
+  }
+  if (!f.deal) {
+    await talk('adam', 'Page thirteen. A box that stood between 1969 and 1971. The photograph from that wall. And a card for somebody called Stein.', 'captain', 'I asked you to read what is there.', 'adam', 'What isn’t there was easier to read.');
+    await talk('captain', 'Nineteen years I have waited for somebody to say that.', 'captain', 'Thirteen is in the basket, with everything else. Tell me what it says, and I will find the box.'); f.deal = 1; return;
+  }
+  if (!f.p13) return say('captain', 'The basket, Doctor. I would help, but I am officially destroying it.');
+  if (!f.ears) return say('captain', 'The box is open. I am looking out of the window.');
+}
+async function doBasket() {
+  if (f.p13) return say('adam', 'The rest of it is coal and minutes.'); if (!found('page')) return say('adam', 'Shredded paper. Somebody’s been busy. I’d need to know what I was looking for.'); if (!f.deal) return say('adam', 'Page thirteen will be in there. But I’m being watched, very politely. I’d better ask.');
+  await say('adam', 'Three sheets went through together, and somebody stirred.'); await shredded(); await still('boy'); await wait(900);
+  await talk('adam', 'A children’s transport. Prague to London, 1939.', 'adam', 'Stein. Fifteen years old. From Nikolsburg. Label number 152.', 'adam', 'There’s a label in his trunk, with a number on it. I thought it was from a cloakroom.'); learn('kinder');
+  await talk('captain', 'Parents: no visas. It is at the bottom.', 'adam', 'And afterwards?', 'captain', 'Father, mother, one sister. Hana, eleven. To Terezín, December 1941. The next year, transported.', 'adam', 'Where?', 'captain', 'East.'); await wait(900);
+  await talk('tell', 'Adam’s hand goes to his pocket, and comes out again.', 'adam', 'He told me he was born in Hendon.', 'adam', 'I asked him once why there were no pictures of his side. He changed the subject.'); learn('terezin'); learn('nikolsburg'); unstill(); f.p13 = 1; save();
+  await ringBack(); await fade(1); await card('Monday, 13 November', 'He has read thirty-one pages. He has not made a joke since Friday.', 3000); f.dir = 'captain'; enter('archive', 192, 190, 1); await uncard(); await fade(0);
+  await say('captain', f.gift === 'scotch' ? 'There is a little left in your bottle, Doctor. No? No. I will leave it here.' : 'I have been playing your cassette. It is a sad thing to put on a second side.'); await say('captain', 'I found your box.');
+}
+async function ringBack() {
+  await talk('captain', 'A man telephoned your hotel. Three times. No name. He said you would know him by the draught.', 'adam', 'The Keeper.');
+  f.rang = await choose([['Ring him back.', 1], ['Not now. Go on reading.', 0]]);
+  if (f.rang) { sfx.dial(); await wait(1500); await talk('keeper', 'You are reading his file.', 'adam', 'It’s the first thing he’s ever told me.', 'keeper', 'Then stop. What he did, he did so that nobody would look. You are looking. Go home.', 'adam', 'They have my passport.', 'keeper', 'That is not why you are still there.', 'tell', 'The line closes.'); await say('captain', 'I did not listen. I say this for politeness.'); }
+  else await talk('adam', 'He’ll still be there tomorrow.', 'captain', 'People say this.');
+}
+async function doEars() {
+  if (f.ears) return say('adam', 'One of them is his. In both senses.');
+  await talk('captain', 'We took this from your father at the airport, in 1970. He wept. It was very convincing.', 'adam', 'There are two ears.', 'captain', 'Yes. One expert told us the left is real. Another told us the right. We promoted them both.');
+  await readEars(); let c, no = 0; while ((c = await choose([['The left one is real.', 'l'], ['The right one is real.', 'r'], ['They’re both fakes.', 'b']])) !== 'r') { no++; await say('adam', c === 'l' ? 'No. Those even cracks are an oven’s work. That’s the fake.' : 'No. You can’t fake a crack like the one on the right. You can only wait for it.'); }
+  await talk('adam', 'The right one is real. The left was made in an afternoon, by somebody very good.', 'adam', 'And he left a thumb on it.', 'captain', 'We have a cabinet full of thumbs.', 'adam', 'Then cover the names. If I know whose they are, I’ll see what I expect to see.');
+  await matchPrint(); await wait(300); await talk('tell', 'The captain takes his finger off the name.', 'adam', 'Stone.', 'adam', 'It’s his. That’s my father’s thumb.'); await wait(700);
+  await talk('adam', 'He wasn’t fooled by the fakes. He made them.', 'adam', 'He made them, and stood up in front of two hundred people, and waited to be caught.', 'captain', 'Yes.', 'adam', 'You knew.', 'captain', 'I have read liars for twenty-five years. He is the only one I would have paid to read.'); learn('prints');
+  await still('men'); await wait(900); await talk('captain', 'This did not fall off the wall. I took it down. 1964. The policeman is me.', 'adam', 'He’s looking away.', 'captain', 'He always did. That summer my service sank some chests in a lake and found them again, for the cameras. It was crude work. Afterwards they wanted somebody with taste.', 'adam', 'He forged for you.', 'captain', 'For nineteen years I have asked myself what we paid him with. It was not money.'); learn('neptune'); unstill();
+  await talk('adam', 'Nineteen years I’ve been ashamed of him, for the wrong thing.'); await still('earback'); await wait(700); await talk('adam', 'The real one has marks on the back, like the other. Tzafon. North. And five strokes.', 'captain', 'North. I write it down. I do not write down that I understand it.'); unstill(); f.ears = 1; save();
+  await fade(1); await card('Wednesday, 15 November', 'Page thirty-nine.', 2600); f.free = 1; f.dir = 'captain'; enter('archive', 192, 190, 1); await uncard(); await fade(0); await passportBack();
+}
+async function passportBack() {
+  if (!has('passport')) { sfx.brush(); await talk('tell', 'The captain puts a British passport on the desk and slides it across with one finger.', 'captain', 'You have told me more in five days than the file did in twenty-five years. Go home, Doctor.', 'adam', 'What will you write?', 'captain', 'That you found nothing. It is nearly true.'); give('passport'); }
+  const c = await choose([['Thank you. Good night.', 'go'], ['Could I just see page forty?', 'forty']]);
+  if (c === 'go') { sfx.latch(); await wait(900); await talk('tell', 'He gets as far as the door. His hand is on it.', 'adam', 'You said forty pages.', 'captain', 'Did I?', 'adam', 'I’ve read thirty-nine.', 'adam', 'Could I just see page forty?'); }
+  await wait(500); await say('captain', 'You were free, Doctor. I want you to remember that I said so.'); f.forty = c; await still('page40'); await wait(1200);
+  await talk('adam', '“Village demolished. Ground mined. Subsoil collapsing. Entry forbidden.”', 'adam', 'A border village that isn’t there any more. It’s a perfectly ordinary report.', 'adam', 'It’s perfect. Nobody in this building writes a perfect report.');
+  await talk('adam', 'Look at the sevens. Crossed, with a little hook. They’re on every clue he ever drew me.', 'adam', 'He made this too.', 'captain', 'Every five years somebody must go and confirm it. Those are my signatures.', 'adam', 'And what did you find there?', 'captain', 'I never went. I wrote that I had.'); learn('border');
+  await talk('adam', 'He didn’t forge it to hide himself. He forged it to hide a village.', 'adam', 'Břeclav district. Where is that?', 'captain', 'The border. The nearest town is Mikulov. In German one says Nikolsburg.'); await wait(900); await talk('adam', 'There’s a morning train, I expect.', 'captain', 'I did not hear that. Ten past seven.'); await fade(1, 900); unstill(); learn('invented'); f.end = 7; save(); await endCard();
+}
+async function endCard() { // the save stays, so the next chapter can go on from here
+  $('card').innerHTML = '<b>End of chapter seven</b><p></p><p></p><button>Back to title</button> <button>Read the field notes</button>'; const p = $('card').querySelectorAll('p'); p[0].textContent = 'He has his passport back. He is going the other way.'; p[1].textContent = `Field notes found: ${(f.notes || []).length} of ${Object.keys(NOTES).length}. Your game is saved here. To be continued.`; $('card').classList.add('on', 'end'); $('card').querySelectorAll('button')[1].onclick = e => { e.stopPropagation(); openNotes(); };
   await new Promise(r => $('card').querySelector('button').onclick = e => { e.stopPropagation(); r(); }); $('card').classList.remove('on', 'end'); await toTitle();
 }
 
@@ -317,6 +389,19 @@ const SPOTS = {
     { id: 'book', name: 'The end of its tongue', x: 64, y: 100, w: 28, h: 42, when: () => f.dir === 'chair' && !f.notebook, act: takeBook },
     { id: 'stand', name: 'Stand up', edge: 1, bare: 1, x: 250, y: 176, w: 100, h: 40, when: () => f.dir === 'chair', act: () => lookTo('door', 1) },
     { id: 'exit', name: 'Door', ...AT.exit, bare: 1, act: leaveStudy }
+  ],
+  archive: [
+    { id: 'left', name: 'Turn left', edge: -1, bare: 1, x: 0, y: 60, w: 24, h: 96, act: () => turn(-1) },
+    { id: 'right', name: 'Turn right', edge: 1, bare: 1, x: 360, y: 60, w: 24, h: 96, act: () => turn(1) },
+    { id: 'captain', name: 'The man in the hat', ...on('captain', 56, 50, 118, 112), bare: 1, act: doCaptain },
+    { id: 'ears', name: 'Evidence box', x: 196, y: 138, w: 48, h: 36, bare: 1, when: () => f.dir === 'captain' && f.p13, act: doEars },
+    { id: 'window', name: 'Window', ...on('captain', 284, 0, 62, 112), act: () => talk('adam', 'Bars, and behind the bars, rain.', 'adam', 'Somebody across the street is packing a typewriter into a car.') },
+    { id: 'box', name: 'Shelf', ...on('files', 84, 90, 34, 26), act: () => absent('box', 'Boxes for 1968, 1969, 1971. And between them a clean square in the dust.', 'So there was a 1970. That’s the year he was laughed out of his job.') },
+    { id: 'face', name: 'Bare wall', ...on('files', 168, 28, 40, 40), act: () => absent('face', 'A pale patch, and a nail that’s still bright.', 'Somebody took a photograph down this week, and didn’t think of the wall.') },
+    { id: 'name', name: 'Card drawer', ...on('files', 207, 144, 76, 40), act: () => absent('name', '“Stone: see Stein.” And there is no card for Stein.', 'They took the card, and forgot the one that points to it.', 'Who’s Stein?') },
+    { id: 'page', name: 'Father’s file', ...on('table', 86, 86, 118, 56), act: () => absent('page', 'Eleven. Twelve. Fourteen.', 'Every page is numbered by hand. Whoever took thirteen hoped that nobody would count.') },
+    { id: 'basket', name: 'Waste basket', ...on('table', 274, 120, 92, 92), act: doBasket },
+    { id: 'exit', name: 'Steel door', ...on('table', 226, 0, 130, 110), act: () => say('adam', 'There’s a man outside it with a chair and a newspaper. He’s been on the same page since I came.') }
   ],
   office: [
     { id: 'left', name: 'Turn left', edge: -1, bare: 1, x: 0, y: 60, w: 24, h: 96, act: () => turn(-1) },
@@ -375,6 +460,11 @@ function goal() {
     const id = LOST.find(l => !found(l[0]))[0], n = f.hintN = Math.min(3, (f.hintN || 0) + 1), H = { machine: ['Something here wants to talk.', 'It’s on the desk, right of the middle. There’s a red light.'], knife: ['His hands were covered in clay. So where is it?', 'Near the front edge of the desk, just below the answering machine.'], drawer: ['Somebody took something from the desk.', 'Below the desktop, on the right.'], gap: ['Four thousand books, and one of them isn’t there.', 'Look along the bookcase for a dark slot.'], cup: ['He wasn’t alone.', 'Over by the fire. Look along the mantelpiece.'], tag: ['Something here belonged to a child, and not to me.', 'In the corner between the door and the fire.'] }[id];
     if (n === 3) S.lit = id; return n < 3 ? H[n - 1] : 'There. I can see it from here.' + (AT[id].when() ? '' : ' If I turn round.');
   }
+  if (r === 'archive') {
+    if (f.free) return 'My passport is on his desk. So is something else.'; if (f.p13) return 'The box on his desk.'; if (f.deal) return 'Page thirteen. The basket by the table.'; const id = ABSENT.find(l => !found(l[0]))?.[0]; if (!id) return 'I know what’s missing. He’s behind the desk.';
+    const n = f.hintN = Math.min(3, (f.hintN || 0) + 1), H = { page: ['Somebody took a page out of the file. The numbers will show it.', 'The file is on the table, under the lamp.'], face: ['Something used to hang in here.', 'Look at the bare wall between the shelves and the card cabinet.'], box: ['Boxes stand in order of year. Is every year there?', 'The shelves on the left, halfway up. One place is dark.'], name: ['A card can go missing. The card that points to it may not have.', 'The big cabinet. One drawer has been left open.'] }[id], v = { page: 'table' }[id] || 'files';
+    if (n === 3) S.lit = id; return n < 3 ? H[n - 1] : 'There. I can see it from here.' + (f.dir === v ? '' : ' If I turn round.');
+  }
   if (r === 'office') { if (f.ticket) return 'Home, then the airport.'; if (!f.jud) return 'I should give it all to Judith.'; if (!f.thumb) return 'The clay on her bench, behind me.'; if (!f.offer) return 'I found her three mistakes. Now she can take the seal.'; return f.clip && f.visa ? 'I’ve read her desk. She knows I have.' : 'The cutting and the envelope, on her desk.'; }
   if (r === 'studio' || r === 'hall') {
     if (!f.brushed) return 'The papyrus on my worktable won’t clean itself.'; if (!f.opened && !f.gotPkg) return 'Somebody rang. The front door is downstairs.'; if (!f.gotPkg) return 'There’s a package on the step.'; if (!f.called) return 'I should ring Father. The telephone is under the window.'; if (!f.notebook) return 'His rooms in Cambridge. There’s a late train. The door.'; if (!f.seal) return 'Now the package, at my worktable.'; if (!f.under) return 'Something is showing through the tear in the page Father sent.'; if (!f.ticket) return 'Take it all to Judith, at the museum. The door.'; if (!f.packed) return 'One gift for the East: the Scotch or the Walkman. Then the door.'; return 'Time to leave for Prague.';
@@ -392,7 +482,7 @@ async function newGame() {
     await talk('adam', 'Everything has its place. Every tool, every box, every hour.', 'adam', 'It’s other people who don’t.'); unstill(); pose(null, 0);
   });
 }
-function resume(d) { if (!d || !d.room || !ROOMS[d.room] || d.room === 'title') return false; A.init(); S.f = d.f || {}; S.inv = d.inv || []; S.prologue = 0; $('title').hidden = true; body.classList.remove('atTitle'); enter(d.room, d.x, d.y, 1); return true; }
+function resume(d) { if (!d || !d.room || !ROOMS[d.room] || d.room === 'title') return false; A.init(); S.f = d.f || {}; S.inv = d.inv || []; S.prologue = 0; $('title').hidden = true; body.classList.remove('atTitle'); enter(d.room, d.x, d.y, 1); if (f.end) script(async () => { G.fade = G.fadeTo = 1; await endCard(); }); return true; }
 $('bNew').onclick = e => { e.stopPropagation(); if (!G.busy) newGame(); };
 $('bCont').onclick = e => { e.stopPropagation(); resume(load()); };
 $('bNotes').onclick = () => { A.init(); openNotes(); }; $('bClose').onclick = () => $('notes').close();

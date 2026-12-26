@@ -212,7 +212,7 @@ function frame(t) {
       stepHero(dt); const all = (S.hideHero || room.look ? npcs : [...npcs, hero]).slice().sort((a, b) => a.y - b.y); for (const o of all) person(o);
       if (room.front) cv.drawImage(room.front(), 0, 0); if (room.rain) rain(cv, t, 110, .42);
       nearest();
-      if (!G.busy) hotspots().forEach((h, i) => { if (S.room === 'study' && !(h.bare || S.lit === h.id && !(S.f.found || []).includes(h.id))) return; if (h.edge) return; const k = (t * .55 + i * .37) % 1; if (k < .3) { const x = (h.gx ?? h.x + h.w / 2) | 0, y = (h.gy ?? h.y + h.h / 2) | 0, r = k < .1 || k > .2 ? 1 : 2; cv.fillStyle = '#fff3bf'; cv.fillRect(x - r, y, r * 2 + 1, 1); cv.fillRect(x, y - r, 1, r * 2 + 1); } });
+      if (!G.busy) hotspots().forEach((h, i) => { if (['study', 'archive'].includes(S.room) && !(h.bare || S.lit === h.id && !(S.f.found || []).includes(h.id))) return; if (h.edge) return; const k = (t * .55 + i * .37) % 1; if (k < .3) { const x = (h.gx ?? h.x + h.w / 2) | 0, y = (h.gy ?? h.y + h.h / 2) | 0, r = k < .1 || k > .2 ? 1 : 2; cv.fillStyle = '#fff3bf'; cv.fillRect(x - r, y, r * 2 + 1, 1); cv.fillRect(x, y - r, 1, r * 2 + 1); } });
     }
   }
   if (G.fade !== G.fadeTo) { const d = (G.fadeV || 2) * dt * G.rate; G.fade += Math.sign(G.fadeTo - G.fade) * Math.min(d, Math.abs(G.fadeTo - G.fade)); }

@@ -314,6 +314,17 @@ Object.assign(THING, {
   },
   bench(g) { const T = THUMBAT; C(g, '#050506', T[0] + 1, T[1] + 3, 11, 5); P(g, '#6e5038', T[0] - 11, T[1] - 2, T[0] + 2, T[1] - 5, T[0] + 10, T[1] - 2, T[0] + 10, T[1] + 2, T[0] + 2, T[1] + 4, T[0] - 10, T[1] + 4); P(g, '#a57c57', T[0] - 10, T[1] - 2, T[0] + 1, T[1] - 5, T[0] + 8, T[1] - 3, T[0] - 2, T[1], T[0] - 10, T[1] + 1); L(g, '#4a3424', T[0] + 1, T[1] - 4, T[0] + 1, T[1]); R(g, '#c39a72', T[0] + 4, T[1] - 3, 4, 2); }
 });
+Object.assign(THING, {
+  captain(g) { // on his desk: a telephone, and later the box from 1970
+    P(g, '#050506', 306, 153, 336, 151, 341, 160, 308, 162); P(g, '#17171c', 308, 148, 332, 146, 337, 157, 306, 159); P(g, '#2b2c33', 304, 143, 311, 141, 330, 140, 337, 142, 336, 147, 328, 145, 312, 146, 305, 148); L(g, '#5a5d68', 306, 143, 334, 141); C(g, '#3a3b42', 321, 152, 5, 3); C(g, '#0c0c10', 321, 152, 2, 1);
+    if (S.f.p13) { P(g, '#060405', 198, 170, 246, 168, 250, 173, 202, 176); P(g, '#5a4029', 198, 152, 242, 149, 243, 168, 200, 172); P(g, '#7d5b3a', 198, 152, 242, 149, 238, 143, 203, 145); P(g, '#1a100a', 203, 151, 238, 148, 235, 145, 206, 146); R(g, '#a89f86', 212, 157, 17, 8); R(g, '#4b4538', 214, 160, 12, 1); R(g, '#4b4538', 214, 162, 8, 1); L(g, '#9a7348', 199, 153, 242, 150); }
+  },
+  files(g) {
+    P(g, '#050506', 86, 92, 114, 93, 114, 113, 86, 113); R(g, '#6d6553', 87, 112, 27, 1); for (let i = 0; i < 9; i++) R(g, '#4a4438', 87 + i * 3, 111, 2, 1); // the clean square where 1970 stood
+    for (let y = 34; y < 62; y++) for (let x = 172; x < 202; x++) R(g, _h(x, y) > .6 ? 'rgba(214,206,178,.2)' : 'rgba(214,206,178,.15)', x, y, 1, 1); R(g, '#c8c4b4', 187, 31, 1, 2); R(g, '#23252a', 188, 33, 1, 2);
+  },
+  table() { }
+});
 const THUMBAT = [192, 134];
 function chalk(g, v) { const p = CHALK[v]; for (let i = 0; i < p.length; i += 2) { const n = _h(p[i], p[i + 1]); if (n > .12) { g.fillStyle = v === 'chair' ? (n > .5 ? '#b9b7a4' : '#85846f') : n > .5 ? '#7d7c6c' : '#565648'; g.fillRect(p[i], p[i + 1], 1, 1); } } }
 function lookAt(g, d, t) { const im = ART['s_' + d]; if (im && im.width) g.drawImage(im, 0, 0); THING[d](g, t); }
@@ -323,5 +334,5 @@ ROOMS.office = {}; ROOMS.study = { look: 1, walk: [192, 190, 192, 190], outfit: 
     if (p) { const k = Math.min(1, (t - p.t0) / .44), e = k * k * (3 - 2 * k), x = Math.round(e * W); if (calm) { lookAt(g, k < .5 ? p.from : p.to, t); return; } for (const [d, o] of [[p.from, -p.d * x], [p.to, p.d * (W - x)]]) { g.save(); g.translate(o, 0); g.beginPath(); g.rect(0, 0, W, H); g.clip(); lookAt(g, d, t); g.restore(); } return; }
     lookAt(g, S.f.dir || 'door', t); if (S.f.dir !== 'chair' && !G.busy) { arrow(12, -1); arrow(370, 1); }
   } };
-Object.assign(ROOMS.office, ROOMS.study);
+ROOMS.archive = {}; Object.assign(ROOMS.office, ROOMS.study); Object.assign(ROOMS.archive, ROOMS.study);
 { const an = ROOMS.studio.anim; ROOMS.studio.anim = (g, t, S) => { an?.(g, t, S); frog(g, 359, 133, 1); }; }

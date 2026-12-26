@@ -256,11 +256,11 @@ const THUMB = (() => {
     }
     return made = { base, rel, on };
   }
-  return { X0, Y0, w, h, marks, get: () => made || build(), hit: (x, y) => { const i = Math.round(x) - X0, j = Math.round(y) - Y0; return i >= 0 && j >= 0 && i < w && j < h && !!THUMB.get().on[j * w + i]; } };
+  return { X0, Y0, w, h, marks, get: () => made || build(), hit(x, y) { const i = Math.round(x) - X0, j = Math.round(y) - Y0; return i >= 0 && j >= 0 && i < w && j < h && !!this.get().on[j * w + i]; } };
 })();
-function lightThumb(g, lx, ly) {
-  const { base, rel, on } = THUMB.get(), { X0, Y0, w, h, marks } = THUMB, im = g.getImageData(X0, Y0, w, h), d = im.data, v = marks.map(m => m.vis(lx, ly) * 1.5), z = new Float32Array(w * h);
-  for (let k = 0; k < z.length; k++) if (on[k]) z[k] = base[k] + rel[0][k] * v[0] + rel[1][k] * v[1] + rel[2][k] * v[2];
+function lightRelief(g, lx, ly, T) {
+  const { base, rel, on } = T.get(), { X0, Y0, w, h, marks } = T, im = g.getImageData(X0, Y0, w, h), d = im.data, v = marks.map(m => m.vis(lx, ly) * 1.5), z = new Float32Array(w * h);
+  for (let k = 0; k < z.length; k++) if (on[k]) { z[k] = base[k]; for (let n = 0; n < v.length; n++) z[k] += rel[n][k] * v[n]; }
   for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) {
     const k = j * w + i; if (!on[k]) continue; const x = i + X0, y = j + Y0, gx = (on[k + 1] ? z[k + 1] : z[k] - 3) - (on[k - 1] ? z[k - 1] : z[k] - 3), gy = (on[k + w] ? z[k + w] : z[k] - 3) - (on[k - w] ? z[k - w] : z[k] - 3);
     let nx = -gx / 2, ny = -gy / 2, nz = 1, n = Math.hypot(nx, ny, nz), Lx = lx - x, Ly = ly - y, Lz = 52 - z[k] * .5, l = Math.hypot(Lx, Ly, Lz); const lam = Math.max(0, (nx * Lx + ny * Ly + nz * Lz) / n / l), fall = Math.min(1.15, 118 / (l + 34));
@@ -269,32 +269,34 @@ function lightThumb(g, lx, ly) {
   }
   g.putImageData(im, X0, Y0);
 }
-async function readThumb() {
+function lampHunt(T, NOTE, o) { // drag the lamp, point at what shows; o: hint, hints, at (where the lamp must stand), shadow, cv
   const bg = cached('velvet', () => { const g = mk(); R(g, '#0a090c', 0, 0, W, H); for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x++) if (_h(x, y) > .8) R(g, _h(y, x) > .5 ? '#0f0d12' : '#070609', x, y, 1, 1); return g.canvas; });
-  const got = [], NOTE = { saw: ['The break isn’t a break. Those lines are perfectly even.', 'It was cut, with a steel saw, by a machine.'], crack: ['Clay that dries for four centuries cracks any way it likes.', 'These are all the same. This dried in an afternoon, in an oven.'], print: ['A fingerprint, beside the nail. Pressed in, once, quite hard.', 'He was careful everywhere else.'] };
-  const lamp = cached('thumbCv', () => mk().canvas), lg = lamp.getContext('2d'); let sig = '', drag = 0, miss = 0, busy = 0, done;
-  const point = async m => { if (busy || got.includes(m.id)) return; busy = 1; got.push(m.id); sfx.get(); tip(NOTE[m.id][0]); await wait(2600); if (done) return; tip(NOTE[m.id][1]); await wait(got.length === 3 ? 3000 : 900); busy = 0; if (got.length === 3 && !done) { done = 1; v.end(miss); } };
-  const next = () => THUMB.marks.find(m => !got.includes(m.id));
+  const got = [], n0 = T.marks.length;
+  const lamp = cached(o.cv, () => mk().canvas), lg = lamp.getContext('2d'); let sig = '', drag = 0, miss = 0, busy = 0, done;
+  const point = async m => { if (busy || got.includes(m.id)) return; busy = 1; got.push(m.id); sfx.get(); tip(NOTE[m.id][0]); await wait(2600); if (done) return; tip(NOTE[m.id][1]); await wait(got.length === n0 ? 3000 : 900); busy = 0; if (got.length === n0 && !done) { done = 1; v.end(miss); } };
+  const next = () => T.marks.find(m => !got.includes(m.id));
   const v = {
-    hint: 'Judith says it’s wrong in three places. Drag the lamp around the clay, then tap whatever shows.', kh: 'Keys: arrows move the lamp, E points at what you see.', lx: 206, ly: 34, got,
+    hint: o.hint, kh: 'Keys: arrows move the lamp, E points at what you see.', lx: o.start?.[0] ?? 206, ly: o.start?.[1] ?? 34, got,
     stage: () => next()?.id,
-    hints: s => ({
-      saw: ['Light from above flattens everything. Bring it in from the edges and watch the broken end, on the left.', 'Some marks run sideways. Those only throw a shadow when the lamp is straight above or straight below them.', 'Drag the lamp to the bottom left corner, just below the broken end. Then tap the broken end.'],
-      crack: ['Watch the middle of the thumb while you move the lamp from one side to the other.', 'These marks run up and down, so they need light from the left or the right.', 'Drag the lamp to the far left edge, halfway down. Then tap the middle of the thumb.'],
-      print: ['One mark is so shallow that a near lamp drowns it. Take the light further off.', 'Look at the lower edge, just left of the nail, with the lamp as far away as it will go.', 'Drag the lamp to the far right edge. Then tap the lower edge of the thumb, just left of the nail.'] })[s],
-    async solve() { if (done) return; done = 1; for (const m of THUMB.marks) if (!got.includes(m.id)) { [v.lx, v.ly] = { saw: [104, 206], crack: [14, 104], print: [370, 134] }[m.id]; got.push(m.id); sfx.get(); tip(NOTE[m.id].join(' ')); await wait(3200); } v.end(9); },
-    key(k) { const D = { left: [-12, 0], right: [12, 0], up: [0, -12], down: [0, 12] }[k]; if (D) { v.lx = Math.max(8, Math.min(W - 8, v.lx + D[0])); v.ly = Math.max(8, Math.min(H - 8, v.ly + D[1])); return true; } if (k === 'act') { const m = THUMB.marks.filter(m => !got.includes(m.id) && m.vis(v.lx, v.ly) > .5)[0]; if (m) point(m); else tip('Nothing shows in this light.'); return true; } },
-    down(x, y) { if (done) return; if (!THUMB.hit(x, y) || Math.hypot(x - v.lx, y - v.ly) < 12) { drag = 1; v.lx = x; v.ly = y; return; } if (busy) return;
-      const m = THUMB.marks.find(m => !got.includes(m.id) && Math.hypot(x - m.x, y - m.y) < m.r); if (m && m.vis(v.lx, v.ly) > .5) return point(m); miss++; sfx.snap(); tip(m && m.vis(v.lx, v.ly) > .12 ? 'There’s something there. I can’t swear to it in this light.' : 'Only clay, as far as this lamp can tell.'); },
+    hints: s => o.hints[s],
+    async solve() { if (done) return; done = 1; for (const m of T.marks) if (!got.includes(m.id)) { [v.lx, v.ly] = o.at[m.id]; got.push(m.id); sfx.get(); tip(NOTE[m.id].join(' ')); await wait(3200); } v.end(9); },
+    key(k) { const D = { left: [-12, 0], right: [12, 0], up: [0, -12], down: [0, 12] }[k]; if (D) { v.lx = Math.max(8, Math.min(W - 8, v.lx + D[0])); v.ly = Math.max(8, Math.min(H - 8, v.ly + D[1])); return true; } if (k === 'act') { const m = T.marks.filter(m => !got.includes(m.id) && m.vis(v.lx, v.ly) > .5)[0]; if (m) point(m); else tip('Nothing shows in this light.'); return true; } },
+    down(x, y) { if (done) return; if (!T.hit(x, y) || Math.hypot(x - v.lx, y - v.ly) < 12) { drag = 1; v.lx = x; v.ly = y; return; } if (busy) return;
+      const m = T.marks.find(m => !got.includes(m.id) && Math.hypot(x - m.x, y - m.y) < m.r); if (m && m.vis(v.lx, v.ly) > .5) return point(m); miss++; sfx.snap(); tip(m && m.vis(v.lx, v.ly) > .12 ? 'There’s something there. I can’t swear to it in this light.' : 'Only clay, as far as this lamp can tell.'); },
     move(x, y, held) { if (drag && held && !done) { v.lx = Math.max(6, Math.min(W - 6, x)); v.ly = Math.max(6, Math.min(H - 6, y)); } }, up() { drag = 0; },
     draw(g, t) {
-      const s = `${v.lx | 0},${v.ly | 0}`; if (s !== sig) { sig = s; lg.drawImage(bg, 0, 0); { const im = lg.getImageData(0, 0, W, H), d = im.data; for (let y = 0, q = 0; y < H; y++) for (let x = 0; x < W; x++, q += 4) { const r = Math.hypot(x - v.lx, y - v.ly), s = Math.max(0, Math.round((62 / (r + 34) - .28 + BAYER[(y & 3) * 4 + (x & 3)] * .16) * 9) / 9); d[q] += 92 * s; d[q + 1] += 62 * s; d[q + 2] += 34 * s; } lg.putImageData(im, 0, 0); } const dx = 192 - v.lx, dy = 104 - v.ly, n = Math.hypot(dx, dy) || 1, o = Math.min(20, n / 9); C(lg, 'rgba(0,0,0,.55)', 196 + dx / n * o, 104 + dy / n * o, 104, 44); lightThumb(lg, v.lx, v.ly); }
+      const s = `${v.lx | 0},${v.ly | 0}`; if (s !== sig) { sig = s; lg.drawImage(bg, 0, 0); { const im = lg.getImageData(0, 0, W, H), d = im.data; for (let y = 0, q = 0; y < H; y++) for (let x = 0; x < W; x++, q += 4) { const r = Math.hypot(x - v.lx, y - v.ly), s = Math.max(0, Math.round((62 / (r + 34) - .28 + BAYER[(y & 3) * 4 + (x & 3)] * .16) * 9) / 9); d[q] += 92 * s; d[q + 1] += 62 * s; d[q + 2] += 34 * s; } lg.putImageData(im, 0, 0); } const dx = 192 - v.lx, dy = 104 - v.ly, n = Math.hypot(dx, dy) || 1, q = Math.min(20, n / 9); for (const [cx, cy, rx, ry] of o.shadow) C(lg, 'rgba(0,0,0,.55)', cx + dx / n * q, cy + dy / n * q, rx, ry); lightRelief(lg, v.lx, v.ly, T); }
       g.drawImage(lamp, 0, 0); const X = v.lx | 0, Y = v.ly | 0; C(g, '#4a3416', X, Y, 7); C(g, '#a8772c', X, Y, 6); C(g, '#ffe9a8', X, Y, 4); C(g, '#fffbe6', X, Y, 2); if (!drag && t % 1.6 < .8 && !got.length) for (const [a, b] of [[-11, 0], [11, 0], [0, -11], [0, 11]]) R(g, '#ffdb7a', X + a - 1, Y + b - 1, 2, 2);
-      THUMB.marks.forEach((m, i) => { const on = got.includes(m.id); R(g, '#3a302a', 12 + i * 15, 198, 11, 9); R(g, on ? '#eab043' : '#15110f', 13 + i * 15, 199, 9, 7); if (on) for (let a = 0; a < 26; a++) { const q = a / 26 * 6.283; R(g, '#ffdb7a', m.x + Math.cos(q) * m.r * .82, m.y + Math.sin(q) * m.r * .7, 1, 1); } });
+      T.marks.forEach((m, i) => { const on = got.includes(m.id); R(g, '#3a302a', 12 + i * 15, 198, 11, 9); R(g, on ? '#eab043' : '#15110f', 13 + i * 15, 199, 9, 7); if (on) for (let a = 0; a < 26; a++) { const q = a / 26 * 6.283; R(g, '#ffdb7a', m.x + Math.cos(q) * m.r * .82, m.y + Math.sin(q) * m.r * .7, 1, 1); } });
     }
   };
   return runView(v);
 }
+const readThumb = () => lampHunt(THUMB, { saw: ['The break isn’t a break. Those lines are perfectly even.', 'It was cut, with a steel saw, by a machine.'], crack: ['Clay that dries for four centuries cracks any way it likes.', 'These are all the same. This dried in an afternoon, in an oven.'], print: ['A fingerprint, beside the nail. Pressed in, once, quite hard.', 'He was careful everywhere else.'] }, { cv: 'thumbCv', shadow: [[196, 104, 104, 44]], at: { saw: [104, 206], crack: [14, 104], print: [370, 134] },
+  hint: 'Judith says it’s wrong in three places. Drag the lamp around the clay, then tap whatever shows.', hints: {
+      saw: ['Light from above flattens everything. Bring it in from the edges and watch the broken end, on the left.', 'Some marks run sideways. Those only throw a shadow when the lamp is straight above or straight below them.', 'Drag the lamp to the bottom left corner, just below the broken end. Then tap the broken end.'],
+      crack: ['Watch the middle of the thumb while you move the lamp from one side to the other.', 'These marks run up and down, so they need light from the left or the right.', 'Drag the lamp to the far left edge, halfway down. Then tap the middle of the thumb.'],
+      print: ['One mark is so shallow that a near lamp drowns it. Take the light further off.', 'Look at the lower edge, just left of the nail, with the lamp as far away as it will go.', 'Drag the lamp to the far right edge. Then tap the lower edge of the thumb, just left of the nail.'] } });
 
 // ---- the toe: wet clay ----------------------------------------------------
 // The first letter wanted water last. Clay wants it first, and again, and never too much.
