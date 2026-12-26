@@ -1,7 +1,8 @@
 // Game loop, walking, dialogue, satchel, sound, saving.
 const $ = id => document.getElementById(id);
 const cv = $('cv').getContext('2d'); cv.imageSmoothingEnabled = false;
-const body = document.body, SAVE = 'adam-stone-ch1';
+const body = document.body, DEVMODE = location.hash === '#dev', SAVE = DEVMODE ? 'adam-stone-dev' : 'adam-stone-ch1';
+addEventListener('hashchange', () => { if ((location.hash === '#dev') !== DEVMODE) location.reload(); });
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = { room: 'title', f: {}, inv: [], held: null };
 const G = { t: 0, busy: 0, view: null, fade: 0, fadeTo: 0, fadeRGB: '0,0,0', shake: 0, rate: 1, spots: {}, still: null };
@@ -39,7 +40,7 @@ const A = {
     this.next = Math.max(this.next, c.currentTime) + .48;
   }
 };
-const VOICE = { adam: 150, lila: 215, judith: 190, captain: 98, sweeper: 235, keeper: 112, officer: 125, golem: 46, guard: 105, radio: 180 };
+const VOICE = { rabbi: 92, scribe: 205, adam: 150, lila: 215, judith: 190, captain: 98, sweeper: 235, keeper: 112, officer: 125, golem: 46, guard: 105, radio: 180 };
 const sfx = {
   bell() { for (const t of [0, .16, .32, .48, .9, 1.06, 1.22, 1.38]) { A.tone(1320, .22, 'square', .05, t); A.tone(1760, .25, 'triangle', .09, t + .02); } },
   phone() { for (let i = 0; i < 9; i++) { A.tone(880, .06, 'square', .05, i * .07); A.tone(1108, .06, 'square', .05, i * .07 + .03); } },
@@ -50,6 +51,7 @@ const sfx = {
   stone() { A.hiss(1.5, 150, 1.4, 0, .6); A.tone(45, 1.6, 'sawtooth', .16, 0, 38); }, turn() { A.hiss(.28, 260, .9, 0, .8); A.tone(80, .15, 'sine', .3, .2, 50); },
   snap() { A.tone(420, .07, 'square', .06); A.hiss(.06, 1100, .5); A.tone(630, .3, 'triangle', .1, .05, 0, 1); },
   get() { [294, 370, 440, 587].forEach((f, i) => A.tone(f, .35, 'triangle', .1, i * .07, 0, 1)); }, stamp() { A.tone(80, .22, 'sine', .9, 0, 40); A.hiss(.1, 700, 1); },
+  glass() { for (let i = 0; i < 7; i++) A.tone(1500 + _h(i, 3) * 2600, .16, 'triangle', .07, i * .035); A.hiss(.3, 5200, .5); }, torches() { for (let i = 0; i < 10; i++) A.tone(62, .1, 'sine', .3, i * .19, 45); A.hiss(2, 420, .25); },
   match() { A.hiss(.5, 3000, .5); A.hiss(.9, 900, .25, .2); }, chant() { [[146.8, 0], [155.6, 1.1], [185, 1.9], [155.6, 3], [146.8, 3.8]].forEach(([f, t]) => { for (const m of [1, 1.004, 1.5]) A.tone(f * m, 1.5, 'sawtooth', .018, t, 0, 1); }); },
   car() { A.tone(58, 2.4, 'sawtooth', .14, 0, 95); }, roar() { A.tone(38, 3, 'sawtooth', .28, 0, 30); A.hiss(2.6, 90, 1.6); }, step(k) { k === 'leaf' ? (A.hiss(.09, 2600, .22), A.hiss(.05, 5200, .12, .05)) : k === 'wood' ? (A.tone(130, .05, 'sine', .14, 0, 80), A.hiss(.03, 700, .16)) : A.hiss(.05, 1300, .2); }
 };
@@ -61,7 +63,7 @@ const pause = ms => new Promise(r => { const t = setTimeout(end, ms / G.rate); f
 const fade = async (to, ms = 500, rgb = '0,0,0') => { G.fadeRGB = rgb; G.fadeTo = to; G.fadeV = 1000 / ms; await wait(ms + 40); G.fade = to; };
 
 // ---- dialogue ------------------------------------------------------------
-const WHO = { adam: ['Adam', '#f3dfae'], captain: ['The man in the hat', '#98b8d0'], sweeper: ['Růžena', '#e8a08c'], lila: ['The answering machine', '#a9c0d8'], keeper: ['The Keeper', '#d8c898'], judith: ['Judith', '#d0a8b8'], officer: ['Voice on the line', '#a8c4b4'], golem: ['', '#e2745a'], guard: ['Border guard', '#a8c088'], radio: ['The wireless', '#b9a7c4'], father: ['Father’s handwriting', '#c9b18a'], tell: ['', '#c4c2ba'] };
+const WHO = { rabbi: ['The rabbi', '#d8b888'], scribe: ['You, his scribe', '#a8c8b0'], adam: ['Adam', '#f3dfae'], captain: ['The man in the hat', '#98b8d0'], sweeper: ['Růžena', '#e8a08c'], lila: ['The answering machine', '#a9c0d8'], keeper: ['The Keeper', '#d8c898'], judith: ['Judith', '#d0a8b8'], officer: ['Voice on the line', '#a8c4b4'], golem: ['', '#e2745a'], guard: ['Border guard', '#a8c088'], radio: ['The wireless', '#b9a7c4'], father: ['Father’s handwriting', '#c9b18a'], tell: ['', '#c4c2ba'] };
 let speaking = null;
 async function say(who, text) {
   const [name, col] = WHO[who], el = $('say'); el.style.color = col; el.innerHTML = name && who !== 'adam' ? `<i>${name}</i>` : ''; el.append(text); speaking = who;

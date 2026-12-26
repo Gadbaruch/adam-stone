@@ -99,11 +99,12 @@ function lion(g, cx, cy, r, c) { // c: [dark, mid, light, deep]
 
 // ---- people --------------------------------------------------------------
 // Drawn with an image model, cut up by tools/spritepack.py: 72x96 cells, feet at (36,90), side views face right.
-const ART = {}; const artReady = Promise.all(['vest', 'coat', 'lamp', 'captain', 'sweeper', 'keeper', 'c_knock', 'c_recognise', 'c_opens', 'c_studio', 'c_frustrated', 'c_call', 'c_parcel', 'c_photo', 'c_golem', 'c_golemface', 'remains', 'c_captain', 'c_sweeper', 's_desk', 's_shelf', 's_door', 's_chair', 's_judith', 's_bench', 'c_judith'].map(n => new Promise(r => { const i = ART[n] = new Image(); i.onload = i.onerror = r; i.src = `art/${n}.png`; })));
+const ART = {}; const artReady = Promise.all(['vest', 'coat', 'lamp', 'captain', 'sweeper', 'keeper', 'c_knock', 'c_recognise', 'c_opens', 'c_studio', 'c_frustrated', 'c_call', 'c_parcel', 'c_photo', 'c_toe', 'c_rabbi', 'c_mob', 's_gate', 's_clay', 'c_captain', 'c_sweeper', 's_desk', 's_shelf', 's_door', 's_chair', 's_judith', 's_bench', 'c_judith'].map(n => new Promise(r => { const i = ART[n] = new Image(); i.onload = i.onerror = r; i.src = `art/${n}.png`; })));
 const CW = 72, CH = 96;
 
 // ---- satchel icons (24x24) -----------------------------------------------
 const ICON = {
+  toe(g) { P(g, '#1c110c', 3, 14, 6, 8, 14, 6, 21, 9, 22, 17, 18, 20, 7, 20); P(g, '#6b4229', 4, 14, 7, 9, 14, 7, 20, 10, 21, 16, 17, 19, 8, 19); P(g, '#a07a58', 5, 13, 7, 10, 12, 9, 12, 13, 7, 15); L(g, '#8a5a3a', 13, 8, 19, 10); R(g, '#2a1a12', 18, 12, 2, 5); },
   notebook(g) { P(g, '#24150f', 5, 3, 19, 3, 19, 21, 5, 21); P(g, '#74222a', 4, 2, 18, 2, 18, 20, 4, 20); R(g, '#4a151b', 4, 2, 3, 18); R(g, '#e8cd96', 9, 5, 7, 5); heb(g, 'א', 12, 8, 8, '#24150f'); R(g, '#c08424', 15, 2, 1, 18); },
   package(g) { P(g, '#543321', 3, 8, 21, 8, 21, 20, 3, 20); P(g, '#8f6239', 3, 6, 21, 6, 21, 17, 3, 17); R(g, '#e8cd96', 11, 6, 2, 12); R(g, '#e8cd96', 3, 11, 18, 1); R(g, '#a33a35', 5, 8, 4, 3); C(g, '#74222a', 12, 11, 2); },
   seal(g) { C(g, '#3a2217', 12, 12, 10); C(g, '#8f6239', 12, 12, 9); lion(g, 12, 12, 8, ['#543321', '#70482d', '#cfa96e', '#24150f']); },

@@ -83,3 +83,4 @@ body.atTitle #bNotes{visibility:hidden}body.view #bNotes{display:none}
 @media(max-width:600px){#tools{grid-template-columns:auto}}
 #hint .hint{background:#5e2430}#hint .hint:hover{background:#7d303b}
 @media(max-width:600px){#list{columns:1}}
+body.past #bag,body.past #bNotes,body.past #bGoal{visibility:hidden}

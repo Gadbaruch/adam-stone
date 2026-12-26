@@ -29,10 +29,15 @@ const NOTES = {
   met: ['One letter from death', 'Legend', 'In the tales, emet, truth, is written on the Golem’s forehead. Rub out the aleph and met is left: dead. The Golem falls back into clay.'],
   genizah: ['A grave for books', 'History', 'Worn-out writings that carry God’s name are not thrown away. They are stored in a genizah and often buried. One storeroom in Cairo filled up for about a thousand years; Solomon Schechter took some 193,000 fragments of it to Cambridge in the 1890s.'],
   forgery: ['Raking light', 'History', 'Conservators and museum scientists really do this. A lamp held almost level with a surface turns every scratch into a shadow, and shows tool marks, repairs and wear that vanish in ordinary light. The Golem’s thumb, and the scandal of 1970, are our invention.'],
-  invented: ['What we made up', 'Our story', 'Adam, his father, Judith, Lila, Růžena, the captain and the Keeper are invented. So are number 17, the clay seal and the door below it. The inscription on the rabbi’s tomb in this game is shortened, and the year on the real one never needed Adam’s help.']
+  clay: ['Not too dry, not too wet', 'History', 'Potters call the stage between soft and dry “leather-hard”. Before it, clay smears. After it, clay cracks. Unfired clay that is allowed to soak in plain water simply falls apart into mud. Clay kept damp under cloth stays workable for a very long time, though four hundred years is ours.'],
+  mizrach: ['Mizrach', 'History', 'Mizrach means east, and it comes from the word for the sun’s shining out. In Europe Jews traditionally pray facing east, towards Jerusalem, and many homes hang a decorated sign with this word on the eastern wall.'],
+  mob: ['The night of the lamp', 'Our story', 'We made this night up. No mob met a clay man in 1590. But the fear was real: Jews in Prague were attacked in 1389, when much of the community was killed, and expelled from the city in the 1540s and again in 1557.'],
+  stb: ['Bartolomějská Street', 'History', 'The Czechoslovak secret police, the StB, had offices and cells in Bartolomějská Street in Prague. Václav Havel was among those held there.'],
+  invented: ['What we made up', 'Our story', 'Adam, his father, Judith, Lila, Růžena, the captain and the Keeper are invented. So are number 17, the clay seal, the door below it and the five clay pieces. The inscription on the rabbi’s tomb in this game is shortened, and the year on the real one never needed Adam’s help.']
 };
 
 const ITEMS = {
+  toe: { name: 'Clay toe', look: () => talk('adam', 'East, and three strokes. It’s still damp.', 'adam', 'I have carried stranger things. No, I haven’t.') },
   notebook: { name: 'Father’s notebook', look: () => talk('father', '“Truth stands on three legs: the first, the middle and the last.”', 'father', '“Remove the first and what is left is dead.”', 'adam', f.under ? 'The three ringed letters. First, middle, last.' : 'He wrote like that. Shopping lists, too.') },
   package: { name: 'Package', look: () => talk('adam', 'My name, in Father’s handwriting. No note. I’ll open it at the worktable.') },
   photo: { name: 'Photograph', look: async () => { await still('photo'); await talk('adam', 'An arched door. Number 17. On the back: “Loew. By flame, not by lamp.”'); unstill(); } },
@@ -66,7 +71,7 @@ async function doDesk() {
     await say('adam', 'Fired clay. Broken clean, and recently. Let’s see what you were.');
     await mendSeal(); f.seal = 1; lose('package'); give('seal'); learn('lion'); await talk('adam', 'So that’s what was in the drawer. Or part of it.', 'adam', 'Now the page.');
   } else if (!f.under) {
-    await talk('adam', 'The page he sent. Prague, about 1590, by the look of it. And torn straight across.', 'adam', 'Father would never tear a page. Not by accident.', 'adam', 'There’s ink under the tear. There shouldn’t be an underneath.'); await liftInk(); f.under = 1; f.jud = f.thumb = f.offer = 0; learn('yetzirah'); learn('palimpsest'); await say('adam', 'Three ringed letters. There’s a line about that in his notebook.');
+    await talk('adam', 'The page he sent. Prague, about 1590, by the look of it. And torn straight across.', 'adam', 'Father would never tear a page. Not by accident.', 'adam', 'There’s ink under the tear. There shouldn’t be an underneath.'); await liftInk(); f.under = 1; f.jud = f.thumb = f.offer = 0; learn('yetzirah'); learn('palimpsest'); await talk('adam', 'The top layer is easy. The clay lies in the attic of the Old-New Synagogue, set there “in the fifteenth year”.', 'adam', 'He’s written fifteen as ten and five. Nobody does that. It starts to spell the Name. A careless scribe.', 'adam', 'And underneath, three ringed letters. There’s a line about that in his notebook.');
     await talk('adam', 'The same lion, the same door as the photograph.', 'adam', 'This is beyond me. Fortunately, there’s somebody whose job it is.', 'adam', 'Judith can have all of it. The museum has a cupboard for this sort of thing.');
   } else await say('adam', 'It told me what it had to tell me.');
 }
@@ -168,7 +173,7 @@ async function talkSweeper() {
     const o = []; if (!f.q17) o.push(['I’m looking for Rabbi Loew’s house. Number 17.', '17']); if (f.q17 && !f.qdad) o.push(['Has anyone else asked about it?', 'dad']); if (f.wall && !f.lantern && (!f.wantFire || has('matches'))) o.push([f.wantFire ? 'I’ve brought fire for the lantern.' : 'May I borrow your lantern?', 'lamp']); if (f.refused && !f.blessed && !f.qdoor) o.push(['The door came, and then it went away.', 'door']); if (!f.qtale) o.push(['Do you believe in the Golem?', 'tale']); if (f.lantern && !f.qread) o.push(['“Truth stands on three legs.” Mean anything?', 'legs']); if (!f.qwall) o.push(['Something is happening in Berlin?', 'berlin']); o.push(['Good night.', 'bye']);
     const c = await choose(o);
     if (c === '17') { f.q17 = 1; await talk('sweeper', 'There is fifteen. There is nineteen. Seventeen they pulled down in 1906.', 'adam', 'I have a photograph of it. It looks quite well.', 'sweeper', 'So go look. Through the arch. By day it is a wall.', 'adam', 'And by night?', 'sweeper', 'By night also a wall. But not so sure about it.', 'sweeper', 'They took down everything, my grandmother said. Whole streets. Only God’s houses they left, and the dead.'); learn('josefov'); }
-    if (c === 'dad') { f.qdad = 1; await talk('sweeper', 'A professor. English. Your same hair, only white. He carried a parcel.', 'adam', 'When was this?', 'sweeper', 'Two weeks ago. Tuesday.', 'adam', 'He died on the Monday.', 'sweeper', 'Yes. He looked tired.'); }
+    if (c === 'dad') { f.qdad = 1; await talk('sweeper', 'A professor. English. Your same hair, only white. He carried a parcel.', 'adam', 'When was this?', 'sweeper', 'Two weeks ago. Tuesday.', 'adam', 'He died on the Monday.', 'sweeper', 'Yes. He looked tired.', 'sweeper', 'And he spoke Czech like a boy of fifteen. Slang from before the war.', 'adam', 'My father was born in Hendon.', 'sweeper', 'So. Then they have very good schools there.'); }
     if (c === 'berlin') { f.qwall = 1; await talk('sweeper', 'Austrian radio says the Wall is open. Tonight. People are dancing on it.', 'sweeper', 'When one wall opens, others hear about it.'); learn('berlin'); }
     if (c === 'legs') { f.qread = 1; await talk('sweeper', 'Aleph, mem, tav. First, middle, last. Emet: truth. The rabbis say it is God’s own seal. And it was written on his forehead.', 'adam', 'Whose forehead?', 'sweeper', 'You know whose. And read from the right, young man. Always from the right.'); learn('emet'); }
     if (c === 'lamp') { if (has('matches')) { await giveFire(); return; } f.wantFire = 1; await talk('sweeper', 'Take it. But it is dead, and I have no fire. The rain ate my matches.', 'sweeper', 'Him by the car, he always has fire. He never gives it for nothing.'); }
@@ -220,13 +225,50 @@ async function talkKeeper() {
   }
 }
 async function finalDoor() {
-  if (!f.sealed) { await say('adam', 'A round hollow, and a lion missing from it.'); sfx.snap(); lose('seal'); f.sealed = 1; await say('keeper', 'It knows you are here now.'); }
-  if (!await openWheels()) return;
-  sfx.stone(); G.shake = 1; learn('met'); await wait(900); f.cellarOpen = 1; await wait(2200); hero.face = 1; await say('keeper', 'There. That is all that is left of him.');
-  await still('golem'); await wait(900); await talk('adam', 'Two legs. Half a face. Somebody built a man out of clay, and somebody broke him.', 'keeper', 'You expected him to stand up?', 'adam', 'I expected nothing. An empty room, perhaps.');
-  await still('golemface'); await wait(900); await talk('adam', 'Emet, cut with a fingernail. And the first letter is nearly rubbed away.', 'adam', 'One more thumb across it, and it says “dead”.', 'adam', 'This break is damp. Four hundred years old, and the clay is still damp.', 'adam', 'Father’s hands were covered in wet clay.', 'keeper', 'He said his son repairs things.', 'adam', 'I clean. I never add anything.', 'keeper', 'Yes. He said you would say that.'); learn('invented'); await wait(500); await fade(1, 900); unstill();
-  const s = { truth: 'Upstairs, the man in the hat has followed your light to the door.', lie: 'Upstairs, the man in the hat has stopped writing.', cheek: 'Upstairs, the man in the hat has decided whom to arrest.' }[f.told];
-  $('card').innerHTML = '<b>End of chapter one</b><p></p><p></p><button>Back to title</button> <button>Read the field notes</button>'; const p = $('card').querySelectorAll('p'); p[0].textContent = s || ''; p[1].textContent = `Field notes found: ${f.notes.length} of ${Object.keys(NOTES).length}. To be continued.`; $('card').classList.add('on', 'end'); f.done = 1; $('card').querySelectorAll('button')[1].onclick = e => { e.stopPropagation(); openNotes(); }; save(); try { localStorage.removeItem(SAVE); } catch { }
+  if (!f.cellarOpen) {
+    if (!f.sealed) { await say('adam', 'A round hollow, and a lion missing from it.'); sfx.snap(); lose('seal'); f.sealed = 1; await say('keeper', 'It knows you are here now.'); }
+    if (!await openWheels()) return;
+    sfx.stone(); G.shake = 1; learn('met'); await wait(900); f.cellarOpen = 1; refresh(); save(); await wait(2200); hero.face = 1;
+  }
+  if (!f.toe) await doToe(); if (!f.night) await night1590(); await takePassport();
+}
+async function doToe() {
+  await say('keeper', 'There. That is all I was given of him.'); await still('toe'); await wait(900);
+  await talk('adam', 'All that door, for this.', 'keeper', 'You were expecting somebody taller?', 'adam', 'I was expecting to give you a parcel and say good night. It’s all here. My father’s page, his photograph.');
+  await talk('tell', 'The Keeper reads the page slowly, from the right. At the word “fifteen” he winces.', 'adam', 'What is it?', 'tell', 'He folds the page and gives it back.', 'keeper', 'You will need that. And you will take this.', 'adam', 'I only came to return something.', 'keeper', 'So did he.');
+  await talk('keeper', 'There are five. A toe, an ear, a cheek, a mouth, a brow. Five families took one each. And now somebody has started buying.', 'keeper', 'Something is pressed into every piece, on the side that does not show. I have kept him damp for thirty years. I do not have the hands to clean him.', 'adam', 'I clean. I never add anything.', 'keeper', 'Yes. He said you would say that.');
+  unstill(); await wetClay(); learn('clay'); f.toe = 1; give('toe'); refresh(); save();
+  await talk('adam', 'Mizrach. East. And three strokes. Three what?', 'keeper', 'If I knew, I would be worth buying. Each piece says which way to go. Only the brow says where to start.'); learn('mizrach');
+  await talk('adam', 'It’s still damp inside. It’s four hundred years old.', 'keeper', 'I wet the cloth every night.', 'adam', 'Every night?', 'keeper', 'Most nights.', 'adam', 'My father’s hands were covered in wet clay.');
+  await talk('adam', 'What was it for? All of him, I mean.', 'keeper', 'I can only tell you what I was told. It was told by the boy who held the lamp.');
+}
+async function night1590() {
+  await fade(1, 900); unstill(); body.classList.add('past'); await card('Prague, about 1590', 'The same quarter, before anyone had a story to tell about it.', 3000); await still('rabbi'); await uncard(); await fade(0, 900); await wait(700);
+  await talk('scribe', 'Rabbi? There are men at the bridge. They have torches.', 'rabbi', 'Yes. I have been speaking to Him about it all night.', 'rabbi', 'Tell me something. You copy the prayers. Do you ever feel that nobody is listening?');
+  const c = await choose([['Every day.', 'yes'], ['I thought it was only me.', 'me'], ['Rabbi, you mustn’t say that.', 'no']]); f.heard = c;
+  await talk('rabbi', { yes: 'Every day. And still such beautiful handwriting.', me: 'So did I. For sixty years.', no: 'No. That is why I am asking you, and not the congregation.' }[c]);
+  sfx.glass(); G.shake = .4; await wait(900); await talk('scribe', 'That was the glazier’s house.', 'tell', 'The old man looks at the candle a little longer. Then he gets up and puts on his coat.', 'rabbi', 'Then we had better do it ourselves.');
+  await fade(1, 700); unstill(); const v = castShadow(), end = runView(v); await wait(300); await fade(0, 900);
+  const ready = new Promise(r => v.ready = r);
+  await talk('tell', 'River clay. Two hours, four hands. He comes up to your chest.', 'tell', 'Before the breast is closed, the rabbi unwraps something from a cloth and presses it in.', 'scribe', 'What is that?', 'rabbi', 'Older than this. Bring the lamp.'); v.freshHint?.();
+  await ready; sfx.torches(); await talk('tell', 'Boots. Then the bar of the gate, breaking.', 'tell', 'The wind finds the lamp.');
+  const w = await choose([['Shield the flame with your hands.', 'shield'], ['Let it shake.', 'shake']]); f.flame = w; if (w === 'shake') v.shake = 1.4; sfx.door(); await wait(900); v.sway = 5; await wait(700);
+  await fade(1, 200); v.end(); await still('mob'); sfx.roar(); G.shake = .6; await fade(0, 250); await wait(2400);
+  await talk('tell', 'Nobody struck him. Nobody came near enough.', 'tell', 'By morning each of them had seen something different, and all of them had seen it clearly.');
+  await fade(1, 700); await still('rabbi'); await fade(0, 700);
+  await (w === 'shield' ? talk('scribe', 'He turned his head.', 'rabbi', 'It was the flame.', 'scribe', 'I was holding it still, Rabbi.', 'rabbi', 'You are tired. Go home.') : talk('scribe', 'He turned his head.', 'rabbi', 'You let the flame shake.', 'scribe', 'Yes. That must be it.', 'rabbi', 'It must.'));
+  learn('mob'); f.night = 1; await fade(1, 900); unstill(); body.classList.remove('past');
+}
+async function takePassport() {
+  f.lit = 0; f.out = 1; await fade(1, 500); await card('Three in the morning', '', 1600); enter('lane', 196, 190, -1); await uncard(); await fade(0); save();
+  await talk('adam', 'Fifteen. Nineteen. Between them, a wall.', 'adam', 'There’s a wet toe in my pocket, so I can’t have been asleep.'); await still('captain');
+  await talk('captain', { lie: 'Doctor Stone. And how was the architecture?', truth: 'Doctor Stone. Did you find out why?', cheek: 'Doctor Stone. You asked if you were under arrest. I have now inquired.' }[f.told] || 'Doctor Stone. You came out. That is new.', 'captain', 'Passport, please.');
+  sfx.brush(); await talk('tell', 'He reads every page of it, the empty ones too. Then he puts it inside his own coat.', 'adam', 'My flight is at ten.', 'captain', 'It was.');
+  await talk('captain', 'We opened your parcel before you did. Your father’s page sent us up a ladder. Eleven men in the attic of a synagogue, all night. We found a pigeon.', 'captain', 'So he was hiding something, and it is not there. Find it, and you may go home.', 'adam', 'And if I can’t?', 'captain', 'Then you will see Prague in the spring. People pay for that.', 'captain', 'Your pocket is dripping.');
+  f.toeTold = await choose([['It’s a toe.', 'truth'], ['A stone, from the cemetery.', 'lie'], ['Say nothing.', 'none']]);
+  await talk('captain', { truth: 'My superiors would ask whose. I write: “one toe-shaped stone”.', lie: 'One leaves stones there, Doctor. One does not take them. I write: “one toe-shaped stone”.', none: 'Good. You are learning. I write: “one toe-shaped stone”.' }[f.toeTold], 'captain', 'Nine o’clock. Bartolomějská Street. They will know your name.'); learn('stb'); learn('invented');
+  await wait(400); await fade(1, 900); unstill();
+  $('card').innerHTML = '<b>End of act one</b><p></p><p></p><button>Back to title</button> <button>Read the field notes</button>'; const p = $('card').querySelectorAll('p'); p[0].textContent = 'He came for two days. He has a toe, a direction, and no passport.'; p[1].textContent = `Field notes found: ${f.notes.length} of ${Object.keys(NOTES).length}. To be continued.`; $('card').classList.add('on', 'end'); f.done = 1; $('card').querySelectorAll('button')[1].onclick = e => { e.stopPropagation(); openNotes(); }; save(); try { localStorage.removeItem(SAVE); } catch { }
   await new Promise(r => $('card').querySelector('button').onclick = e => { e.stopPropagation(); r(); }); $('card').classList.remove('on', 'end'); await toTitle();
 }
 
@@ -321,7 +363,7 @@ const SPOTS = {
     { id: 'out', name: 'Back to the lane', x: 0, y: 178, w: 24, h: 36, sx: 28, sy: 194, edge: -1, act: () => go('lane', 62, 180, 1) }
   ],
   cellar: [
-    { id: 'gate', name: 'Stone door', x: 152, y: 36, w: 88, h: 128, sx: 176, sy: 182, gy: 72, face: 1, act: finalDoor, use: { seal: finalDoor, notebook: ITEMS.notebook.look } },
+    { id: 'gate', name: () => f.cellarOpen ? 'Open door' : 'Stone door', x: 152, y: 36, w: 88, h: 128, sx: 176, sy: 182, gy: 72, face: 1, act: finalDoor, use: { seal: finalDoor, notebook: ITEMS.notebook.look } },
     { id: 'keeper', name: 'The Keeper', x: 243, y: 120, w: 34, h: 64, sx: 226, sy: 188, face: 1, act: talkKeeper, use: { photo: () => say('keeper', 'I took it. In 1905. Do not count.'), seal: () => say('keeper', 'Not to me. To the door.') } },
     { id: 'scrolls', name: 'Buried books', x: 24, y: 40, w: 84, h: 110, sx: 72, sy: 180, act: () => talk('adam', 'A genizah. Worn-out books, buried because you can’t throw away a holy word.', 'adam', 'I could spend my life in here. I have a feeling somebody has.').then(() => learn('genizah')) }
   ]
@@ -337,7 +379,7 @@ function goal() {
   if (r === 'studio' || r === 'hall') {
     if (!f.brushed) return 'The papyrus on my worktable won’t clean itself.'; if (!f.opened && !f.gotPkg) return 'Somebody rang. The front door is downstairs.'; if (!f.gotPkg) return 'There’s a package on the step.'; if (!f.called) return 'I should ring Father. The telephone is under the window.'; if (!f.notebook) return 'His rooms in Cambridge. There’s a late train. The door.'; if (!f.seal) return 'Now the package, at my worktable.'; if (!f.under) return 'Something is showing through the tear in the page Father sent.'; if (!f.ticket) return 'Take it all to Judith, at the museum. The door.'; if (!f.packed) return 'One gift for the East: the Scotch or the Walkman. Then the door.'; return 'Time to leave for Prague.';
   }
-  if (r === 'cemetery' && !f.blessed) return f.known ? 'The year on the rabbi’s stone has worn away. That I can mend.' : 'The signs say who lies here. Loew means lion.'; if (r === 'cellar') return 'The stone door. First, middle, last, read from the right.'; if (f.lit) return 'Knock.'; if (has('lantern') && f.refused && !f.blessed) return 'I should greet the householder first. The cemetery gate is in the lane.'; if (has('lantern')) return 'Take the lantern through the arch, to the blank wall.'; if (has('matches')) return f.wall ? 'The sweeper has the lantern. I have the fire.' : 'Through the arch. Let’s see this wall.'; if (!f.wall) return 'Number 17 should be through the arch. Look at the wall there.';
+  if (r === 'cemetery' && !f.blessed) return f.known ? 'The year on the rabbi’s stone has worn away. That I can mend.' : 'The signs say who lies here. Loew means lion.'; if (r === 'cellar' && f.cellarOpen) return f.toe ? 'He was going to tell me about the boy with the lamp. The open door.' : 'Something is lying behind that door, wrapped in a cloth.'; if (r === 'cellar') return 'The stone door. First, middle, last, read from the right.'; if (f.lit) return 'Knock.'; if (has('lantern') && f.refused && !f.blessed) return 'I should greet the householder first. The cemetery gate is in the lane.'; if (has('lantern')) return 'Take the lantern through the arch, to the blank wall.'; if (has('matches')) return f.wall ? 'The sweeper has the lantern. I have the fire.' : 'Through the arch. Let’s see this wall.'; if (!f.wall) return 'Number 17 should be through the arch. Look at the wall there.';
   if (!f.wantFire && !f.asked) return 'I need a flame. The sweeper has an old lantern.'; return f.asked ? `He wants something Western. I have the ${f.gift === 'scotch' ? 'Scotch' : 'Walkman'}.` : 'The man in the hat smokes. He’ll have matches.';
 }
 
@@ -361,4 +403,5 @@ $('bMute').onclick = () => { A.init(); A.muted = !A.muted; if (A.ctx) A.out.gain
   const fonts = Promise.all([document.fonts.load('16px Digits', '0123456789'), document.fonts.load(`700 20px "Frank Ruhl Libre"`, 'אמת'), document.fonts.load('400 40px "Jacquard 24"'), document.fonts.load('400 16px "Pixelify Sans"')]).catch(() => { });
   await artReady; await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]); await toTitle(); requestAnimationFrame(loop);
   const go = d => resume(d); window.claude?.hot?.ready ? window.claude.hot.ready(go) : go(window.claude?.hot?.data);
+  if (DEVMODE) { const s = document.createElement('script'); s.src = 'dev.js'; body.append(s); }
 })();

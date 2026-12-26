@@ -295,3 +295,100 @@ async function readThumb() {
   };
   return runView(v);
 }
+
+// ---- the toe: wet clay ----------------------------------------------------
+// The first letter wanted water last. Clay wants it first, and again, and never too much.
+const MARKS = [[246, 88, 'מ'], [210, 88, 'ז'], [176, 88, 'ר'], [138, 88, 'ח'], [222, 136, 1], [192, 136, 1], [162, 136, 1]];
+function clothTool(g, x, y) { P(g, '#1c2226', x - 13, y - 4, x - 2, y - 13, x + 14, y - 8, x + 13, y + 5, x + 1, y + 9, x - 11, y + 6); P(g, '#5d6a70', x - 11, y - 4, x - 2, y - 11, x + 12, y - 7, x + 11, y + 3, x, y + 7, x - 9, y + 4); L(g, '#8b999c', x - 8, y - 3, x + 1, y - 8); L(g, '#3b464b', x - 4, y + 4, x + 8, y - 3); for (const [i, j] of [[-6, 9], [3, 12], [8, 8]]) R(g, '#8fb4c4', x + i, y + j, 1, 2); }
+function linenTool(g, x, y) { P(g, '#2a251d', x - 13, y - 9, x + 13, y - 9, x + 13, y + 8, x - 13, y + 8); P(g, '#b8ab8e', x - 12, y - 8, x + 12, y - 8, x + 12, y + 6, x - 12, y + 6); R(g, '#d8cdb0', x - 12, y - 8, 24, 2); R(g, '#8f8369', x - 12, y - 1, 24, 1); R(g, '#8f8369', x - 12, y + 6, 25, 1); }
+function pointTool(g, x, y) { P(g, '#24150f', x - 1, y + 2, x + 3, y - 5, x + 27, y - 24, x + 31, y - 20, x + 6, y - 2); P(g, '#8f6239', x, y, x + 4, y - 5, x + 27, y - 22, x + 29, y - 20, x + 5, y - 3); L(g, '#cfa96e', x + 4, y - 5, x + 26, y - 22); }
+async function wetClay() {
+  const TOOLS = [['Wet cloth: gives the clay water.', clothTool], ['Dry linen: takes water away.', linenTool], ['Wooden point: lifts packed earth out of a mark, if the clay is right.', pointTool]], LO = .34, HI = .74;
+  let plugs, m, scars, health, cool = 0, over = 0, tool = 0, held = 0, lx, ly, tries = 0, drops = [];
+  const reset = () => { plugs = MARKS.map(([x, y]) => ({ x, y, r: 9, hp: 1 })); m = .16; scars = mk(); health = 5; held = 0; }; reset();
+  const left = () => plugs.filter(p => p.hp > 0), inClay = (x, y) => ((x - 186) / 112) ** 2 + ((y - 101) / 84) ** 2 < 1, tell = s => { const p = $('hint').querySelector('p'); if (p) p.textContent = s; };
+  const hurt = async (x, y, dry) => {
+    if (cool > G.t || over) return; cool = G.t + 1.3; held = 0; health--; G.shake = .25; sfx.tear();
+    if (dry) { L(scars, '#0e0908', x - 11, y + 5, x - 2, y - 1); L(scars, '#0e0908', x - 2, y - 1, x + 4, y + 2); L(scars, '#0e0908', x + 4, y + 2, x + 13, y - 6); L(scars, '#8a6a50', x - 11, y + 6, x - 2, y); } else for (let i = 0; i < 40; i++) { const a = i * 2.4, d = Math.sqrt(i) * 2; R(scars, i % 3 ? 'rgba(30,19,14,.7)' : 'rgba(104,76,56,.6)', x + Math.cos(a) * d * 1.5, y + Math.sin(a) * d * .7, 3, 1); }
+    tip(dry ? 'It cracked. It’s gone pale, and pale clay breaks. Water first.' : 'It smeared. Too wet, it moves like butter. Take some water off with the linen.');
+    if (health <= 0) { over = 1; tries++; await wait(500); await talk('adam', 'Stop. Cover it.', 'adam', 'It lasted four hundred years until I offered to help.'); await fade(1, 400); reset(); over = 0; await fade(0, 400); tip('Watch the colour. Dark brown, neither pale nor shining. That’s when the point goes in.'); }
+  };
+  const work = (x, y, dist) => {
+    if (over || !inClay(x, y)) return; const k = dist * .0011 + .004;
+    if (tool === 0) { const was = m; m = Math.min(1, m + k * 1.5); if (Math.random() < .2) A.hiss(.06, 900, .1); if (Math.random() < .3) drops.push([x + Math.random() * 16 - 8, y + Math.random() * 10 - 5, G.t]); if (was < LO && m >= LO) tell('There. It’s gone dark and soft. The point will go in now.'); if (was < HI && m >= HI) tell('It’s shining. That’s too much water. Linen.'); return; }
+    if (tool === 1) { m = Math.max(0, m - k * 1.5); if (Math.random() < .2) A.hiss(.05, 1700, .1); return; }
+    const p = left().find(p => Math.hypot(x - p.x, y - p.y) < 17); if (!p) return; if (m < LO) return hurt(x, y, 1); if (m > HI) return hurt(x, y, 0);
+    p.hp -= dist * .012 + .03; m = Math.max(0, m - dist * .0004); if (Math.random() < .2) A.hiss(.05, 1300, .2); if (p.hp <= 0) { sfx.snap(); if (left().length === 4) tell('Letters. Pressed in while it was soft. Mind the water.'); if (!left().length) finish(); }
+  };
+  const finish = async () => { if (over) return; over = 1; held = 0; sfx.get(); await wait(1700); v.end(health); };
+  const v = {
+    hint: 'Earth is packed into the marks. Pale clay cracks, shining clay smears. Keep it between the two.', kh: 'Keys: 1 to 3 choose, arrows move, E uses.', cursor: 'none', mx: 230, my: 110, last: G.t,
+    pick(i) { tool = i; A.hiss(.04, 1500, .3); tell(TOOLS[i][0]); },
+    key(k) { const d = { left: [-9, 0], right: [9, 0], up: [0, -9], down: [0, 9] }[k]; if (TOOLS[+k - 1]) { v.pick(+k - 1); return true; } if (d) { v.mx = Math.max(96, Math.min(300, v.mx + d[0])); v.my = Math.max(30, Math.min(186, v.my + d[1])); return true; } if (k === 'act') { work(v.mx, v.my, 14); return true; } },
+    down(x, y) { if (x < 78) { const i = (y - 14) / 50 | 0; if (y > 14 && i < 3) v.pick(i); return; } held = 1; lx = x; ly = y; work(x, y, 0); }, move(x, y, h) { if (!h || !held) return; work(x, y, Math.hypot(x - lx, y - ly)); lx = x; ly = y; }, up() { held = 0; },
+    draw(g, t) {
+      const dt = Math.min(.1, t - v.last); v.last = t; if (!over && !$('notes').open) { const was = m; m = Math.max(0, m - dt * .011 * Math.min(2, G.rate)); if (was >= LO && m < LO && left().length) tell('It’s going pale. It needs water before anything else.'); }
+      g.drawImage(clayArt(Math.round(m * 8) / 8), 0, 0);
+      MARKS.forEach(([x, y, c]) => { if (c === 1) { R(g, '#120b09', x - 3, y - 12, 6, 25); R(g, '#7a5a44', x + 3, y - 11, 1, 25); } else { heb(g, c, x + 1, y + 1, 34, '#7a5a44'); heb(g, c, x, y, 34, '#120b09'); } });
+      for (const p of plugs) if (p.hp > 0) mud(g, p); g.drawImage(scars.canvas, 0, 0);
+      drops = drops.filter(d => t - d[2] < .8); for (const d of drops) R(g, '#a9c4cc', d[0], d[1], 2, 1);
+      R(g, '#15110f', 4, 10, 74, 158); TOOLS.forEach(([, art], i) => { const y = 14 + i * 50; R(g, i === tool ? '#7d5a35' : '#2a201b', 7, y, 68, 46); R(g, i === tool ? '#4a3420' : '#382b24', 9, y + 2, 64, 42); g.save(); g.beginPath(); g.rect(9, y + 2, 64, 42); g.clip(); art(g, i === 2 ? 28 : 40, y + (i === 2 ? 34 : 24)); g.restore(); if (G.kb) { g.fillStyle = '#d9c08c'; g.font = '10px Digits,"Pixelify Sans",monospace'; g.fillText(i + 1, 63, y + 12); } });
+      R(g, '#15110f', 346, 24, 18, 164); for (let y = 0; y < 160; y++) { const k = 1 - y / 160; R(g, k > HI ? '#38505c' : k < LO ? '#8d7a66' : '#6b4229', 348, 26 + y, 14, 1); } const y = 26 + 160 * (1 - m) | 0; R(g, '#15110f', 343, y - 2, 24, 5); R(g, '#f3dfae', 344, y - 1, 22, 3);
+      for (let i = 0; i < 5; i++) { R(g, '#15110f', 157 + i * 15, 200, 12, 8); R(g, i < health ? '#c9a45c' : '#5e2430', 158 + i * 15, 201, 10, 6); }
+      if (!over && v.mx > 78) TOOLS[tool][1](g, v.mx, v.my);
+    }
+  };
+  v.dbg = () => ({ m, health, left: left().length, tries }); v.stage = () => m < LO ? 0 : m > HI ? 1 : 2;
+  v.hints = s => [
+    ['Look at the colour. It’s far too pale to touch.', 'Dry clay cracks. It has to drink before you work on it.', 'Take the wet cloth, the top tool. Rub the clay until the marker on the right is in the brown band.'],
+    ['It’s shining like a fish.', 'Too wet, and the marks will smear. Something dry would help.', 'Take the linen, the middle tool. Rub until the marker on the right drops into the brown band.'],
+    ['It’s right. Now, quickly but not hastily.', 'The dark plugs are packed earth. The wooden point lifts them out.', 'Take the point, the bottom tool. Rub each dark plug until it’s gone. When the clay goes pale, give it water again.']][s];
+  v.solve = () => { if (over) return; m = .55; plugs.forEach(p => p.hp = 0); finish(); };
+  return runView(v);
+}
+const clayArt = m => cached('clay' + m, () => { // paler when dry, darker and glossier when wet
+  const g = mk(); g.drawImage(ART.s_clay, 0, 0); const im = g.getImageData(0, 0, W, H), d = im.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const e = ((x - 184) / 116) ** 2 + ((y - 101) / 88) ** 2; if (e > 1) continue; const i = (y * W + x) * 4, b = BAYER[(y & 3) * 4 + (x & 3)] * .25, w = Math.max(0, Math.min(1, (1 - e) * 5)), r = d[i] * (1 + .14 * w), gg = d[i + 1], bl = d[i + 2] * (1 - .16 * w); const L0 = (r + gg + bl) / 3, dry = Math.max(0, .5 - m + b * .4) * 1.6 * w, wet = Math.max(0, m - .5 + b * .4) * 1.6 * w, hi = wet && L0 > 96 ? (L0 - 96) * 2.6 * wet : 0; const f = 1 + dry * .75 - wet * .56; d[i] = r * f + dry * 20 + hi; d[i + 1] = gg * f + dry * 20 + hi * 1.1; d[i + 2] = bl * f + dry * 18 + hi * 1.2; }
+  g.putImageData(im, 0, 0); return g.canvas;
+});
+
+// ---- 1590: a small man and a large shadow -----------------------------------
+const GATE = { x: 192, base: 166, top: 77, fx: 150, fy: 184 }; // gate centre, foot and top of the arch; where the clay man stands
+function clayMan(g, x, y, s, c, sway = 0) { // crude, broad, hardly any neck; y = feet
+  const q = (...p) => P(g, c, ...p.map((v, i) => i % 2 ? y - v * s : x + (v + sway * p[i + 1] / 60) * s));
+  q(-13, 0, -14, 24, -2, 27, -3, 0); q(4, 0, 3, 27, 14, 24, 13, 0); q(-14, 22, -20, 50, -9, 55, 9, 55, 20, 49, 14, 22); q(-19, 50, -26, 34, -25, 15, -18, 14, -18, 32, -12, 46); q(19, 50, 27, 35, 27, 17, 20, 15, 19, 32, 12, 46); q(-8, 53, -10, 62, -7, 70, 6, 71, 10, 63, 8, 53);
+}
+function smallMan(g, lx) { // the figure itself, seen from behind, lit by the lamp at his feet
+  const m = cached('clayman', () => { const m = mk(); clayMan(m, GATE.fx, GATE.fy, .66, '#000'); return m; }), d = m.getImageData(100, 124, 100, 66).data, on = (x, y) => x >= 0 && y >= 0 && x < 100 && y < 66 && d[(y * 100 + x) * 4 + 3] > 120, s = lx < GATE.fx ? -1 : 1;
+  C(g, 'rgba(0,0,0,.45)', GATE.fx, GATE.fy, 13, 3);
+  for (let y = 0; y < 66; y++) for (let x = 0; x < 100; x++) { if (!on(x, y)) continue; let e = 0; while (e < 9 && on(x + s * (e + 1), y)) e++; const X = x + 100, Y = y + 124, k = .8 - e * .09 + (fbm(X / 4, Y / 4) - .5) * .5 + BAYER[(Y & 3) * 4 + (X & 3)] * .25 - (on(x, y - 2) ? 0 : .25); R(g, k > .82 ? '#83583a' : k > .6 ? '#5a3c28' : k > .38 ? '#3b271b' : k > .15 ? '#261810' : '#150d09', X, Y, 1, 1); }
+}
+function castShadow() {
+  let done = 0, held = 0, lock = 0, tries = 0; const near = v => Math.max(0, Math.min(1, (212 - v.ly) / 24));
+  const shape = v => { const n = near(v), s = .75 + n * n * 1.75; return { s, x: GATE.fx + (GATE.fx - v.lx) * (.5 + s * .55), top: GATE.base - 71 * s }; };
+  const say1 = s => { const p = $('hint').querySelector('p'); if (p) p.textContent = s; };
+  const judge = async () => {
+    if (done || lock) return; const h = shape(v), dx = h.x - GATE.x; tries++; 
+    if (h.top > GATE.top - 14) return say1('“Smaller than the gate,” says the rabbi. “They would laugh at him.”'); if (h.top < 2) return say1('“Now he is only darkness,” says the rabbi. “Nobody runs from the dark. They run from someone in it.”');
+    if (Math.abs(dx) > 15) return say1('“They will come in by the gate,” says the rabbi. “He has to be standing in it.”');
+    done = 1; held = 0; A.tone(55, 3, 'triangle', .2, 0, 0, 1); G.shake = .2; await wait(900); v.ready?.();
+  };
+  const v = {
+    hint: 'Move the lamp. The clay man is no taller than a child, but a shadow can be any size.', kh: 'Arrow keys move it, E asks the rabbi.', cursor: 'grab', lx: 96, ly: 208, sway: 0, shake: 0,
+    set(x, y) { v.lx = Math.max(64, Math.min(330, x)); v.ly = Math.max(188, Math.min(212, y)); },
+    key(k) { const d = { left: [-5, 0], right: [5, 0], up: [0, -2], down: [0, 2] }[k]; if (done) return false; if (d) { v.set(v.lx + d[0], v.ly + d[1]); return true; } if (k === 'act') { judge(); return true; } },
+    down(x, y) { if (done) return; held = 1; v.set(x, y); }, move(x, y, h) { if (h && held && !done) v.set(x, y); }, up() { if (held) { held = 0; judge(); } },
+    draw(g, t) {
+      g.drawImage(ART.s_gate, 0, 0); const h = shape(v), n = near(v), w = v.shake ? Math.sin(t * 11) * v.shake + Math.sin(t * 17) * v.shake * .6 : Math.sin(t * 2.3) * .25;
+      const m = mk(); m.globalAlpha = .3; for (const k of [-1, 1, 0]) { if (!k) m.globalAlpha = 1; clayMan(m, h.x + w * 2 + k * (1 + n * 2.5), GATE.base + 1, h.s * (k ? 1.015 + n * .015 : 1), '#000', v.sway + w); } // soft edge, then the man
+      g.save(); g.beginPath(); g.rect(0, 0, W, GATE.base + 1); g.clip(); g.globalAlpha = .86; g.drawImage(m.canvas, 0, 0); g.restore();
+      const lit = g.createRadialGradient(v.lx * .4 + 100, 120, 20, v.lx * .4 + 100, 110, 260); lit.addColorStop(0, `rgb(${232 + w * 14 | 0},${176 + w * 10 | 0},116)`); lit.addColorStop(.5, '#6a5046'); lit.addColorStop(1, '#1c1a26'); g.globalCompositeOperation = 'multiply'; g.fillStyle = lit; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+      g.save(); g.globalAlpha = .9 + w * .08; g.drawImage(cached('floorlight', () => { const q = mk(140, 60); for (let y = 0; y < 60; y++) for (let x = 0; x < 140; x++) { const d = Math.hypot((x - 70) / 70, (y - 30) / 30), k = (1 - d) * 5 + BAYER[(y & 3) * 4 + (x & 3)]; if (k > .5) R(q, `rgba(255,170,80,${Math.min(5, Math.round(k)) * .075})`, x, y, 1, 1); } return q.canvas; }), Math.round(v.lx - 70), Math.round(v.ly - 32)); g.restore();
+      smallMan(g, v.lx);
+      const x = v.lx | 0, y = v.ly | 0; R(g, '#15110f', x - 5, y - 2, 11, 4); R(g, '#7a5a34', x - 4, y - 3, 9, 3); P(g, '#c08424', x - 2, y - 3, x, y - 11 + w, x + 3, y - 3); R(g, '#fff3bf', x, y - 7, 1, 4);
+    }
+  };
+  v.hints = () => ['Lamps make big shadows out of small men. It depends how near they stand.', 'Closer to him makes the shadow bigger. Moving the lamp one way sends the shadow the other way.', 'Put the lamp just behind him, and a little to his left. The shadow slides right, into the gate, and its head rises above the arch.'];
+  v.want = [123, 193]; v.shape = () => shape(v); v.solve = () => { if (done) return; v.set(...v.want); judge(); };
+  return v;
+}
