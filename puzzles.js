@@ -1,0 +1,219 @@
+// Close-up restoration work. Each function resolves when the job is done.
+const PX = 88, PY = 10, PW = 208, PH = 196;
+// Sefer Yetzirah 2:2, "Twenty-two foundation letters: he engraved them, carved them, weighed them..."
+const TEXT = ['עשרים ושתים אותיות יסוד', 'חקקן חצבן שקלן והמירן', 'צרפן וצר בהן את כל', 'היצור ואת כל העתיד לצור', 'כיצד צרפן שקלן והמירן', 'אלף עם כלן וכלן עם אלף'];
+const ALEF = [...'אבגדהוזחטיכלמנסעפצקרשת'];
+
+function desk(g) { flat(g, '#33231c'); for (let y = 0; y < H; y += 3) L(g, y % 2 ? '#3a281f' : '#2c1e18', 0, y, W, y + Math.sin(y) * 3); P(g, '#1d2a28', 52, 0, 332, 0, 346, H, 38, H); P(g, '#c9b27c', 46, 5, 48, 5, 41, H, 38, H); }
+function leaf(g, under) {
+  const r = rng(9), pts = []; for (let i = 0; i <= 26; i++) pts.push(PX + i * 8, PY + r() * 3); for (let i = 0; i <= 24; i++) pts.push(PX + PW - r() * 4, PY + i * 8); for (let i = 26; i >= 0; i--) pts.push(PX + i * 8, PY + PH - r() * 4); for (let i = 24; i >= 0; i--) pts.push(PX + r() * 3, PY + i * 8);
+  P(g, 'rgba(0,0,0,.5)', ...pts.map((v, i) => v + (i % 2 ? 4 : 3))); P(g, under ? '#cdb27a' : '#e6d3a2', ...pts);
+  for (let y = PY + 4; y < PY + PH - 4; y++) for (let x = PX + 4; x < PX + PW - 4; x++) { const v = fbm(x / 24 + (under ? 40 : 0), y / 24); if (v > .56) { g.fillStyle = `rgba(150,100,50,${(v - .56) * 2})`; g.fillRect(x, y, 1, 1); } }
+}
+function manuscript(g) {
+  leaf(g); const bx = PX + PW - 30; R(g, '#2e4668', bx, PY + 10, 18, PH - 22); R(g, '#c08424', bx, PY + 10, 1, PH - 22); R(g, '#c08424', bx + 17, PY + 10, 1, PH - 22);
+  for (let i = 0; i < 11; i++) { const y = PY + 19 + i * 16; C(g, i % 2 ? '#a33a35' : '#c08424', bx + 9, y, 4); C(g, '#e8cd96', bx + 9, y, 1); L(g, '#6fa08a', bx + 9 + 5 * (i % 2 ? 1 : -1), y + 4, bx + 9 - 5 * (i % 2 ? 1 : -1), y + 12); }
+  TEXT.forEach((t, i) => heb(g, t, PX + 90, PY + 28 + i * 27, i ? 16 : 17, i ? '#2c1a14' : '#74222a'));
+}
+function underdrawing(g) {
+  leaf(g, 1); const k = '#74222a', d = '#3a2217', cx = PX + 104; lion(g, cx, PY + 44, 27, ['#8a5a3a', '#a87848', '#e0c890', '#3a2217']);
+  C(g, d, cx, PY + 128, 70, 46); C(g, '#cdb27a', cx, PY + 128, 68, 44); R(g, '#cdb27a', cx - 71, PY + 129, 143, 48); L(g, d, cx - 70, PY + 126, cx - 70, PY + 140, 2); L(g, d, cx + 70, PY + 126, cx + 70, PY + 140, 2);
+  for (const x of [-40, 0, 40]) { C(g, d, cx + x, PY + 118, 14); C(g, '#dcc490', cx + x, PY + 118, 12); L(g, d, cx + x, PY + 132, cx + x * 1.1, PY + 143, 2); }
+  ALEF.forEach((c, i) => { const row = i < 11 ? 0 : 1, x = cx + 85 - (i % 11) * 17, y = PY + 153 + row * 21; if (i === 0 || i === 12 || i === 21) { C(g, k, x, y, 9); C(g, '#e8d5a0', x, y, 8); } heb(g, c, x, y - 1, 13, i === 0 || i === 12 || i === 21 ? k : d); });
+}
+const rip = (g, k = 1) => { const p = [[212, 96], [199, 101], [204, 108], [184, 112], [188, 119], [166, 122], [150, 131]], n = Math.max(1, Math.ceil(k * (p.length - 1))); for (let i = 0; i < n; i++) { L(g, '#f3e2b4', ...p[i], ...p[i + 1], 4); L(g, '#24150f', ...p[i], ...p[i + 1], 2); } };
+
+function scrub({ under, over, r, area, goal, hint, tool, onDone, sound }) {
+  const cover = mk(); cover.drawImage(over, 0, 0); const seen = new Uint8Array(W * H / 16 | 0); let n = 0, total = 0, lx = null, ly, finished = 0; const [ax, ay, aw, ah] = area;
+  for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) if (x >= ax && x < ax + aw && y >= ay && y < ay + ah) total++;
+  const dab = (x, y) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j) / r, X = x + i | 0, Y = y + j | 0; if (d < 1 && (d < .72 || BAYER[(Y & 3) * 4 + (X & 3)] + .5 > (d - .72) * 3.6)) cover.clearRect(X, Y, 1, 1); if (d < .85) { const cx = X >> 2, cy = Y >> 2, k = cy * (W / 4) + cx; if (X >= ax && X < ax + aw && Y >= ay && Y < ay + ah && !seen[k]) { seen[k] = 1; n++; } } } };
+  const v = {
+    hint, cursor: 'none', mx: 330, my: 150, rip: 0,
+    stroke(x, y) { if (finished) return; if (lx == null) { lx = x; ly = y; } const d = Math.max(1, Math.hypot(x - lx, y - ly) / 3 | 0); for (let i = 1; i <= d; i++) dab(lx + (x - lx) * i / d, ly + (y - ly) * i / d); lx = x; ly = y; if (Math.random() < .3) sound(); if (n / total > goal) { finished = 1; onDone(v); } },
+    kh: 'Arrow keys move it too.', key(k) { const d = { left: [-9, 0], right: [9, 0], up: [0, -9], down: [0, 9] }[k]; if (!d || finished) return false; v.mx = Math.max(PX, Math.min(PX + PW, v.mx + d[0])); v.my = Math.max(PY, Math.min(PY + PH, v.my + d[1])); v.stroke(v.mx, v.my); return true; },
+    down(x, y) { lx = null; this.stroke(x, y); }, move(x, y, held) { if (held) this.stroke(x, y); }, up() { lx = null; },
+    draw(g, t) { g.drawImage(under, 0, 0); g.drawImage(cover.canvas, 0, 0); if (v.rip) rip(g, v.rip); if (!v.hideTool) tool(g, this.mx, this.my, t); const p = Math.min(1, n / total / goal); R(g, '#15151a', 12, 200, 60, 5); R(g, '#c08424', 13, 201, 58 * p, 3); },
+    finish() { if (!finished) { finished = 1; n = total; onDone(v); } }, clear(k = 1) { const a = rng(5); for (let i = 0; i < 1400 * k; i++) cover.clearRect(PX - 4 + a() * (PW + 8) | 0, PY - 4 + a() * (PH + 8) | 0, 9, 9); }
+  };
+  v.buttons = [['Let Adam do it', () => v.finish()]]; return runView(v);
+}
+const brushTool = (g, x, y) => { L(g, '#24150f', x + 2, y - 6, x + 38, y - 48, 5); L(g, '#8f6239', x + 3, y - 7, x + 38, y - 48, 3); R(g, '#c9a45c', x + 2, y - 11, 7, 6); P(g, '#efe2bd', x - 4, y + 4, x + 1, y - 9, x + 8, y - 4); };
+const swabTool = (g, x, y) => { L(g, '#24150f', x + 2, y - 3, x + 36, y - 46, 3); L(g, '#e8cd96', x + 2, y - 3, x + 36, y - 46); C(g, '#efece2', x, y, 5); C(g, '#c8dad6', x + 1, y + 1, 3); };
+
+const deskOf = f => { const g = mk(); desk(g); f(g); return quantise(g, 14).canvas; };
+// The first job: a schoolboy's letter on papyrus. Four tools, one right order; every mistake leaves a mark.
+const LX = 112, LY = 22, LW = 248, LH = 156, SULK = ['ΘΕΩΝ ΘΕΩΝΙ ΤΩ ΠΑΤΡΙ', 'ΚΑΛΩΣ ΕΠΟΙΗΣΕΣ ΟΥΚ', 'ΑΠΕΝΗΧΕΣ ΜΕ ΕΙΣ ΠΟΛΙΝ', 'ΟΥ ΜΗ ΓΡΑΨΩ ΣΕ ΕΠΙΣΤΟΛΗΝ', 'ΠΕΜΨΟΝ ΜΟΙ ΛΥΡΑΝ', 'ΟΥ ΜΗ ΦΑΓΩ ΟΥ ΜΗ ΠΕΙΝΩ'];
+const FA = [LX + LW - 104, LY + LH], FB = [LX + LW, LY + LH - 66], FC = (() => { const [ax, ay] = FA, dx = FB[0] - ax, dy = FB[1] - ay, px = LX + LW - ax, py = LY + LH - ay, k = 2 * (px * dx + py * dy) / (dx * dx + dy * dy); return [ax + k * dx - px, ay + k * dy - py]; })();
+const inFold = (x, y) => { const s = (a, b) => (x - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (y - b[1]), p = s(FA, FB), q = s(FB, FC), r = s(FC, FA); return !((p < 0 || q < 0 || r < 0) && (p > 0 || q > 0 || r > 0)); };
+function greek(g, t, cx, cy, col) { // plain strokes, like a reed pen, thresholded to hard pixels
+  const m = mk(300, 24); m.font = 'bold 14px Arial, Helvetica, sans-serif'; m.textAlign = 'center'; m.textBaseline = 'middle'; m.fillText(t.replace(/Σ/g, 'C'), 150, 12); // scribes wrote sigma as a C
+  const d = m.getImageData(0, 0, 300, 24).data; for (let y = 0; y < 24; y++) for (let x = 0; x < 300; x++) if (d[(y * 300 + x) * 4 + 3] > 120) R(g, col, cx - 150 + x, cy - 12 + y + (_h(x >> 4, cx | 0) > .6 ? 1 : 0), 1, 1);
+}
+function papyrus(g) {
+  const r = rng(31), e = []; for (let x = 0; x <= LW; x += 6) e.push(LX + x, LY + r() * 4); for (let y = 6; y <= LH; y += 6) e.push(LX + LW - r() * 3, LY + y); for (let x = LW; x >= 0; x -= 6) e.push(LX + x, LY + LH - r() * 5); for (let y = LH - 6; y > 0; y -= 6) e.push(LX + r() * 5, LY + y);
+  P(g, 'rgba(0,0,0,.5)', ...e.map((v, i) => v + (i % 2 ? 4 : 3))); P(g, '#cda765', ...e);
+  for (let y = LY + 5; y < LY + LH - 5; y += 2) for (let x = LX + 5; x < LX + LW - 6; x += 9) { const v = _h(x >> 3, y); g.fillStyle = v > .7 ? '#dcbb7c' : v > .35 ? '#c69d5a' : '#b48a4b'; g.fillRect(x, y, 9, 1); }
+  for (let x = LX + 9; x < LX + LW - 6; x += 13) { g.fillStyle = 'rgba(120,80,35,.16)'; g.fillRect(x, LY + 5, 1, LH - 10); }
+  SULK.forEach((t, i) => greek(g, t, LX + LW / 2 + (_h(i, 3) - .5) * 8, LY + 21 + i * 23, '#33211a'));
+}
+// a flat, cracked crust of dried mud; it shrinks and splits as it comes away
+function mud(g, l) {
+  const k = .5 + l.hp * .5, w = (l.r + 6) * k, h = (l.r + 1) * k, s = l.x * 7 + l.y;
+  for (let y = -h - 4 | 0; y <= h + 4; y++) for (let x = -w - 6 | 0; x <= w + 6; x++) {
+    const n = fbm((l.x + x) / 6 + s, (l.y + y) / 6), d = Math.hypot(x / w, y / h) + (n - .5) * 1.1, e = Math.hypot((x + 1) / w, (y + 2) / h) + (n - .5) * 1.1; if (d > 1) continue;
+    const c = fbm((l.x + x) / 5 + s + 30, (l.y + y) / 5 + 9), crack = Math.abs(c - .5) < (l.hp < .6 ? .045 : .02);
+    R(g, d > .86 ? '#2a1b11' : crack ? '#33210f' : e > .95 ? '#94704a' : BAYER[((l.y + y) & 3) * 4 + ((l.x + x) & 3)] + n > .75 ? '#6b4b2e' : '#573c25', l.x + x, l.y + y, 1, 1);
+  }
+}
+async function cleanLetter() {
+  const TOOLS = [['brush', 'Soft brush: for anything loose. Papyrus frays if you go against its fibres.'], ['blade', 'Bone spatula: for hard lumps. It hates grit, and it scratches bare papyrus.'], ['swab', 'Damp swab: makes a stiff fold supple. Water and dirt make mud. Too much, and ink runs.'], ['press', 'Felt and weight: flattens what is soft. Cracks what is dry. Crushes what is lumpy.']];
+  const base = cached('papyrus', () => deskOf(papyrus)), dust = () => { const g = mk(); for (let y = LY - 2; y < LY + LH + 2; y++) for (let x = LX - 2; x < LX + LW + 2; x++) { const v = fbm(x / 15, y / 15) + BAYER[(y & 3) * 4 + (x & 3)] * .2; const ed = Math.min(x - LX, LX + LW - x, y - LY, LY + LH - y), off = (x - FA[0]) * (FB[1] - FA[1]) - (y - FA[1]) * (FB[0] - FA[0]) < 0; if (v > .4 && !off && ed > 1 + fbm(x / 7 + 90, y / 7) * 9) { g.fillStyle = v > .74 ? '#8a7350' : v > .58 ? '#776041' : '#655036'; g.fillRect(x, y, 1, 1); } } return g; };
+  const LUMPS = [[150, 58], [232, 44], [318, 74], [190, 102], [142, 150], [250, 128]];
+  let sand, scars, seen, swept, lumps, damp, flat1, health, over, cross, scrape, wet, cool, held, lx, ly, note, noteT = 0, best = 5, tool = 0, tries = 0; const cells = 62 * 39;
+  const reset = () => { sand = dust(); scars = mk(); seen = new Uint8Array(cells); swept = damp = flat1 = over = cross = scrape = wet = cool = 0; health = 5; held = 0; lx = null; lumps = LUMPS.map(([x, y], i) => ({ x, y, r: 8 + i % 3, hp: 1 })); };
+  reset(); const sandy = () => swept / cells < .72, lumpy = () => lumps.some(l => l.hp > 0), tell = s => { const p = $('hint').querySelector('p'); if (p) p.textContent = s; note = s; };
+  const WHY = {
+    fray: ['It’s fraying. The fibres run side to side.', 'Brush left and right, never up and down.', () => 0],
+    grit: ['Grit under the blade. It’s cutting.', 'Put the spatula down and brush off the loose sand first.', () => 0],
+    bare: ['That was papyrus, not mud.', 'Keep the spatula on the dark lumps, and lift it away as soon as one is gone.', () => 1],
+    mud: ['Water on dirt. Now it’s mud, and it’s soaking in.', 'Dry work first: the brush for sand, then the spatula for lumps. Water comes later.', () => sandy() ? 0 : 1],
+    over: ['Too wet. The ink is starting to run.', 'The fold was soft enough. Swap the swab for the weight.', () => 3],
+    ink: ['Water on the ink. It’s soot and gum, it simply leaves.', 'Only dampen the folded corner, at the bottom right.', () => 2],
+    dirt: ['I’m pressing the dirt into it.', 'Sand and lumps have to come off before any weight goes on.', () => sandy() ? 0 : 1],
+    crack: ['It cracked. Dry papyrus doesn’t bend.', 'Dampen the fold with the swab until it goes soft, then press.', () => 2]
+  }, tally = {}; let show = null;
+  const hurt = async (x, y, kind, id) => {
+    if (cool > G.t || over) return; const [why, advice, next] = WHY[id]; held = 0; tally[id] = (tally[id] || 0) + 1; show = next(); cool = G.t + 1.1; health--; best = Math.min(best, health); G.shake = .25; sfx.tear(); tip(`${why} ${advice}`, advice); const g = scars;
+    if (kind === 'fray') for (let i = -4; i < 5; i++) { L(g, i % 2 ? '#8a6233' : '#e8cf98', x + i * 2, y - 7 + _h(i, x) * 5, x + i * 2 + 1, y + 6 - _h(x, i) * 5); }
+    if (kind === 'cut') { L(g, '#f0dcae', x - 13, y + 3, x + 12, y - 4); L(g, '#4a3018', x - 13, y + 4, x + 12, y - 3); }
+    if (kind === 'mud' || kind === 'run') for (let i = 0; i < 46; i++) { const a = i * 2.4, d = Math.sqrt(i) * 2; R(g, kind === 'mud' ? 'rgba(40,25,12,.8)' : 'rgba(44,28,30,.45)', x + Math.cos(a) * d, y + Math.sin(a) * d * (kind === 'run' ? 1.5 : .8), 2, 2); }
+    if (kind === 'crack') { L(g, '#24170f', ...FA, FA[0] + 40, FA[1] - 32, 2); L(g, '#24170f', FA[0] + 34, FA[1] - 27, FA[0] + 26, FA[1] - 44); }
+    if (health <= 0) { over = 1; held = 0; tries++; await wait(500); await talk('adam', 'Stop. Stop. Put it down.', 'adam', 'Eighteen hundred years in the ground, and one evening with me.'); await fade(1, 400); const worst = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0]; for (const k in tally) delete tally[k]; reset(); best = 5; show = 0; tool = 0; await fade(0, 500); tip(`Again, from the start. And this time: ${WHY[worst][1][0].toLowerCase()}${WHY[worst][1].slice(1)}`, 'Loose, hard, stiff, flat. Brush, spatula, swab, weight.'); }
+  };
+  const sweep = (x, y) => { const r = 11; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j) / r, X = x + i | 0, Y = y + j | 0; if (d < 1 && (d < .7 || BAYER[(Y & 3) * 4 + (X & 3)] + .5 > (d - .7) * 3.4)) sand.clearRect(X, Y, 1, 1); if (d < .9) { const cx = X - LX >> 2, cy = Y - LY >> 2; if (cx >= 0 && cy >= 0 && cx < 62 && cy < 39 && !seen[cy * 62 + cx]) { seen[cy * 62 + cx] = 1; swept++; if (!sandy() && !v.s1) { v.s1 = 1; sand.clearRect(0, 0, W, H); swept = cells; sfx.snap(); tell('The loose sand is gone. There is still mud on it, hard as brick.'); } } } } };
+  const work = (x, y, dx, dy) => {
+    if (over || flat1) return; const inside = x > LX && x < LX + LW && y > LY && y < LY + LH, dist = Math.hypot(dx, dy), k = TOOLS[tool][0], near = lumps.find(l => l.hp > 0 && Math.hypot(x - l.x, y - l.y) < l.r + 5); if (!inside) return;
+    if (k === 'brush') { const n = Math.max(1, dist / 3 | 0); for (let i = 1; i <= n; i++) sweep(x - dx + dx * i / n, y - dy + dy * i / n); if (Math.random() < .3) sfx.brush(); cross = Math.max(0, cross + (Math.abs(dy) > Math.abs(dx) * 1.3 ? Math.abs(dy) : -Math.abs(dx) * .8)); if (cross > 72) { cross = 0; hurt(x, y, 'fray', 'fray'); } }
+    if (k === 'blade') { if (near) { if (sandy()) return hurt(x, y, 'cut', 'grit'); near.hp -= dist * .016 + .02; scrape = 0; if (Math.random() < .2) A.hiss(.05, 1800, .2); if (near.hp <= 0) { sfx.snap(); scrape = -60; if (!lumpy()) tell('No more mud. But that corner is folded over, and there’s writing under it.'); } } else { scrape += dist; if (scrape > 46) { scrape = 0; hurt(x, y, 'cut', 'bare'); } } }
+    if (k === 'swab') { if (sandy() || lumpy()) { wet += dist + 1; if (wet > 9) { wet = 0; hurt(x, y, 'mud', 'mud'); } } else if (inFold(x, y)) { const was = damp; damp += dist * .008 + .012; if (Math.random() < .15) A.hiss(.06, 900, .1); if (was < 1 && damp >= 1) { sfx.snap(); tell('That’s it. The fold has gone soft. Now stop.'); } if (damp > 1.7) { damp = 1.1; hurt(x, y, 'run', 'over'); } } else { wet += dist; if (wet > 60) { wet = 0; hurt(x, y, 'run', 'ink'); } } }
+  };
+  const press = async (x, y) => {
+    if (over || flat1) return; if (lumpy()) return hurt(x, y, sandy() ? 'cut' : 'mud', 'dirt'); if (!inFold(x, y)) return tip('That part is flat already. It’s the folded corner that needs the weight.');
+    if (damp < 1) return hurt(x, y, 'crack', 'crack');
+    flat1 = 1; held = 0; sfx.latch(); A.hiss(.5, 500, .3); await wait(1100); over = 1; sfx.get(); await wait(700); v.end(best);
+  };
+  const v = {
+    hint: 'A papyrus letter: sand, mud and a folded corner. Choose a tool. The order matters.', kh: 'Keys: 1 to 4 choose, arrows move the tool, E presses.', cursor: 'none', mx: 230, my: 100,
+    pick(i) { tool = i; if (i === show) show = null; wet = scrape = cross = 0; sfx.turn && A.hiss(.04, 1500, .3); tell(TOOLS[i][1]); },
+    key(k) { const d = { left: [-8, 0], right: [8, 0], up: [0, -8], down: [0, 8] }[k]; if (TOOLS[+k - 1]) { v.pick(+k - 1); return true; } if (d) { v.mx = Math.max(LX - 6, Math.min(LX + LW + 6, v.mx + d[0])); v.my = Math.max(LY - 6, Math.min(LY + LH + 6, v.my + d[1])); if (tool === 0) work(v.mx, v.my, ...d); return true; } if (k === 'act') { tool === 3 ? press(v.mx, v.my) : work(v.mx, v.my, tool ? 8 : 0, 0); return true; } },
+    down(x, y) { if (x < 92) { const i = (y - 14) / 44 | 0; if (y > 14 && i < 4) v.pick(i); return; } if (tool === 3) return void press(x, y); held = 1; lx = x; ly = y; work(x, y, 0, 0); },
+    move(x, y, h) { if (!h || !held || lx == null) return; work(x, y, x - lx, y - ly); lx = x; ly = y; }, up() { held = 0; lx = null; cross *= .5; },
+    draw(g, t) {
+      g.drawImage(base, 0, 0);
+      if (!flat1) { P(g, '#1d2a28', FA[0] - 1, FA[1] + 2, LX + LW + 4, LY + LH + 5, FB[0] + 4, FB[1] - 1); P(g, 'rgba(0,0,0,.35)', FA[0] - 3, FA[1] - 1, FB[0], FB[1] - 3, FC[0] - 4, FC[1] - 3); P(g, damp >= 1 ? '#96733f' : '#b08a4e', ...FA, ...FB, ...FC); for (let i = 1; i < 9; i++) { const k = i / 9; L(g, damp >= 1 ? '#876536' : '#9c7841', FA[0] + (FB[0] - FA[0]) * k, FA[1] + (FB[1] - FA[1]) * k, FC[0] + (FB[0] - FC[0]) * k, FC[1] + (FB[1] - FC[1]) * k); } L(g, '#e2c68c', ...FA, ...FB); if (damp > 0 && damp < 1) { g.globalAlpha = damp * .4; P(g, '#4a3a20', ...FA, ...FB, ...FC); g.globalAlpha = 1; } }
+      g.drawImage(sand.canvas, 0, 0); g.drawImage(scars.canvas, 0, 0);
+      for (const l of lumps) if (l.hp > 0) mud(g, l);
+      R(g, '#15110f', 4, 10, 88, 184); for (let i = 0; i < 4; i++) { const y = 14 + i * 44; R(g, i === tool ? '#7d5a35' : '#2a201b', 7, y, 82, 41); R(g, i === tool ? '#4a3420' : '#382b24', 9, y + 2, 78, 37); if (i === show && Math.sin(t * 6) > -.2) { R(g, '#ffdb7a', 7, y, 82, 2); R(g, '#ffdb7a', 7, y + 39, 82, 2); R(g, '#ffdb7a', 7, y, 2, 41); R(g, '#ffdb7a', 87, y, 2, 41); } g.save(); g.beginPath(); g.rect(9, y + 2, 78, 37); g.clip(); toolArt[i](g, 28, y + 30); g.restore(); if (G.kb) { g.fillStyle = '#d9c08c'; g.font = '10px "Tiny5","Pixelify Sans",monospace'; g.fillText(i + 1, 78, y + 12); } }
+      for (let i = 0; i < 5; i++) { R(g, '#15110f', 112 + i * 15, 198, 12, 8); R(g, i < health ? '#c9a45c' : '#5e2430', 113 + i * 15, 199, 10, 6); }
+      if (!over && v.mx > 92) toolArt[tool](g, v.mx, v.my);
+    }
+  };
+  v.dbg = () => ({ health, best, swept: swept / cells, lumps: lumps.filter(l => l.hp > 0).length, damp, tries }); v.fold = [(FA[0] + FB[0] + FC[0]) / 3, (FA[1] + FB[1] + FC[1]) / 3]; v.lumpAt = LUMPS;
+  v.buttons = [['What next?', () => tell(sandy() ? 'What’s loose comes off first. Brush, side to side, along the fibres.' : lumpy() ? 'Now what’s hard. The spatula, on the lumps and nowhere else.' : damp < 1 ? 'Now what’s stiff. A little damp on the folded corner. A little.' : 'It’s soft. Felt and weight, on the fold.')], ['Let Adam do it', () => { if (over || flat1) return; sand.clearRect(0, 0, W, H); swept = cells; lumps.forEach(l => l.hp = 0); damp = 1; press(...v.fold); }]];
+  return runView(v);
+}
+const bladeTool = (g, x, y) => { L(g, '#24150f', x + 3, y - 4, x + 36, y - 32, 5); L(g, '#e6dcc0', x + 3, y - 4, x + 36, y - 32, 3); P(g, '#f5eed8', x - 3, y + 2, x + 2, y - 7, x + 8, y - 5); };
+const pressTool = (g, x, y) => { R(g, '#15110f', x - 15, y - 11, 32, 16); R(g, '#6e7a78', x - 14, y - 10, 30, 9); R(g, '#a3b0aa', x - 14, y - 10, 30, 2); R(g, '#5a2f35', x - 14, y - 1, 30, 5); R(g, '#c9a45c', x - 3, y - 15, 8, 5); };
+const toolArt = [brushTool, bladeTool, swabTool, pressTool];
+async function liftInk() {
+  const under = cached('under', () => deskOf(underdrawing)), over = cached('torn', () => { const g = mk(); g.drawImage(cached('page', () => deskOf(manuscript)), 0, 0); rip(g); return g.canvas; });
+  return scrub({ under, over, r: 13, area: [PX, PY, PW, PH], goal: .66, hint: 'There is a second skin under the tear. Work the swab outward from it.', tool: swabTool, sound: sfx.brush, onDone: async v => { v.hideTool = 1; for (let i = 0; i < 6; i++) { v.clear(.4 + i * .2); await wait(90); } v.clear(9); v.full = 1; A.tone(294, 2, 'triangle', .12, 0, 0, 1); A.tone(370, 2, 'triangle', .1, .2, 0, 1); await wait(500); await talk('adam', 'It’s a palimpsest. Somebody scraped this page and wrote over it.', 'adam', 'A lion. A door. Three wheels. And an alphabet with three letters ringed.', 'adam', 'The first, the middle and the last.', 'adam', 'Father, if this page hadn’t been torn, I would never have seen it. You knew that, didn’t you?'); v.end(1); } });
+}
+
+// ---- six shards of a clay seal --------------------------------------------
+function sealArt() {
+  const g = mk(140, 140); C(g, '#5a3a24', 70, 72, 66); C(g, '#a5794a', 70, 69, 66); C(g, '#c9a06a', 69, 68, 63); C(g, '#8f6239', 70, 70, 60); C(g, '#b58652', 70, 70, 58); C(g, '#7a5234', 70, 70, 41); C(g, '#a87a4a', 70, 70, 39);
+  [...'יהודהליואי'].forEach((c, i) => { const a = -Math.PI / 2 - (i - 4.5) * .56, x = 70 + Math.cos(a) * 50, y = 70 + Math.sin(a) * 50; heb(g, c, x + 1, y, 15, '#d9b27c'); heb(g, c, x, y - 1, 15, '#4a2c1c'); });
+  lion(g, 71, 71, 35, ['#5a3a24', '#5a3a24', '#5a3a24', '#5a3a24']); lion(g, 70, 70, 35, ['#7a5234', '#94683e', '#d9b27c', '#38221a']);
+  const im = g.getImageData(0, 0, 140, 140); for (let i = 0; i < im.data.length; i += 4) { const n = (_h(i, 3) - .5) * 26; for (let k = 0; k < 3; k++) im.data[i + k] += n; } g.putImageData(im, 0, 0); return quantise(g, 16).canvas;
+}
+async function mendSeal() {
+  const art = cached('sealart', sealArt), seeds = [[40, 34], [98, 30], [112, 82], [74, 72], [32, 92], [80, 118]], src = art.getContext('2d').getImageData(0, 0, 140, 140), masks = seeds.map(() => new ImageData(140, 140)), own = new Int8Array(19600).fill(-1);
+  for (let y = 0; y < 140; y++) for (let x = 0; x < 140; x++) { const i = y * 140 + x; if (!src.data[i * 4 + 3]) continue; const X = x + (fbm(x / 9, y / 9) - .5) * 26, Y = y + (fbm(x / 9 + 50, y / 9) - .5) * 26; let b = 1e9; seeds.forEach((s, k) => { const d = Math.hypot(X - s[0], Y - s[1]); if (d < b) { b = d; own[i] = k; } }); }
+  for (let y = 0; y < 140; y++) for (let x = 0; x < 140; x++) { const i = y * 140 + x, k = own[i]; if (k < 0) continue; const e = (x && own[i - 1] !== k) || (y && own[i - 140] !== k); for (let c = 0; c < 3; c++) masks[k].data[i * 4 + c] = src.data[i * 4 + c] * (e ? .62 : 1); masks[k].data[i * 4 + 3] = 255; }
+  const CX = 192, CY = 106, home = [[52, 48, 1], [338, 52, 2], [50, 158, 3], [334, 160, 1], [72, 104, 2], [306, 104, 3]];
+  const pcs = seeds.map((s, k) => { let x0 = 140, y0 = 140, x1 = 0, y1 = 0; for (let i = 0; i < 19600; i++) if (own[i] === k) { const x = i % 140, y = i / 140 | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const n = Math.max(x1 - x0, y1 - y0) + 3 & ~1, ox = (x0 + x1 - n) >> 1, oy = (y0 + y1 - n) >> 1, m = mk(140, 140); m.putImageData(masks[k], 0, 0); const rot = [0, 1, 2, 3].map(q => { const c = mk(n, n); c.translate(n / 2, n / 2); c.rotate(q * Math.PI / 2); c.drawImage(m.canvas, -n / 2 - ox, -n / 2 - oy); return c.canvas; }); return { k, n, rot, x: home[k][0], y: home[k][1], q: home[k][2], tx: CX - 70 + ox + n / 2, ty: CY - 70 + oy + n / 2, ok: 0 }; });
+  const order = [...pcs]; let drag = null, moved = 0, sx, sy, dx, dy, done = 0, misses = 0; const where = p => ['top', 'middle', 'bottom'][p.ty < CY - 18 ? 0 : p.ty > CY + 18 ? 2 : 1] + ['-left', '', '-right'][p.tx < CX - 18 ? 0 : p.tx > CX + 18 ? 2 : 1];
+  const advise = p => { if (p.ok || done) return; if (Math.hypot(p.x - p.tx, p.y - p.ty) < 12) return tip('That’s the right place, but the wrong way round. Tap it to turn it.'); if (Math.hypot(p.x - CX, p.y - CY) > 72) return; misses++; tip(misses % 3 ? ['', 'It doesn’t sit there. Follow the letters around the rim, or the lines of the lion.', 'Not there. Look at the edge: a curved side belongs on the outside of the ring.'][misses % 3] : `Not there. I think this one belongs at the ${where(p)}.`); };
+  const table = cached('sealtable', () => { const g = mk(); desk(g); C(g, '#121b1a', CX, CY, 69); C(g, '#1a2624', CX, CY, 67); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; R(g, '#6fa08a', CX + Math.cos(a) * 67, CY + Math.sin(a) * 67, 2, 2); } return quantise(g, 14).canvas; });
+  const hit = (p, x, y) => { const X = x - p.x + p.n / 2 | 0, Y = y - p.y + p.n / 2 | 0; return X >= 0 && Y >= 0 && X < p.n && Y < p.n && p.rot[p.q].getContext('2d').getImageData(X, Y, 1, 1).data[3] > 0; };
+  const settle = p => { if (p.q % 4 === 0 && Math.hypot(p.x - p.tx, p.y - p.ty) < 10) { p.x = p.tx; p.y = p.ty; p.ok = 1; order.splice(order.indexOf(p), 1); order.unshift(p); sfx.snap(); if (pcs.every(q => q.ok)) finish(); } };
+  const finish = async () => { if (done) return; done = 1; pcs.forEach(p => Object.assign(p, { x: p.tx, y: p.ty, q: 0, ok: 1 })); await wait(300); v.whole = 1; sfx.get(); G.shake = .3; await wait(500); await talk('adam', 'A lion. Loew means lion. The rabbi’s own seal.', 'adam', 'Prague clay, late sixteenth century. And it’s warm.', 'adam', 'Why is it warm?'); v.end(1); };
+  const v = {
+    hint: 'Drag the shards into the ring. Tap a shard to turn it.', kh: 'Keys: 1 to 6 pick a shard, arrows move it, E turns it.',
+    key(k) { if (done) return false; if (pcs[+k - 1]) { v.sel = pcs[+k - 1]; return true; } const p = v.sel, d = { left: [-5, 0], right: [5, 0], up: [0, -5], down: [0, 5] }[k]; if (!p || p.ok || !(d || k === 'act')) return false; if (d) { p.x = Math.max(10, Math.min(W - 10, p.x + d[0])); p.y = Math.max(10, Math.min(H - 10, p.y + d[1])); } else { p.q = (p.q + 1) % 4; sfx.turn(); } order.splice(order.indexOf(p), 1); order.push(p); settle(p); return true; }, buttons: [['Let Adam do it', () => finish()]],
+    down(x, y) { if (done) return; for (let i = order.length - 1; i >= 0; i--) if (!order[i].ok && hit(order[i], x, y)) { drag = order[i]; order.splice(i, 1); order.push(drag); moved = 0; sx = x; sy = y; dx = drag.x - x; dy = drag.y - y; return; } },
+    move(x, y) { if (!drag) return; if (Math.hypot(x - sx, y - sy) > 3) moved = 1; if (moved) { drag.x = Math.round(Math.max(10, Math.min(W - 10, x + dx))); drag.y = Math.round(Math.max(10, Math.min(H - 10, y + dy))); } },
+    up() { if (!drag) return; const p = drag; drag = null; if (!moved) { p.q = (p.q + 1) % 4; sfx.turn(); } settle(p); if (moved) advise(p); },
+    draw(g, t) { g.drawImage(table, 0, 0); for (const p of order) { const u = p === drag ? 3 : 0; if (!p.ok) { g.globalAlpha = .35; g.filter = 'brightness(0)'; g.drawImage(p.rot[p.q], p.x - p.n / 2 + 2 + u, p.y - p.n / 2 + 3 + u); g.filter = 'none'; g.globalAlpha = 1; } g.drawImage(p.rot[p.q], Math.round(p.x - p.n / 2), Math.round(p.y - p.n / 2 - u)); } if (v.sel && !v.sel.ok) { const p = v.sel; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { R(g, '#ffdb7a', p.x + a * p.n / 2 - (a > 0 ? 5 : 0), p.y + b * p.n / 2, 6, 1); R(g, '#ffdb7a', p.x + a * p.n / 2, p.y + b * p.n / 2 - (b > 0 ? 5 : 0), 1, 6); } } if (v.whole) { g.drawImage(art, CX - 70, CY - 70); g.globalAlpha = .12 + Math.sin(t * 2.4) * .1; C(g, '#cc6145', CX, CY, 66); g.globalAlpha = 1; } }
+  };
+  v.pcs = pcs; return runView(v);
+}
+
+// ---- the three wheels ------------------------------------------------------
+async function openWheels() {
+  const set = [...'לשאגמרת'], w = [{ x: 268, i: 1 }, { x: 192, i: 3 }, { x: 116, i: 5 }], want = ['א', 'מ', 'ת']; let glow = 0, done = 0, tries = 0, lock = 0, turns = 0; w.forEach(d => d.a = 0);
+  const wall = cached('wheels', () => { const g = mk(); stones(g, 0, 0, W, H, ['#2c2624', '#6e5e50', '#76675a', '#645649'], 26, 6); C(g, '#2c2624', 192, 118, 164, 116); R(g, '#2c2624', 28, 118, 329, 98); C(g, '#7c6a5a', 192, 118, 160, 112); R(g, '#7c6a5a', 32, 118, 321, 98); C(g, '#3a302c', 192, 50, 37); C(g, '#94826e', 192, 49, 34); lion(g, 192, 49, 31, ['#7a5234', '#94683e', '#d9b27c', '#38221a']); for (const x of [268, 192, 116]) { C(g, '#2c2624', x, 140, 36); C(g, '#5c4e44', x, 140, 34); L(g, '#3a302c', x, 176, x + (x - 192) * .12, 216, 5); } for (let i = 0; i < 40; i++) L(g, '#6a5a4c', 40 + _h(i, 1) * 300, 90 + _h(i, 2) * 120, 44 + _h(i, 1) * 300, 93 + _h(i, 2) * 122); return quantise(g, 16).canvas; });
+  const check = async () => {
+    const s = w.map(d => set[d.i]).join(''); if (s === want.join('')) { done = 1; lock = 1; await wait(350); glow = 1; A.tone(146.8, 2.5, 'triangle', .2, 0, 0, 1); A.tone(185, 2.5, 'triangle', .15, .3, 0, 1); A.tone(220, 2.5, 'triangle', .15, .6, 0, 1); await wait(900); await say('adam', 'Aleph. Mem. Tav. Emet. Truth.'); v.end(1); }
+    else if (s === 'תמא') { lock = 1; G.shake = .5; sfx.stone(); await say('adam', 'It moved, then settled. Right letters, wrong way round. Hebrew runs from the right.'); lock = 0; }
+    else if (set[w[1].i] === 'מ' && set[w[2].i] === 'ת' && !tries++) { lock = 1; await say('adam', 'Mem, tav. On its own that spells “met”. Dead. I’d like that first letter in place, please.'); lock = 0; }
+    else if (++turns % 5 === 0) tip(['It isn’t moving. Father’s clue: the first, the middle and the last. He meant letters of the alphabet.', 'The first letter is aleph, א. Hebrew starts on the right, so aleph goes on the right-hand wheel.', 'Aleph, mem, tav. That’s א on the right, מ in the middle, ת on the left.'][Math.min(2, turns / 5 - 1)]);
+  };
+  const v = {
+    hint: 'Tap a wheel to turn it. Three letters open the door.', kh: 'Keys: left and right choose, E turns.', sel: 0,
+    key(k) { if (k === 'left' || k === 'right') { v.sel = Math.max(0, Math.min(2, v.sel + (k === 'left' ? 1 : -1))); return true; } if (['act', 'up', 'down'].includes(k)) { v.down(w[v.sel].x, 140); return true; } }, buttons: [['Read Father’s clue', p => { p.textContent = 'Father wrote: “Truth stands on three legs: the first, the middle and the last.” The alphabet starts at א, turns at מ and ends at ת. Read from the right.'; }], ['Step back', () => { if (!lock) v.end(0); }]],
+    down(x, y) { if (lock || done) return; for (const d of w) if (Math.hypot(x - d.x, y - 140) < 37) { d.i = (d.i + 1) % set.length; d.a = 1; sfx.turn(); lock = 1; setTimeout(async () => { lock = 0; await check(); }, 260 / G.rate); return; } },
+    draw(g, t) { g.drawImage(wall, 0, 0); for (const d of w) { d.a = Math.max(0, d.a - .07); const o = d.a * .9; C(g, '#a08c76', d.x, 140, 30); C(g, '#8a7664', d.x, 141, 28); for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i / 7) * Math.PI * 2 - o, X = d.x + Math.cos(a) * 26, Y = 140 + Math.sin(a) * 26; C(g, i ? '#5c4e44' : '#c9a45c', X, Y, 2); } heb(g, set[d.i], d.x, 139 - d.a * 6 | 0, 38, glow ? '#ffdb7a' : '#241c1a'); if (G.kb && w[v.sel] === d && !done) R(g, '#ffdb7a', d.x - 12, 180, 25, 2); if (glow) { g.globalAlpha = .16 + Math.sin(t * 5) * .08; C(g, '#eab043', d.x, 140, 34); g.globalAlpha = 1; } } }
+  };
+  v.w = w; return runView(v);
+}
+
+// ---- a worn year on a gravestone -----------------------------------------
+// Hebrew letters are numbers. 1609 is 5369; the thousands are left off: 300 + 60 + 9.
+async function carveYear() {
+  const V = { 'ט': 9, 'ק': 100, 'נ': 50, 'ש': 300, 'ו': 6, 'ס': 60, 'ר': 200, 'י': 10 }, tray = Object.keys(V), slots = [], SX = [240, 192, 144], TX = i => 339 - i * 42; let sel = 0, lock = 0, glow = 0;
+  const base = cached('yearstone', () => { const g = mk(); flat(g, '#20222a'); P(g, '#6a5c4c', 40, 216, 40, 34, 192, -14, 344, 34, 344, 216); P(g, '#a8937a', 46, 216, 46, 38, 192, -8, 338, 38, 338, 216); for (let i = 0; i < 260; i++) { const x = 48 + _h(i, 1) * 286, y = 10 + _h(i, 2) * 200; if (y > 40 - Math.min(x - 46, 338 - x) * .3) L(g, i % 3 ? '#9a866e' : '#b8a488', x, y, x + 5, y + _h(i, 3) * 3); }
+    heb(g, 'נפטר ח״י אלול', 192, 36, 25, '#3a2e26'); heb(g, 'שנת', 192, 66, 22, '#3a2e26'); for (const x of SX) { R(g, '#6a5846', x - 19, 82, 38, 44); R(g, '#8a7660', x - 17, 85, 36, 41); } for (const c of [[80, 90], [306, 120], [70, 130]]) C(g, '#7c7f5a', c[0], c[1], 12, 6); R(g, '#1c1a20', 0, 160, W, 56); R(g, '#4a3a30', 0, 158, W, 3); return quantise(g).canvas; });
+  let fails = 0; const sum = () => slots.reduce((a, c) => a + V[c], 0);
+  const add = c => { if (lock || slots.length > 2 || slots.includes(c)) return; slots.push(c); sfx.snap(); if (slots.length === 3) check(); };
+  const check = async () => { lock = 1; await wait(350); if (slots.join('') === 'שסט') { glow = 1; sfx.get(); await wait(900); v.end(1); return; }
+    const n = fails++; if (sum() === 369) tip('It adds up, but the order is wrong. The biggest number is written first, and first means on the right.'); else tip(`That makes ${sum()}. ` + ['He died in 1609. Add 3760 for the Hebrew year, then drop the five thousand.', 'I need 369. One letter for the hundreds, one for the tens, one for the rest.', 'I need 300, then 60, then 9: ש, then ס, then ט.'][Math.min(n, 2)]); sfx.brush(); await wait(1300); slots.length = 0; lock = 0; };
+  const finish = async () => { if (lock) return; lock = 1; slots.splice(0, 3, 'ש', 'ס', 'ט'); glow = 1; sfx.get(); await wait(900); v.end(1); };
+  const v = {
+    hint: 'The year has worn away. He died in the late summer of 1609. Tap letters to write it; tap the stone to rub one out.', kh: 'Keys: arrows choose, E writes, Backspace rubs out.', buttons: [['How do letters make a year?', p => { p.textContent = 'Every Hebrew letter is also a number. For a summer date, add 3760 to 1609. Drop the 5000, as stonecutters do. Spell the rest with the largest number first, on the right.'; }], ['Let Adam do it', finish]],
+    key(k) { if (k === 'left' || k === 'right') { sel = (sel + (k === 'left' ? 1 : 7)) % 8; return true; } if (k === 'act') { add(tray[sel]); return true; } if (k === 'Backspace' || k === 'down') { if (!lock) slots.pop(); return true; } },
+    down(x, y) { if (lock) return; if (y > 160) { const i = tray.findIndex((_, i) => Math.abs(x - TX(i)) < 20); if (i >= 0) { sel = i; add(tray[i]); } } else if (y > 80 && y < 128 && slots.length) { slots.pop(); sfx.brush(); } },
+    draw(g) { g.drawImage(base, 0, 0); slots.forEach((c, i) => { heb(g, c, SX[i] + 1, 106, 38, '#d8c2a0'); heb(g, c, SX[i], 105, 38, glow ? '#ffb84a' : '#2c2420'); });
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = '400 14px "Tiny5","Pixelify Sans",monospace'; g.fillStyle = '#3a2e26'; if (slots.length) g.fillText(slots.map(c => V[c]).join(' + ') + (slots.length > 1 ? ' = ' + sum() : ''), 192, 146);
+      tray.forEach((c, i) => { const x = TX(i), used = slots.includes(c); R(g, G.kb && i === sel ? '#ffdb7a' : '#6a5846', x - 18, 166, 36, 45); R(g, used ? '#3a302a' : '#cdb692', x - 16, 168, 32, 41); if (!used) { heb(g, c, x, 181, 22, '#2c2420'); g.font = '400 12px "Tiny5","Pixelify Sans",monospace'; g.fillStyle = '#7a2a2a'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(V[c], x, 205); } }); g.textAlign = 'left'; }
+  }; v.slots = slots; v.tray = tray; v.TX = TX; return runView(v);
+}
+
+// ---- close-ups with lettering added on top ---------------------------------
+const PIC = {
+  parcel: () => cached('picparcel', () => { const g = mk(); g.imageSmoothingEnabled = false; g.drawImage(ART.c_parcel, 0, 0, W, H); const t = (s, x, y, f, c) => { const m = mk(); m.font = f; m.fillText(s, x, y); const d = m.getImageData(0, 0, W, H).data; for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 110) R(g, c, i % W, i / W | 0, 1, 1); }; const hand = 'italic 700 17px "Frank Ruhl Libre",serif'; t('Dr Adam Stone', 138, 92, hand, '#2a2440'); t('London', 150, 115, hand, '#2a2440'); t('Anglie', 164, 138, hand, '#2a2440'); const p = '400 10px "Tiny5","Pixelify Sans",monospace'; t('PRAHA', 188, 44, p, '#1c0f0c'); t('24.10.89', 182, 55, p, '#1c0f0c'); return g.canvas; })
+};
+
+// ---- passport control -------------------------------------------------------
+function passportView() {
+  const base = cached('pass', () => { const g = mk(); flat(g, '#3a4440'); for (let x = 0; x < W; x += 4) R(g, '#36403c', x, 0, 1, H); R(g, '#22282a', 0, 0, W, 34); R(g, '#8d8a80', 0, 34, W, 4); R(g, '#1c2024', 92, 0, 200, 30); R(g, '#c8dad6', 94, 0, 196, 26); C(g, '#27302c', 192, 30, 40, 22); C(g, '#c79471', 192, 4, 15, 17); P(g, '#39443a', 168, 0, 216, 0, 214, 3, 170, 3); R(g, '#22282a', 92, 26, 200, 8);
+    P(g, 'rgba(0,0,0,.4)', 66, 62, 324, 62, 330, 206, 60, 206); P(g, '#1b2440', 62, 56, 322, 56, 326, 200, 58, 200); P(g, '#e3e0cc', 68, 58, 191, 58, 191, 194, 65, 194); P(g, '#d9d6c0', 193, 58, 316, 58, 319, 194, 193, 194); L(g, '#9b9a88', 192, 58, 192, 196, 2);
+    for (let y = 62; y < 192; y += 4) for (let x = 70; x < 315; x += 2) if (Math.abs(x - 192) > 3) R(g, '#cfd6c6', x, y + Math.sin(x / 9) * 3, 1, 1);
+    R(g, '#8a8a84', 76, 68, 44, 54); R(g, '#6a7a86', 78, 70, 40, 50); C(g, SKIN, 98, 94, 9, 12); P(g, '#2b2c3a', 82, 120, 86, 110, 98, 106, 110, 110, 114, 120); for (const [x, y] of [[90, 84], [95, 81], [101, 81], [106, 84], [89, 89], [107, 89]]) C(g, '#14131b', x, y, 4); C(g, '#1c1a26', 94, 95, 3); C(g, '#1c1a26', 102, 95, 3); C(g, SKIN, 94, 95, 2); C(g, SKIN, 102, 95, 2); R(g, SKIN2, 96, 102, 5, 1);
+    g.fillStyle = '#2a2f45'; return quantise(g, 14).canvas; });
+  const v = { hint: 'Passport control, Ruzyně airport, Prague.', stamp: 0, draw(g, t) {
+    g.drawImage(base, 0, 0); g.fillStyle = '#2a2f45'; g.font = '600 9px "Tiny5","Pixelify Sans",monospace'; g.fillText('BRITISH', 126, 76); g.font = '400 8px "Tiny5","Pixelify Sans",monospace'; ['STONE', 'ADAM', 'Restorer', 'LONDON'].forEach((s, i) => g.fillText(s, 126, 90 + i * 11));
+    if (v.stamp) { const k = v.stamp; g.save(); g.translate(256, 118); g.rotate(-.14); g.strokeStyle = '#8a2a30'; g.lineWidth = 2; g.strokeRect(-40, -24, 80, 48); g.strokeRect(-36, -20, 72, 40); g.fillStyle = '#8a2a30'; g.textAlign = 'center'; g.font = '600 13px "Tiny5","Pixelify Sans",monospace'; g.fillText('ČSSR', 0, -6); g.font = '400 10px "Tiny5","Pixelify Sans",monospace'; g.fillText('9. 11. 1989', 0, 6); g.fillText('PRAHA', 0, 17); g.restore(); if (t - k < .25) { P(g, '#24150f', 214, 88, 300, 76, 306, 150, 222, 160); R(g, '#5a3a24', 246, 10, 24, 84); } }
+  } }; return v;
+}
