@@ -306,12 +306,22 @@ const THING = {
   door(g) { cup(g, 275, 78, 1); L(g, '#6d6350', 208, 100, 211, 107); P(g, '#b5a57e', 206, 107, 217, 108, 216, 115, 205, 114); R(g, '#3a2a20', 208, 110, 6, 1); R(g, '#3a2a20', 208, 112, 4, 1); },
   chair(g) { chalk(g, 'chair'); if (!S.f.notebook) { spine(g, '#7a2422', '#a8433a', 74, 105, 8, 33); R(g, '#b08d4c', 74, 110, 7, 1); R(g, '#b08d4c', 74, 131, 7, 1); } else R(g, '#050405', 73, 104, 10, 35); }
 };
+Object.assign(THING, {
+  judith(g) { R(g, '#6e1f2a', 149, 73, 7, 1); R(g, '#8a2c36', 150, 74, 5, 1); // on the bare end of the desk: a cutting, an envelope and her tea
+    P(g, '#0c0807', 249, 187, 275, 184, 283, 197, 254, 201); P(g, '#a89f86', 248, 185, 274, 182, 281, 195, 253, 199); L(g, '#6b6452', 252, 187, 272, 185); L(g, '#4b4538', 253, 188, 272, 186); for (let i = 0; i < 4; i++) L(g, '#7d755f', 262 + i, 189 + i * 2, 275 + i, 187 + i * 2 + 1); P(g, '#4b4538', 253, 190, 259, 189, 262, 196, 255, 197);
+    if (!S.f.ticket) { P(g, '#0c0807', 305, 184, 336, 187, 332, 201, 300, 197); P(g, '#8a7f62', 305, 182, 335, 185, 331, 199, 300, 195); L(g, '#5e553f', 305, 182, 319, 191); L(g, '#5e553f', 335, 185, 319, 191); C(g, '#8c2f2f', 319, 191, 2); }
+    cup(g, 223, 178, 1);
+  },
+  bench(g) { const T = THUMBAT; C(g, '#050506', T[0] + 1, T[1] + 3, 11, 5); P(g, '#6e5038', T[0] - 11, T[1] - 2, T[0] + 2, T[1] - 5, T[0] + 10, T[1] - 2, T[0] + 10, T[1] + 2, T[0] + 2, T[1] + 4, T[0] - 10, T[1] + 4); P(g, '#a57c57', T[0] - 10, T[1] - 2, T[0] + 1, T[1] - 5, T[0] + 8, T[1] - 3, T[0] - 2, T[1], T[0] - 10, T[1] + 1); L(g, '#4a3424', T[0] + 1, T[1] - 4, T[0] + 1, T[1]); R(g, '#c39a72', T[0] + 4, T[1] - 3, 4, 2); }
+});
+const THUMBAT = [192, 134];
 function chalk(g, v) { const p = CHALK[v]; for (let i = 0; i < p.length; i += 2) { const n = _h(p[i], p[i + 1]); if (n > .12) { g.fillStyle = v === 'chair' ? (n > .5 ? '#b9b7a4' : '#85846f') : n > .5 ? '#7d7c6c' : '#565648'; g.fillRect(p[i], p[i + 1], 1, 1); } } }
 function lookAt(g, d, t) { const im = ART['s_' + d]; if (im && im.width) g.drawImage(im, 0, 0); THING[d](g, t); }
-ROOMS.study = { look: 1, walk: [192, 190, 192, 190], outfit: 'coat', step: 'wood', bg: () => cached('dark', () => mk().canvas),
+ROOMS.office = {}; ROOMS.study = { look: 1, walk: [192, 190, 192, 190], outfit: 'coat', step: 'wood', bg: () => cached('dark', () => mk().canvas),
   anim(g, t) {
     const p = S.pan, arrow = (x, d) => { for (let i = 0; i < 7; i++) { R(g, '#15110f', x + d * i - 1, 108 - 7 + i - 1, 4, (7 - i) * 2 + 3); } for (let i = 0; i < 6; i++) R(g, '#d9c08c', x + d * i, 108 - 6 + i, 2, (6 - i) * 2 + 1); };
     if (p) { const k = Math.min(1, (t - p.t0) / .44), e = k * k * (3 - 2 * k), x = Math.round(e * W); if (calm) { lookAt(g, k < .5 ? p.from : p.to, t); return; } for (const [d, o] of [[p.from, -p.d * x], [p.to, p.d * (W - x)]]) { g.save(); g.translate(o, 0); g.beginPath(); g.rect(0, 0, W, H); g.clip(); lookAt(g, d, t); g.restore(); } return; }
     lookAt(g, S.f.dir || 'door', t); if (S.f.dir !== 'chair' && !G.busy) { arrow(12, -1); arrow(370, 1); }
   } };
+Object.assign(ROOMS.office, ROOMS.study);
 { const an = ROOMS.studio.anim; ROOMS.studio.anim = (g, t, S) => { an?.(g, t, S); frog(g, 359, 133, 1); }; }

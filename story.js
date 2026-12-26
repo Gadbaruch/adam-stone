@@ -28,7 +28,8 @@ const NOTES = {
   tale: ['How old is the Golem of Prague?', 'History', 'Younger than you think. No source from Rabbi Loew’s lifetime mentions it. The Prague story appears in print in the early nineteenth century, and the version most people know was published by Yudl Rosenberg in 1909, as if from an old manuscript.'],
   met: ['One letter from death', 'Legend', 'In the tales, emet, truth, is written on the Golem’s forehead. Rub out the aleph and met is left: dead. The Golem falls back into clay.'],
   genizah: ['A grave for books', 'History', 'Worn-out writings that carry God’s name are not thrown away. They are stored in a genizah and often buried. One storeroom in Cairo filled up for about a thousand years; Solomon Schechter took some 193,000 fragments of it to Cambridge in the 1890s.'],
-  invented: ['What we made up', 'Our story', 'Adam, his father, Růžena, the captain and the Keeper are invented. So are number 17, the clay seal and the door below it. The inscription on the rabbi’s tomb in this game is shortened, and the year on the real one never needed Adam’s help.']
+  forgery: ['Raking light', 'History', 'Conservators and museum scientists really do this. A lamp held almost level with a surface turns every scratch into a shadow, and shows tool marks, repairs and wear that vanish in ordinary light. The Golem’s thumb, and the scandal of 1970, are our invention.'],
+  invented: ['What we made up', 'Our story', 'Adam, his father, Judith, Lila, Růžena, the captain and the Keeper are invented. So are number 17, the clay seal and the door below it. The inscription on the rabbi’s tomb in this game is shortened, and the year on the real one never needed Adam’s help.']
 };
 
 const ITEMS = {
@@ -36,6 +37,7 @@ const ITEMS = {
   package: { name: 'Package', look: () => talk('adam', 'My name, in Father’s handwriting. No note. I’ll open it at the worktable.') },
   photo: { name: 'Photograph', look: async () => { await still('photo'); await talk('adam', 'An arched door. Number 17. On the back: “Loew. By flame, not by lamp.”'); unstill(); } },
   seal: { name: 'Clay seal', look: () => talk('adam', 'The lion of Loew. Still warm. It gets warmer the further east I carry it.') },
+  ticket: { name: 'Ticket', look: () => talk('adam', 'London to Prague, 9 November. The return half is dated the eleventh.') },
   scotch: { name: 'Scotch', look: () => talk('adam', 'Islay, sixteen years old. Accepted currency on both sides of the Curtain.') },
   walkman: { name: 'Walkman', look: () => talk('adam', 'With one cassette in it. The Velvet Underground.') },
   matches: { name: 'Matches', look: () => talk('adam', 'Solo Sušice. Every pocket in this country has a box, except mine, until now.') },
@@ -64,8 +66,8 @@ async function doDesk() {
     await say('adam', 'Fired clay. Broken clean, and recently. Let’s see what you were.');
     await mendSeal(); f.seal = 1; lose('package'); give('seal'); learn('lion'); await talk('adam', 'So that’s what was in the drawer. Or part of it.', 'adam', 'Now the page.');
   } else if (!f.under) {
-    await talk('adam', 'The page he sent. Prague, about 1590, by the look of it. And torn straight across.', 'adam', 'Father would never tear a page. Not by accident.', 'adam', 'There’s ink under the tear. There shouldn’t be an underneath.'); await liftInk(); f.under = 1; learn('yetzirah'); learn('palimpsest'); await say('adam', 'Three ringed letters. There’s a line about that in his notebook.');
-    await talk('adam', 'The same lion, the same door as the photograph.', 'adam', 'Two days. I hand it to whoever lives there, and I come home.');
+    await talk('adam', 'The page he sent. Prague, about 1590, by the look of it. And torn straight across.', 'adam', 'Father would never tear a page. Not by accident.', 'adam', 'There’s ink under the tear. There shouldn’t be an underneath.'); await liftInk(); f.under = 1; f.jud = f.thumb = f.offer = 0; learn('yetzirah'); learn('palimpsest'); await say('adam', 'Three ringed letters. There’s a line about that in his notebook.');
+    await talk('adam', 'The same lion, the same door as the photograph.', 'adam', 'This is beyond me. Fortunately, there’s somebody whose job it is.', 'adam', 'Judith can have all of it. The museum has a cupboard for this sort of thing.');
   } else await say('adam', 'It told me what it had to tell me.');
 }
 const pose = (p, row) => { hero.pose = p; if (row != null) hero.row = hero.want = row; };
@@ -85,7 +87,7 @@ async function doPhone() {
   unstill(); pose(null, 2); f.called = 1; await wait(500); await still('frustrated'); await talk('adam', '…', 'adam', '“No children.”', 'adam', 'Other boys got a bicycle, you know. I got a paperweight.', 'adam', 'I still have a key to his rooms. He never asked for it back. I don’t suppose he noticed.'); unstill();
 }
 async function pack(id, line) {
-  if (!f.under || !has('notebook')) return say('adam', id === 'scotch' ? 'Sixteen-year-old Islay. For emergencies and auctions.' : 'My Walkman. The Velvet Underground, side two. Not tonight.');
+  if (!f.ticket) return say('adam', id === 'scotch' ? 'Sixteen-year-old Islay. For emergencies and auctions.' : 'My Walkman. The Velvet Underground, side two. Not tonight.');
   if (f.gift) return say('adam', 'The bag is full. One bribe per border.');
   if (await choose([[`Pack the ${id === 'scotch' ? 'Scotch' : 'Walkman'}. There’s only room for one.`, 1], ['Leave it for now.', 0]])) { f.gift = id; f.packed = 1; give(id); await say('adam', line); await say('adam', 'Coat. Passport. Go.'); }
 }
@@ -98,7 +100,7 @@ async function find(id, ...lines) {
 }
 const drawList = () => { const on = S.room === 'study' && !f.notebook; body.classList.toggle('search', on); if (on) $('list').replaceChildren(...LOST.map(([id, l]) => { const e = document.createElement('li'); e.textContent = l; e.className = found(id) ? 'got' : ''; return e; })); };
 const LOOK = ['desk', 'shelf', 'door'];
-async function turn(d) { const to = LOOK[(LOOK.indexOf(f.dir) + d + 3) % 3]; await lookTo(to, d); }
+async function turn(d) { const a = S.room === 'office' ? ['judith', 'bench'] : LOOK; await lookTo(a[(a.indexOf(f.dir) + d + a.length) % a.length], d); }
 async function lookTo(to, d) { S.pan = { from: f.dir, to, d, t0: G.t }; A.hiss(.25, 500, .12); await wait(calm ? 60 : 460); S.pan = null; f.dir = to; }
 async function toStudy() {
   await fade(1); await card('Cambridge', 'The last train. The police have gone, and taken their tape with them, more or less.'); f.dir = 'door'; enter('study', 192, 190, 1); await uncard(); await fade(0);
@@ -113,8 +115,46 @@ async function leaveStudy() {
   if (f.toldPell) await talk('adam', 'The police brought the parcel back. Same paper. Different knot.', 'adam', 'So now it isn’t only my secret. I wonder whose.'); else await talk('adam', 'They’ve closed the file. Natural causes.', 'adam', 'Nobody asked who had the second cup of tea. I could have told them to.');
   await say('adam', 'All right, Father. Let’s see what you sent.');
 }
+// ---- the museum: Judith ---------------------------------------------------------
+async function toMuseum() {
+  await fade(1); await card('Wednesday', 'The museum, after closing. The dead kings are on the ground floor. Judith is on the third.'); f.dir = 'judith'; enter('office', 192, 190, 1); await uncard(); await fade(0);
+  await talk('judith', 'Adam. You never come in. You post things.', 'adam', 'I’ve brought you something. I’d like it to be yours.');
+}
+async function doJudith() {
+  if (f.ticket) return talk('judith', 'You’ll miss your aeroplane.');
+  if (!f.jud) {
+    await talk('adam', 'A clay seal, a photograph and a page. My father sent them to me.', 'judith', 'Yes. I’m so sorry, Adam. I should have said that first.', 'adam', 'Thank you.', 'adam', 'I hadn’t said he was dead.');
+    await talk('judith', 'Before I look at yours, look at mine. It’s on the bench. You’ll want the lamp.', 'judith', 'It’s wrong in three places. If you can’t tell me where, you shouldn’t be carrying the other one.'); f.jud = 1; return;
+  }
+  if (!f.thumb) return say('judith', 'The bench, Adam. Three places. Take your time. I did.');
+  if (!f.offer) {
+    await talk('adam', 'So you’ll take the seal.', 'judith', 'No.', 'judith', 'Yours wasn’t cut by a machine, and it wasn’t baked in an afternoon. I don’t know what it is. I can’t sign for something I don’t know.');
+    await talk('judith', 'There’s a man in Prague who might. That’s his door in your photograph. He won’t speak to me. He speaks to family.', 'judith', 'There’s a flight tomorrow evening.', 'adam', 'That’s very kind. No.', 'adam', 'I have a papyrus drying. I’m not good with doors. And I didn’t know him well enough to be family.', 'judith', 'Think about it. I’ll find you a biscuit.'); f.offer = 1; await say('adam', 'She’s stopped looking at me. She’s looking at what’s on the desk.'); return;
+  }
+  if (!f.clip || !f.visa) return say('adam', f.clip || f.visa ? 'There’s something else on that desk.' : 'She keeps glancing at the desk. A cutting. An envelope. I don’t read other people’s desks. As a rule.');
+  await still('judith'); await say('judith', 'You’ve seen them, then.');
+  f.asked = await choose([['Why didn’t you tell me he was dead?', 'dead'], ['Why is there a visa in my name?', 'visa'], ['Say nothing.', 'none']]);
+  if (f.asked === 'dead') await talk('judith', 'Because I didn’t know how. That’s true. It isn’t all of it.', 'adam', 'What’s the rest?');
+  if (f.asked === 'visa') await talk('judith', 'Because somebody has to go, and he wouldn’t have trusted anybody else.', 'adam', 'He told you that?', 'judith', 'It’s a figure of speech.');
+  if (f.asked === 'none') await talk('judith', 'You’re not going to ask.', 'judith', 'He did that too. He just waited, until you heard what you’d said.');
+  await talk('judith', 'You can stay here and ask me, or you can go and find out. I don’t believe you’ll get to do both.'); unstill();
+  f.ticket = 1; give('ticket'); await talk('adam', 'Two days. I hand it to whoever lives there, and I come home.', 'judith', 'Of course.');
+}
+async function doBench() {
+  if (!f.jud) return say('adam', 'Something small, on velvet. It isn’t mine to touch.');
+  if (f.thumb) return say('adam', 'Sawn, baked and thumbed. He must have wanted it to be real very badly.');
+  await say('adam', 'A thumb. Clay, life size, broken at the joint.'); await readThumb(); f.thumb = 1; learn('forgery');
+  await talk('adam', 'It’s a fake. Quite a recent one.', 'judith', 'Nineteen seventy. Your father stood up in front of two hundred people and told them it was the Golem’s.', 'judith', 'I was his best student. It took me four months to find what you’ve just found.', 'adam', 'You’re the one who told them.');
+  await talk('judith', 'I was right, Adam. It’s a dreadful thing to be, sometimes.', 'adam', 'Whoever made it was good. Almost too good to leave a fingerprint.', 'adam', 'Who was it?', 'judith', 'Nobody ever found out.', 'adam', 'She moved a pencil that was already straight.');
+}
+async function doClip() { if (!f.offer) return say('adam', 'A newspaper cutting, face down. I don’t read other people’s desks.'); f.clip = 1; await talk('adam', 'Father’s obituary. The twenty-sixth of October. Cut out with a ruler.', 'adam', '“He leaves no family.”', 'adam', 'She’s had this for a fortnight. She sent me two parcels of potsherds in that time, and a card about the weather.'); }
+async function doVisa() { if (!f.offer) return say('adam', 'An envelope, sealed with wax. She still does that.'); f.visa = 1; await talk('adam', 'A visa for Czechoslovakia. My name. My photograph, from the staff file.', 'adam', 'Stamped last Wednesday.', 'adam', 'The parcel came on Monday.'); }
+async function leaveMuseum() {
+  if (!f.ticket) return say('adam', f.offer ? 'I could just go home. I said no. It was a perfectly good no.' : 'Not until she’s taken it off my hands.');
+  sfx.latch(); await fade(1); await card('Thursday', '9 November. The flight is at seven.'); A.mood(); enter('studio', 187, 182, -1); await uncard(); await fade(0); await talk('adam', 'One small bag. There’s room for a present, in case somebody needs persuading.', 'adam', 'The frog can stay and mind the papyrus.');
+}
 async function leaveLondon() {
-  await say('adam', 'I don’t believe in the Golem. I believe in handwriting.'); await fade(1); S.room = 'square'; A.mood(); G.busyMusic = 1; const v = passportView(); runView(v); await fade(0);
+  await say('adam', 'I don’t believe in the Golem. I believe in handwriting.'); lose('ticket'); await fade(1); S.room = 'square'; A.mood(); G.busyMusic = 1; const v = passportView(); runView(v); await fade(0);
   await talk('guard', 'Pas, prosím. Passport.', 'guard', 'Purpose of visit?'); f.told0 = await choose([['Tourism.', 'tourism'], ['Business. I restore antiques.', 'business'], ['I’m calling on a rabbi who died in 1609.', 'rabbi']]);
   await talk('guard', { tourism: 'In November. Of course. For the beaches.', business: 'Antiques stay in Czechoslovakia, Mister Stone. Remember it on the way out.', rabbi: 'Then you will not need a return ticket.' }[f.told0]); v.stamp = G.t; sfx.stamp(); G.shake = .5; await wait(1500); await fade(1); v.end(); G.busyMusic = 0;
   await card('Prague', 'Josefov, the Jewish Quarter. 9 November 1989, close to midnight.'); enter('square', 40, 190, 1); await uncard(); await fade(0);
@@ -218,7 +258,7 @@ const SPOTS = {
     { id: 'window', name: 'Window', x: 14, y: 12, w: 138, h: 70, sx: 90, sy: 178, act: () => say('adam', f.called ? 'Father used to say rain was just the sky doing conservation work.' : 'London, dissolving. Good night for staying in.') },
     { id: 'frog', name: 'Paperweight', x: 344, y: 112, w: 30, h: 24, sx: 338, sy: 184, act: () => talk('adam', ...((f.frog = (f.frog || 0) + 1) > 1 ? ['It’s still looking at me.'] : ['A frog. Or a potato. My father made it.', 'adam', 'He gave it to me when I was fifteen. It’s very good at being heavy.'])) },
     { id: 'files', name: 'Archive', x: 246, y: 10, w: 134, h: 88, sx: 330, sy: 186, face: -1, act: async () => { await talk('adam', 'Everything has a box. Every box has a label. It’s the only part of life that cooperates.', 'adam', '“Prague, 1592. Rabbi Loew received by Emperor Rudolf II. Subject: not recorded.” The best labels are the ones that give up.'); learn('rudolf'); } },
-    { id: 'door', name: () => f.packed ? 'Leave for Prague' : f.called && !f.notebook ? 'Catch the train to Cambridge' : 'Downstairs', x: 166, y: 56, w: 42, h: 96, sx: 187, sy: 177, act: async () => { if (!f.brushed) return say('adam', 'Not until this letter is clean.'); if (f.packed) return leaveLondon(); if (f.called && !f.notebook) return toStudy(); sfx.latch(); await go('hall', 288, 184, -1); } }
+    { id: 'door', name: () => f.packed ? 'Leave for Prague' : f.called && !f.notebook ? 'Catch the train to Cambridge' : f.under && !f.ticket ? 'Take it all to Judith' : 'Downstairs', x: 166, y: 56, w: 42, h: 96, sx: 187, sy: 177, act: async () => { if (!f.brushed) return say('adam', 'Not until this letter is clean.'); if (f.packed) return leaveLondon(); if (f.called && !f.notebook) return toStudy(); if (f.under && !f.ticket) return toMuseum(); sfx.latch(); await go('hall', 288, 184, -1); } }
   ],
   study: [
     { id: 'left', name: 'Turn left', edge: -1, bare: 1, x: 0, y: 60, w: 24, h: 96, when: () => f.dir !== 'chair', act: () => turn(-1) },
@@ -229,12 +269,24 @@ const SPOTS = {
     { id: 'gap', name: 'Bookcase', ...AT.gap, act: () => find('gap', 'The journal he published in. Every year from 1951. There’s no 1970.', 'The dust is clean where it stood. Somebody took it lately.') },
     { id: 'cup', name: 'Mantelpiece', ...AT.cup, act: () => find('cup', 'A teacup. And there’s another on the desk, by the lamp.', 'Lipstick on this one. He had a visitor, and she didn’t finish.') },
     { id: 'tag', name: 'Small trunk', ...AT.tag, act: () => find('tag', 'A child’s trunk. There’s a cardboard label on a string. Just a number, no name.', 'I’ve never seen it before. I didn’t know he’d had a childhood.') },
-    { id: 'marks', name: 'Chalk marks', x: 330, y: 14, w: 30, h: 44, bare: 1, when: () => f.dir === 'shelf', act: () => say('adam', 'Somebody’s been at the wall and the books with chalk. It doesn’t mean anything. Not from here.') },
+    { id: 'marks', name: 'Chalk marks', x: 330, y: 14, w: 30, h: 44, bare: 1, when: () => f.dir === 'shelf', act: () => talk('adam', 'Somebody’s been at the wall and the books with chalk. It doesn’t mean anything. Not from here.', 'adam', 'When I was small he drew my clues to be read from one place. Usually wherever he was sitting.') },
     { id: 'chair', name: 'Father’s chair', ...AT.chair, act: async () => { if (!allFound()) return say('adam', 'His chair. Nobody else was allowed to sit in it. I’ll look round first.'); await lookTo('chair', 1); await wait(500); await talk('adam', 'Oh.', 'adam', 'It’s a frog.'); } },
     { id: 'chair2', name: 'Father’s chair', ...AT.chair2, act: () => SPOTS.study.find(s => s.id === 'chair').act() },
     { id: 'book', name: 'The end of its tongue', x: 64, y: 100, w: 28, h: 42, when: () => f.dir === 'chair' && !f.notebook, act: takeBook },
     { id: 'stand', name: 'Stand up', edge: 1, bare: 1, x: 250, y: 176, w: 100, h: 40, when: () => f.dir === 'chair', act: () => lookTo('door', 1) },
     { id: 'exit', name: 'Door', ...AT.exit, bare: 1, act: leaveStudy }
+  ],
+  office: [
+    { id: 'left', name: 'Turn left', edge: -1, bare: 1, x: 0, y: 60, w: 24, h: 96, act: () => turn(-1) },
+    { id: 'right', name: 'Turn right', edge: 1, bare: 1, x: 360, y: 60, w: 24, h: 96, act: () => turn(1) },
+    { id: 'judith', name: 'Judith', ...on('judith', 98, 28, 90, 120), act: doJudith },
+    { id: 'clip', name: 'Newspaper cutting', ...on('judith', 244, 178, 42, 26), act: doClip },
+    { id: 'visa', name: 'Envelope', x: 296, y: 178, w: 44, h: 26, when: () => f.dir === 'judith' && !f.ticket, act: doVisa },
+    { id: 'tea', name: 'Teacup', ...on('judith', 212, 168, 24, 20), act: () => talk('adam', 'Her tea. Half finished.', 'adam', 'Lipstick on the rim.') },
+    { id: 'heads', name: 'Plaster heads', ...on('judith', 262, 20, 96, 120), act: () => say('adam', 'Casts. The originals went back, or were lost, or never existed. She keeps them in no particular order. It’s agony.') },
+    { id: 'bench', name: 'Clay on velvet', ...on('bench', 154, 110, 72, 54), act: doBench },
+    { id: 'sheets', name: 'Statues under sheets', ...on('bench', 90, 4, 150, 100), act: () => say('adam', 'Everything here is waiting for somebody to decide what it is.') },
+    { id: 'leave', name: 'Leave', bare: 1, x: 28, y: 196, w: 60, h: 20, act: leaveMuseum }
   ],
   hall: [
     { id: 'front', name: 'Front door', x: 160, y: 34, w: 72, h: 110, sx: 176, sy: 178, act: async () => { if (f.gotPkg) return say('adam', 'Whoever it was has gone. They were in a hurry not to be thanked.'); if (f.opened) return say('adam', 'Nobody. Just rain, and that.'); sfx.latch(); sfx.door(); f.opened = 1; A.mood(); S.car = 0; sfx.car(); for (let i = 0; i <= 40; i++) { S.car = i / 28; await wait(45); } S.car = null; await talk('adam', 'Hello?', 'adam', 'Black car. No lights, no plates. No manners.', 'adam', 'They’ve left something on the step.'); } },
@@ -281,8 +333,9 @@ function goal() {
     const id = LOST.find(l => !found(l[0]))[0], n = f.hintN = Math.min(3, (f.hintN || 0) + 1), H = { machine: ['Something here wants to talk.', 'It’s on the desk, right of the middle. There’s a red light.'], knife: ['His hands were covered in clay. So where is it?', 'Near the front edge of the desk, just below the answering machine.'], drawer: ['Somebody took something from the desk.', 'Below the desktop, on the right.'], gap: ['Four thousand books, and one of them isn’t there.', 'Look along the bookcase for a dark slot.'], cup: ['He wasn’t alone.', 'Over by the fire. Look along the mantelpiece.'], tag: ['Something here belonged to a child, and not to me.', 'In the corner between the door and the fire.'] }[id];
     if (n === 3) S.lit = id; return n < 3 ? H[n - 1] : 'There. I can see it from here.' + (AT[id].when() ? '' : ' If I turn round.');
   }
+  if (r === 'office') { if (f.ticket) return 'Home, then the airport.'; if (!f.jud) return 'I should give it all to Judith.'; if (!f.thumb) return 'The clay on her bench, behind me.'; if (!f.offer) return 'I found her three mistakes. Now she can take the seal.'; return f.clip && f.visa ? 'I’ve read her desk. She knows I have.' : 'The cutting and the envelope, on her desk.'; }
   if (r === 'studio' || r === 'hall') {
-    if (!f.brushed) return 'The papyrus on my worktable won’t clean itself.'; if (!f.opened && !f.gotPkg) return 'Somebody rang. The front door is downstairs.'; if (!f.gotPkg) return 'There’s a package on the step.'; if (!f.called) return 'I should ring Father. The telephone is under the window.'; if (!f.notebook) return 'His rooms in Cambridge. There’s a late train. The door.'; if (!f.seal) return 'Now the package, at my worktable.'; if (!f.under) return 'Something is showing through the tear in the page Father sent.'; if (!f.packed) return 'One gift for the East: the Scotch or the Walkman. Then the door.'; return 'Time to leave for Prague.';
+    if (!f.brushed) return 'The papyrus on my worktable won’t clean itself.'; if (!f.opened && !f.gotPkg) return 'Somebody rang. The front door is downstairs.'; if (!f.gotPkg) return 'There’s a package on the step.'; if (!f.called) return 'I should ring Father. The telephone is under the window.'; if (!f.notebook) return 'His rooms in Cambridge. There’s a late train. The door.'; if (!f.seal) return 'Now the package, at my worktable.'; if (!f.under) return 'Something is showing through the tear in the page Father sent.'; if (!f.ticket) return 'Take it all to Judith, at the museum. The door.'; if (!f.packed) return 'One gift for the East: the Scotch or the Walkman. Then the door.'; return 'Time to leave for Prague.';
   }
   if (r === 'cemetery' && !f.blessed) return f.known ? 'The year on the rabbi’s stone has worn away. That I can mend.' : 'The signs say who lies here. Loew means lion.'; if (r === 'cellar') return 'The stone door. First, middle, last, read from the right.'; if (f.lit) return 'Knock.'; if (has('lantern') && f.refused && !f.blessed) return 'I should greet the householder first. The cemetery gate is in the lane.'; if (has('lantern')) return 'Take the lantern through the arch, to the blank wall.'; if (has('matches')) return f.wall ? 'The sweeper has the lantern. I have the fire.' : 'Through the arch. Let’s see this wall.'; if (!f.wall) return 'Number 17 should be through the arch. Look at the wall there.';
   if (!f.wantFire && !f.asked) return 'I need a flame. The sweeper has an old lantern.'; return f.asked ? `He wants something Western. I have the ${f.gift === 'scotch' ? 'Scotch' : 'Walkman'}.` : 'The man in the hat smokes. He’ll have matches.';

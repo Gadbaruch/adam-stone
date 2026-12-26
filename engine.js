@@ -10,7 +10,7 @@ let npcs = [], walkJob = null;
 
 // ---- sound ---------------------------------------------------------------
 // Rain is built from single drops, not hiss: mostly tiny soft ticks, now and then a rounder plop, over a barely audible wash.
-const RAIN = { title: [.8, 2600], studio: [.85, 1100], hall: [.6, 650], study: [.7, 900], square: [1.35, 3400], lane: [1.35, 3000], cemetery: [1.2, 2600] }; // level, muffling
+const RAIN = { title: [.8, 2600], studio: [.85, 1100], hall: [.6, 650], study: [.7, 900], office: [.35, 600], square: [1.35, 3400], lane: [1.35, 3000], cemetery: [1.2, 2600] }; // level, muffling
 function rainBuffer(c) {
   const sr = c.sampleRate, n = sr * 11, b = c.createBuffer(2, n, sr), L = b.getChannelData(0), Rr = b.getChannelData(1), r = rng(77);
   const drop = (at, f, len, v, bend) => { const pan = r(), m = len * sr | 0, gl = v * Math.sqrt(1 - pan), gr = v * Math.sqrt(pan); let ph = 0; for (let i = 0; i < m; i++) { const k = i / m, e = Math.min(1, i / (sr * .0012)) * Math.exp(-k * 5.5) * (1 - k); ph += 2 * Math.PI * f * (1 + bend * k) / sr; const y = Math.sin(ph) * e, j = (at + i) % n; L[j] += y * gl; Rr[j] += y * gr; } };
@@ -39,7 +39,7 @@ const A = {
     this.next = Math.max(this.next, c.currentTime) + .48;
   }
 };
-const VOICE = { adam: 150, lila: 215, captain: 98, sweeper: 235, keeper: 112, officer: 125, golem: 46, guard: 105, radio: 180 };
+const VOICE = { adam: 150, lila: 215, judith: 190, captain: 98, sweeper: 235, keeper: 112, officer: 125, golem: 46, guard: 105, radio: 180 };
 const sfx = {
   bell() { for (const t of [0, .16, .32, .48, .9, 1.06, 1.22, 1.38]) { A.tone(1320, .22, 'square', .05, t); A.tone(1760, .25, 'triangle', .09, t + .02); } },
   phone() { for (let i = 0; i < 9; i++) { A.tone(880, .06, 'square', .05, i * .07); A.tone(1108, .06, 'square', .05, i * .07 + .03); } },
@@ -61,7 +61,7 @@ const pause = ms => new Promise(r => { const t = setTimeout(end, ms / G.rate); f
 const fade = async (to, ms = 500, rgb = '0,0,0') => { G.fadeRGB = rgb; G.fadeTo = to; G.fadeV = 1000 / ms; await wait(ms + 40); G.fade = to; };
 
 // ---- dialogue ------------------------------------------------------------
-const WHO = { adam: ['Adam', '#f3dfae'], captain: ['The man in the hat', '#98b8d0'], sweeper: ['Růžena', '#e8a08c'], lila: ['The answering machine', '#a9c0d8'], keeper: ['The Keeper', '#d8c898'], officer: ['Voice on the line', '#a8c4b4'], golem: ['', '#e2745a'], guard: ['Border guard', '#a8c088'], radio: ['The wireless', '#b9a7c4'], father: ['Father’s handwriting', '#c9b18a'], tell: ['', '#c4c2ba'] };
+const WHO = { adam: ['Adam', '#f3dfae'], captain: ['The man in the hat', '#98b8d0'], sweeper: ['Růžena', '#e8a08c'], lila: ['The answering machine', '#a9c0d8'], keeper: ['The Keeper', '#d8c898'], judith: ['Judith', '#d0a8b8'], officer: ['Voice on the line', '#a8c4b4'], golem: ['', '#e2745a'], guard: ['Border guard', '#a8c088'], radio: ['The wireless', '#b9a7c4'], father: ['Father’s handwriting', '#c9b18a'], tell: ['', '#c4c2ba'] };
 let speaking = null;
 async function say(who, text) {
   const [name, col] = WHO[who], el = $('say'); el.style.color = col; el.innerHTML = name && who !== 'adam' ? `<i>${name}</i>` : ''; el.append(text); speaking = who;
@@ -210,7 +210,7 @@ function frame(t) {
       stepHero(dt); const all = (S.hideHero || room.look ? npcs : [...npcs, hero]).slice().sort((a, b) => a.y - b.y); for (const o of all) person(o);
       if (room.front) cv.drawImage(room.front(), 0, 0); if (room.rain) rain(cv, t, 110, .42);
       nearest();
-      if (!G.busy) hotspots().forEach((h, i) => { if (room.look && !(h.bare || S.lit === h.id && !(S.f.found || []).includes(h.id))) return; if (h.edge) return; const k = (t * .55 + i * .37) % 1; if (k < .3) { const x = (h.gx ?? h.x + h.w / 2) | 0, y = (h.gy ?? h.y + h.h / 2) | 0, r = k < .1 || k > .2 ? 1 : 2; cv.fillStyle = '#fff3bf'; cv.fillRect(x - r, y, r * 2 + 1, 1); cv.fillRect(x, y - r, 1, r * 2 + 1); } });
+      if (!G.busy) hotspots().forEach((h, i) => { if (S.room === 'study' && !(h.bare || S.lit === h.id && !(S.f.found || []).includes(h.id))) return; if (h.edge) return; const k = (t * .55 + i * .37) % 1; if (k < .3) { const x = (h.gx ?? h.x + h.w / 2) | 0, y = (h.gy ?? h.y + h.h / 2) | 0, r = k < .1 || k > .2 ? 1 : 2; cv.fillStyle = '#fff3bf'; cv.fillRect(x - r, y, r * 2 + 1, 1); cv.fillRect(x, y - r, 1, r * 2 + 1); } });
     }
   }
   if (G.fade !== G.fadeTo) { const d = (G.fadeV || 2) * dt * G.rate; G.fade += Math.sign(G.fadeTo - G.fade) * Math.min(d, Math.abs(G.fadeTo - G.fade)); }

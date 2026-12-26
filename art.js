@@ -99,7 +99,7 @@ function lion(g, cx, cy, r, c) { // c: [dark, mid, light, deep]
 
 // ---- people --------------------------------------------------------------
 // Drawn with an image model, cut up by tools/spritepack.py: 72x96 cells, feet at (36,90), side views face right.
-const ART = {}; const artReady = Promise.all(['vest', 'coat', 'lamp', 'captain', 'sweeper', 'keeper', 'c_knock', 'c_recognise', 'c_opens', 'c_studio', 'c_frustrated', 'c_call', 'c_parcel', 'c_photo', 'c_golem', 'c_golemface', 'remains', 'c_captain', 'c_sweeper', 's_desk', 's_shelf', 's_door', 's_chair'].map(n => new Promise(r => { const i = ART[n] = new Image(); i.onload = i.onerror = r; i.src = `art/${n}.png`; })));
+const ART = {}; const artReady = Promise.all(['vest', 'coat', 'lamp', 'captain', 'sweeper', 'keeper', 'c_knock', 'c_recognise', 'c_opens', 'c_studio', 'c_frustrated', 'c_call', 'c_parcel', 'c_photo', 'c_golem', 'c_golemface', 'remains', 'c_captain', 'c_sweeper', 's_desk', 's_shelf', 's_door', 's_chair', 's_judith', 's_bench', 'c_judith'].map(n => new Promise(r => { const i = ART[n] = new Image(); i.onload = i.onerror = r; i.src = `art/${n}.png`; })));
 const CW = 72, CH = 96;
 
 // ---- satchel icons (24x24) -----------------------------------------------
@@ -110,6 +110,7 @@ const ICON = {
   photo(g) { P(g, '#c4c2ba', 4, 3, 20, 2, 21, 21, 5, 22); R(g, '#55555a', 6, 5, 12, 14); C(g, '#9b9a98', 12, 11, 5); R(g, '#9b9a98', 7, 11, 11, 8); C(g, '#15151a', 12, 11, 3); R(g, '#15151a', 9, 11, 7, 8); },
   scotch(g) { R(g, '#5a3a12', 8, 8, 9, 14); R(g, '#c08424', 9, 10, 7, 11); R(g, '#efece2', 9, 13, 7, 5); R(g, '#a33a35', 10, 15, 5, 1); R(g, '#5a3a12', 10, 3, 4, 6); R(g, '#15151a', 10, 2, 4, 2); R(g, '#ffdb7a', 9, 9, 1, 11); },
   walkman(g) { R(g, '#15151a', 5, 6, 14, 15); R(g, '#4b6080', 5, 5, 14, 15); R(g, '#1c2036', 7, 7, 10, 7); C(g, '#c8dad6', 10, 10, 1); C(g, '#c8dad6', 14, 10, 1); R(g, '#eab043', 7, 16, 6, 2); L(g, '#cc6145', 5, 4, 8, 1); L(g, '#cc6145', 8, 1, 16, 1); L(g, '#cc6145', 16, 1, 20, 6); },
+  ticket(g) { P(g, '#24150f', 2, 7, 22, 5, 23, 17, 3, 19); P(g, '#d8cba4', 2, 6, 21, 4, 22, 16, 3, 18); P(g, '#a33a35', 2, 6, 21, 4, 21, 7, 2, 9); L(g, '#6d6350', 6, 12, 17, 11); L(g, '#6d6350', 6, 15, 13, 14); },
   matches(g) { R(g, '#2a0d12', 4, 9, 17, 11); R(g, '#eab043', 4, 8, 17, 10); R(g, '#a33a35', 6, 10, 13, 6); C(g, '#fff3bf', 12, 13, 2); L(g, '#e8cd96', 9, 3, 13, 8); C(g, '#cc6145', 9, 3, 1); },
   lantern(g) { L(g, '#75757a', 7, 7, 12, 1); L(g, '#75757a', 12, 1, 17, 7); R(g, '#3a3a40', 6, 7, 12, 2); R(g, '#8a5a18', 7, 9, 10, 10); R(g, '#ffdb7a', 9, 10, 6, 8); C(g, '#fff3bf', 12, 14, 1, 3); R(g, '#3a3a40', 6, 19, 12, 3); }
 };
