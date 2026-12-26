@@ -10,7 +10,7 @@ let npcs = [], walkJob = null;
 
 // ---- sound ---------------------------------------------------------------
 // Rain is built from single drops, not hiss: mostly tiny soft ticks, now and then a rounder plop, over a barely audible wash.
-const RAIN = { title: [.8, 2600], studio: [.85, 1100], hall: [.6, 650], square: [1.35, 3400], lane: [1.35, 3000], cemetery: [1.2, 2600] }; // level, muffling
+const RAIN = { title: [.8, 2600], studio: [.85, 1100], hall: [.6, 650], study: [.7, 900], square: [1.35, 3400], lane: [1.35, 3000], cemetery: [1.2, 2600] }; // level, muffling
 function rainBuffer(c) {
   const sr = c.sampleRate, n = sr * 11, b = c.createBuffer(2, n, sr), L = b.getChannelData(0), Rr = b.getChannelData(1), r = rng(77);
   const drop = (at, f, len, v, bend) => { const pan = r(), m = len * sr | 0, gl = v * Math.sqrt(1 - pan), gr = v * Math.sqrt(pan); let ph = 0; for (let i = 0; i < m; i++) { const k = i / m, e = Math.min(1, i / (sr * .0012)) * Math.exp(-k * 5.5) * (1 - k); ph += 2 * Math.PI * f * (1 + bend * k) / sr; const y = Math.sin(ph) * e, j = (at + i) % n; L[j] += y * gl; Rr[j] += y * gr; } };
@@ -39,7 +39,7 @@ const A = {
     this.next = Math.max(this.next, c.currentTime) + .48;
   }
 };
-const VOICE = { adam: 150, captain: 98, sweeper: 235, keeper: 112, officer: 125, golem: 46, guard: 105, radio: 180 };
+const VOICE = { adam: 150, lila: 215, captain: 98, sweeper: 235, keeper: 112, officer: 125, golem: 46, guard: 105, radio: 180 };
 const sfx = {
   bell() { for (const t of [0, .16, .32, .48, .9, 1.06, 1.22, 1.38]) { A.tone(1320, .22, 'square', .05, t); A.tone(1760, .25, 'triangle', .09, t + .02); } },
   phone() { for (let i = 0; i < 9; i++) { A.tone(880, .06, 'square', .05, i * .07); A.tone(1108, .06, 'square', .05, i * .07 + .03); } },
@@ -61,7 +61,7 @@ const pause = ms => new Promise(r => { const t = setTimeout(end, ms / G.rate); f
 const fade = async (to, ms = 500, rgb = '0,0,0') => { G.fadeRGB = rgb; G.fadeTo = to; G.fadeV = 1000 / ms; await wait(ms + 40); G.fade = to; };
 
 // ---- dialogue ------------------------------------------------------------
-const WHO = { adam: ['Adam', '#f3dfae'], captain: ['The man in the hat', '#98b8d0'], sweeper: ['Růžena', '#e8a08c'], keeper: ['The Keeper', '#d8c898'], officer: ['Voice on the line', '#a8c4b4'], golem: ['', '#e2745a'], guard: ['Border guard', '#a8c088'], radio: ['The wireless', '#b9a7c4'], father: ['Father’s handwriting', '#c9b18a'], tell: ['', '#c4c2ba'] };
+const WHO = { adam: ['Adam', '#f3dfae'], captain: ['The man in the hat', '#98b8d0'], sweeper: ['Růžena', '#e8a08c'], lila: ['The answering machine', '#a9c0d8'], keeper: ['The Keeper', '#d8c898'], officer: ['Voice on the line', '#a8c4b4'], golem: ['', '#e2745a'], guard: ['Border guard', '#a8c088'], radio: ['The wireless', '#b9a7c4'], father: ['Father’s handwriting', '#c9b18a'], tell: ['', '#c4c2ba'] };
 let speaking = null;
 async function say(who, text) {
   const [name, col] = WHO[who], el = $('say'); el.style.color = col; el.innerHTML = name && who !== 'adam' ? `<i>${name}</i>` : ''; el.append(text); speaking = who;
@@ -126,7 +126,7 @@ function refresh() { // hotspots are real buttons: hover, touch and keyboard all
     b.onpointerenter = on; b.onfocus = on; b.onpointerleave = b.onblur = () => $('label').className = '';
     b.onclick = e => { e.stopPropagation(); A.init(); use(h); }; return b;
   }));
-  $('stage').style.cursor = S.held ? cursor() : ''; near = null; drawBag(); countNotes($('bNotes').classList.contains('fresh'));
+  $('stage').style.cursor = S.held ? cursor() : ''; near = null; drawBag(); if (typeof drawList === 'function') drawList(); countNotes($('bNotes').classList.contains('fresh'));
 }
 let last = 0;
 async function use(h) {
@@ -147,7 +147,10 @@ function drawBag() {
 // ---- close-up views (puzzles) ---------------------------------------------
 function runView(v) {
   return new Promise(r => { v.end = x => { if (G.view !== v) return; if (!skip) { clearTimeout(tipT); $('say').textContent = ''; } G.view = null; body.classList.remove('view'); $('cv').style.cursor = ''; r(x); }; G.view = v; body.classList.add('view'); $('cv').style.cursor = v.cursor || 'default';
-    const h = $('hint'), p = document.createElement('p'); p.textContent = v.hint + (G.kb && v.kh ? ' ' + v.kh : ''); h.replaceChildren(p); for (const [l, f] of v.buttons || []) { const b = document.createElement('button'); b.textContent = l; b.onclick = () => f(p); h.append(b); } });
+    const h = $('hint'), p = document.createElement('p'); p.textContent = v.hint + (G.kb && v.kh ? ' ' + v.kh : ''); h.replaceChildren(p); if (v.hints) { // three hints, each plainer than the last, then Adam will do it for you; a new stage of the work starts again at one
+      const b = document.createElement('button'); let n = 0, st = v.stage?.(); b.className = 'hint'; const label = () => b.textContent = n < 3 ? `Hint ${n + 1} of 3` : 'Let Adam do it';
+      b.onclick = () => { if (v.stage && v.stage() !== st) { st = v.stage(); n = 0; } if (n > 2) return v.solve(); const t = v.hints(st)[n++]; clearTimeout(tipT); p.textContent = t; label(); }; v.freshHint = () => { if (v.stage && v.stage() !== st) { st = v.stage(); n = 0; label(); } }; label(); h.append(b); }
+    for (const [l, f] of v.buttons || []) { const b = document.createElement('button'); b.textContent = l; b.onclick = () => f(p); h.append(b); } });
 }
 function pt(e) { const r = $('cv').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
 $('cv').addEventListener('pointerdown', e => { A.init(); if (G.view && !skip) { $('cv').setPointerCapture(e.pointerId); const p = pt(e); G.view.mx = p[0]; G.view.my = p[1]; G.view.down?.(...p); } });
@@ -158,7 +161,7 @@ $('stage').addEventListener('click', e => { A.init(); if (skip) { skip(); return
 const MOVE = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' };
 let near = null;
 function nearest() {
-  if (G.busy || !G.kb) { near = null; return; } let best = 46; const was = near; near = null;
+  if (G.busy || !G.kb) { near = null; return; } if (ROOMS[S.room].look) return; let best = 46; const was = near; near = null;
   for (const h of hotspots()) { const cx = h.x + h.w / 2, d = Math.hypot((h.sx ?? cx) - hero.x, ((h.sy ?? 180) - hero.y) * .8) + Math.max(0, Math.abs(cx - hero.x) - h.w / 2) * .35; if (d < best) { best = d; near = h; } }
   if (near !== was) { const l = $('label'); if (near) { showLabel(near, 'E  '); } else l.className = ''; }
 }
@@ -168,7 +171,10 @@ addEventListener('keydown', e => {
   if (body.classList.contains('choosing')) { const b = [...$('choices').children], i = b.indexOf(document.activeElement); if (n && b[n - 1]) { e.preventDefault(); b[n - 1].click(); } else if (go === 'up' || go === 'down') { e.preventDefault(); b[(i + (go === 'down' ? 1 : b.length - (i < 0 ? 0 : 1))) % b.length].focus(); } else if (e.code === 'KeyE' && i >= 0) b[i].click(); return; }
   if (skip) { if ((act || e.key === 'Escape') && !e.repeat) { e.preventDefault(); skip(); } return; }
   if (G.view) { G.kb = 1; if (e.target.closest('#hint button') && act) return; if (G.view.key?.(go || (act ? 'act' : e.key), e)) e.preventDefault(); return; }
-  if (S.room === 'title') return; if (go) { e.preventDefault(); if (e.repeat && !keys[go]) return; A.init(); keys[go] = 1; keyRun = e.shiftKey; G.kb = 1; if (document.activeElement?.closest?.('#spots')) document.activeElement.blur(); return; }
+  if (S.room === 'title') return;
+  if (ROOMS[S.room].look && (go === 'left' || go === 'right')) { e.preventDefault(); if (G.busy || e.repeat) return; A.init(); G.kb = 1; near = null; $('label').className = ''; const d = hotspots().filter(h => h.edge), h = d.find(h => h.edge === (go === 'left' ? -1 : 1)) || d[0]; if (h) use(h); return; }
+  if (ROOMS[S.room].look && (go === 'up' || go === 'down')) { e.preventDefault(); if (G.busy) return; G.kb = 1; const a = hotspots().filter(h => !h.edge), at = a.indexOf(S.eye); near = S.eye = a[(at + (go === 'down' ? 1 : at < 0 ? 0 : -1) + a.length) % a.length]; showLabel(near, 'E  '); return; }
+  if (go) { e.preventDefault(); if (e.repeat && !keys[go]) return; A.init(); keys[go] = 1; keyRun = e.shiftKey; G.kb = 1; if (document.activeElement?.closest?.('#spots')) document.activeElement.blur(); return; }
   if (e.repeat || G.busy) return; if (act && near && !(e.target.closest('button') && e.code !== 'KeyE')) { e.preventDefault(); A.init(); use(near); } else if (n && S.inv[n - 1]) $('bag').children[n - 1].click(); else if (e.code === 'KeyJ') $('bNotes').click(); else if (e.code === 'KeyH') $('bGoal').click(); else if (e.key === 'Escape' && S.held) { S.held = null; refresh(); }
 });
 addEventListener('keyup', e => { const g = MOVE[e.code]; if (g) keys[g] = 0; if (e.key === 'Shift') keyRun = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
@@ -196,15 +202,15 @@ function person(o) {
 function frame(t) {
   const dt = Math.min(.05, t - G.t || 0); G.t = t; cv.save(); cv.fillStyle = '#000'; cv.fillRect(0, 0, W, H);
   if (G.shake > 0 && !calm) { cv.translate((Math.random() - .5) * G.shake * 8 | 0, (Math.random() - .5) * G.shake * 8 | 0); } G.shake = Math.max(0, G.shake - dt * 1.6);
-  if (G.view) G.view.draw(cv, t);
+  if (G.view) { G.view.freshHint?.(); G.view.draw(cv, t); }
   else if (G.still) { const s = G.still, w = W, h = H; if (s.img.width) cv.drawImage(s.img, Math.round((W - w) / 2), Math.round((H - h) / 2), Math.round(w), Math.round(h)); if (['knock', 'opens', 'recognise', 'captain', 'sweeper'].includes(s.name)) rain(cv, t, 40, .25); }
   else {
     const room = ROOMS[S.room]; cv.drawImage(room.bg(S), 0, 0); room.anim?.(cv, t, S);
     if (S.room !== 'title') {
-      stepHero(dt); const all = (S.hideHero ? npcs : [...npcs, hero]).slice().sort((a, b) => a.y - b.y); for (const o of all) person(o);
+      stepHero(dt); const all = (S.hideHero || room.look ? npcs : [...npcs, hero]).slice().sort((a, b) => a.y - b.y); for (const o of all) person(o);
       if (room.front) cv.drawImage(room.front(), 0, 0); if (room.rain) rain(cv, t, 110, .42);
       nearest();
-      if (!G.busy) hotspots().forEach((h, i) => { const k = (t * .55 + i * .37) % 1; if (k < .3) { const x = (h.gx ?? h.x + h.w / 2) | 0, y = (h.gy ?? h.y + h.h / 2) | 0, r = k < .1 || k > .2 ? 1 : 2; cv.fillStyle = '#fff3bf'; cv.fillRect(x - r, y, r * 2 + 1, 1); cv.fillRect(x, y - r, 1, r * 2 + 1); } });
+      if (!G.busy) hotspots().forEach((h, i) => { if (room.look && !(h.bare || S.lit === h.id && !(S.f.found || []).includes(h.id))) return; if (h.edge) return; const k = (t * .55 + i * .37) % 1; if (k < .3) { const x = (h.gx ?? h.x + h.w / 2) | 0, y = (h.gy ?? h.y + h.h / 2) | 0, r = k < .1 || k > .2 ? 1 : 2; cv.fillStyle = '#fff3bf'; cv.fillRect(x - r, y, r * 2 + 1, 1); cv.fillRect(x, y - r, 1, r * 2 + 1); } });
     }
   }
   if (G.fade !== G.fadeTo) { const d = (G.fadeV || 2) * dt * G.rate; G.fade += Math.sign(G.fadeTo - G.fade) * Math.min(d, Math.abs(G.fadeTo - G.fade)); }

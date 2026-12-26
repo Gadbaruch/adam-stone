@@ -4,6 +4,10 @@ const PX = 88, PY = 10, PW = 208, PH = 196;
 const TEXT = ['עשרים ושתים אותיות יסוד', 'חקקן חצבן שקלן והמירן', 'צרפן וצר בהן את כל', 'היצור ואת כל העתיד לצור', 'כיצד צרפן שקלן והמירן', 'אלף עם כלן וכלן עם אלף'];
 const ALEF = [...'אבגדהוזחטיכלמנסעפצקרשת'];
 
+// Hand-set numerals, so that every figure is unmistakable at one pixel per dot
+const DOTS = { 0: '01110100011000110001100011000101110', 1: '00100011000010000100001000010001110', 2: '01110100010000100110010001000011111', 3: '11110000010000101110000010000111110', 4: '00010001100101010010111110001000010', 5: '11111100001111000001000011000101110', 6: '01110100001000011110100011000101110', 7: '11111000010001000100010000100001000', 8: '01110100011000101110100011000101110', 9: '01110100011000101111000010000101110', '+': '00000001000010011111001000010000000', '=': '00000000001111100000111110000000000' };
+function num(g, s, x, y, col, k = 1) { s = String(s); const w = s.length * 6 - 1; [...s].forEach((c, i) => { const d = DOTS[c]; if (d) for (let j = 0; j < 35; j++) if (d[j] === '1') R(g, col, Math.round(x - w * k / 2) + (i * 6 + j % 5) * k, y + (j / 5 | 0) * k, k, k); }); }
+
 function desk(g) { flat(g, '#33231c'); for (let y = 0; y < H; y += 3) L(g, y % 2 ? '#3a281f' : '#2c1e18', 0, y, W, y + Math.sin(y) * 3); P(g, '#1d2a28', 52, 0, 332, 0, 346, H, 38, H); P(g, '#c9b27c', 46, 5, 48, 5, 41, H, 38, H); }
 function leaf(g, under) {
   const r = rng(9), pts = []; for (let i = 0; i <= 26; i++) pts.push(PX + i * 8, PY + r() * 3); for (let i = 0; i <= 24; i++) pts.push(PX + PW - r() * 4, PY + i * 8); for (let i = 26; i >= 0; i--) pts.push(PX + i * 8, PY + PH - r() * 4); for (let i = 24; i >= 0; i--) pts.push(PX + r() * 3, PY + i * 8);
@@ -23,7 +27,7 @@ function underdrawing(g) {
 }
 const rip = (g, k = 1) => { const p = [[212, 96], [199, 101], [204, 108], [184, 112], [188, 119], [166, 122], [150, 131]], n = Math.max(1, Math.ceil(k * (p.length - 1))); for (let i = 0; i < n; i++) { L(g, '#f3e2b4', ...p[i], ...p[i + 1], 4); L(g, '#24150f', ...p[i], ...p[i + 1], 2); } };
 
-function scrub({ under, over, r, area, goal, hint, tool, onDone, sound }) {
+function scrub({ under, over, r, area, goal, hint, help, tool, onDone, sound }) {
   const cover = mk(); cover.drawImage(over, 0, 0); const seen = new Uint8Array(W * H / 16 | 0); let n = 0, total = 0, lx = null, ly, finished = 0; const [ax, ay, aw, ah] = area;
   for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) if (x >= ax && x < ax + aw && y >= ay && y < ay + ah) total++;
   const dab = (x, y) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j) / r, X = x + i | 0, Y = y + j | 0; if (d < 1 && (d < .72 || BAYER[(Y & 3) * 4 + (X & 3)] + .5 > (d - .72) * 3.6)) cover.clearRect(X, Y, 1, 1); if (d < .85) { const cx = X >> 2, cy = Y >> 2, k = cy * (W / 4) + cx; if (X >= ax && X < ax + aw && Y >= ay && Y < ay + ah && !seen[k]) { seen[k] = 1; n++; } } } };
@@ -35,7 +39,7 @@ function scrub({ under, over, r, area, goal, hint, tool, onDone, sound }) {
     draw(g, t) { g.drawImage(under, 0, 0); g.drawImage(cover.canvas, 0, 0); if (v.rip) rip(g, v.rip); if (!v.hideTool) tool(g, this.mx, this.my, t); const p = Math.min(1, n / total / goal); R(g, '#15151a', 12, 200, 60, 5); R(g, '#c08424', 13, 201, 58 * p, 3); },
     finish() { if (!finished) { finished = 1; n = total; onDone(v); } }, clear(k = 1) { const a = rng(5); for (let i = 0; i < 1400 * k; i++) cover.clearRect(PX - 4 + a() * (PW + 8) | 0, PY - 4 + a() * (PH + 8) | 0, 9, 9); }
   };
-  v.buttons = [['Let Adam do it', () => v.finish()]]; return runView(v);
+  v.hints = () => help || ['Press and drag. The tool only works where it touches.', 'Work outward from the torn edge, in overlapping strokes.', 'Cover the whole page. The bar at the bottom left shows how much is done.']; v.solve = () => v.finish(); return runView(v);
 }
 const brushTool = (g, x, y) => { L(g, '#24150f', x + 2, y - 6, x + 38, y - 48, 5); L(g, '#8f6239', x + 3, y - 7, x + 38, y - 48, 3); R(g, '#c9a45c', x + 2, y - 11, 7, 6); P(g, '#efe2bd', x - 4, y + 4, x + 1, y - 9, x + 8, y - 4); };
 const swabTool = (g, x, y) => { L(g, '#24150f', x + 2, y - 3, x + 36, y - 46, 3); L(g, '#e8cd96', x + 2, y - 3, x + 36, y - 46); C(g, '#efece2', x, y, 5); C(g, '#c8dad6', x + 1, y + 1, 3); };
@@ -66,7 +70,7 @@ function mud(g, l) {
   }
 }
 async function cleanLetter() {
-  const TOOLS = [['brush', 'Soft brush: for anything loose. Papyrus frays if you go against its fibres.'], ['blade', 'Bone spatula: for hard lumps. It hates grit, and it scratches bare papyrus.'], ['swab', 'Damp swab: makes a stiff fold supple. Water and dirt make mud. Too much, and ink runs.'], ['press', 'Felt and weight: flattens what is soft. Cracks what is dry. Crushes what is lumpy.']];
+  const TOOLS = [['brush', 'Soft brush: for anything loose. Papyrus frays if you go against its fibres.'], ['blade', 'Bone spatula: for hard lumps. It hates grit, and it scratches bare papyrus.'], ['swab', 'Damp swab: makes a stiff fold supple. Water and dirt make mud. Too much, and ink runs.'], ['press', 'Felt and frog: heavy, and very ugly. Flattens what is soft. Cracks what is dry. Crushes what is lumpy.']];
   const base = cached('papyrus', () => deskOf(papyrus)), dust = () => { const g = mk(); for (let y = LY - 2; y < LY + LH + 2; y++) for (let x = LX - 2; x < LX + LW + 2; x++) { const v = fbm(x / 15, y / 15) + BAYER[(y & 3) * 4 + (x & 3)] * .2; const ed = Math.min(x - LX, LX + LW - x, y - LY, LY + LH - y), off = (x - FA[0]) * (FB[1] - FA[1]) - (y - FA[1]) * (FB[0] - FA[0]) < 0; if (v > .4 && !off && ed > 1 + fbm(x / 7 + 90, y / 7) * 9) { g.fillStyle = v > .74 ? '#8a7350' : v > .58 ? '#776041' : '#655036'; g.fillRect(x, y, 1, 1); } } return g; };
   const LUMPS = [[150, 58], [232, 44], [318, 74], [190, 102], [142, 150], [250, 128]];
   let sand, scars, seen, swept, lumps, damp, flat1, health, over, cross, scrape, wet, cool, held, lx, ly, note, noteT = 0, best = 5, tool = 0, tries = 0; const cells = 62 * 39;
@@ -77,7 +81,7 @@ async function cleanLetter() {
     grit: ['Grit under the blade. It’s cutting.', 'Put the spatula down and brush off the loose sand first.', () => 0],
     bare: ['That was papyrus, not mud.', 'Keep the spatula on the dark lumps, and lift it away as soon as one is gone.', () => 1],
     mud: ['Water on dirt. Now it’s mud, and it’s soaking in.', 'Dry work first: the brush for sand, then the spatula for lumps. Water comes later.', () => sandy() ? 0 : 1],
-    over: ['Too wet. The ink is starting to run.', 'The fold was soft enough. Swap the swab for the weight.', () => 3],
+    over: ['Too wet. The ink is starting to run.', 'The fold was soft enough. Swap the swab for the frog.', () => 3],
     ink: ['Water on the ink. It’s soot and gum, it simply leaves.', 'Only dampen the folded corner, at the bottom right.', () => 2],
     dirt: ['I’m pressing the dirt into it.', 'Sand and lumps have to come off before any weight goes on.', () => sandy() ? 0 : 1],
     crack: ['It cracked. Dry papyrus doesn’t bend.', 'Dampen the fold with the swab until it goes soft, then press.', () => 2]
@@ -100,7 +104,7 @@ async function cleanLetter() {
   const press = async (x, y) => {
     if (over || flat1) return; if (lumpy()) return hurt(x, y, sandy() ? 'cut' : 'mud', 'dirt'); if (!inFold(x, y)) return tip('That part is flat already. It’s the folded corner that needs the weight.');
     if (damp < 1) return hurt(x, y, 'crack', 'crack');
-    flat1 = 1; held = 0; sfx.latch(); A.hiss(.5, 500, .3); await wait(1100); over = 1; sfx.get(); await wait(700); v.end(best);
+    flat1 = 1; held = 0; sfx.latch(); A.hiss(.5, 500, .3); await wait(1100); over = 1; sfx.get(); await wait(900); sfx.bell(); await wait(120); sfx.tear(); G.shake = .4; for (let i = 0; i < 9; i++) { L(scars, '#24170f', 228 + i * 3, 88 + (i % 3) * 2 - i, 231 + i * 3, 88 + ((i + 1) % 3) * 2 - i); L(scars, '#f0dcae', 228 + i * 3, 90 + (i % 3) * 2 - i, 231 + i * 3, 90 + ((i + 1) % 3) * 2 - i); } await wait(900); v.end(best);
   };
   const v = {
     hint: 'A papyrus letter: sand, mud and a folded corner. Choose a tool. The order matters.', kh: 'Keys: 1 to 4 choose, arrows move the tool, E presses.', cursor: 'none', mx: 230, my: 100,
@@ -113,17 +117,25 @@ async function cleanLetter() {
       if (!flat1) { P(g, '#1d2a28', FA[0] - 1, FA[1] + 2, LX + LW + 4, LY + LH + 5, FB[0] + 4, FB[1] - 1); P(g, 'rgba(0,0,0,.35)', FA[0] - 3, FA[1] - 1, FB[0], FB[1] - 3, FC[0] - 4, FC[1] - 3); P(g, damp >= 1 ? '#96733f' : '#b08a4e', ...FA, ...FB, ...FC); for (let i = 1; i < 9; i++) { const k = i / 9; L(g, damp >= 1 ? '#876536' : '#9c7841', FA[0] + (FB[0] - FA[0]) * k, FA[1] + (FB[1] - FA[1]) * k, FC[0] + (FB[0] - FC[0]) * k, FC[1] + (FB[1] - FC[1]) * k); } L(g, '#e2c68c', ...FA, ...FB); if (damp > 0 && damp < 1) { g.globalAlpha = damp * .4; P(g, '#4a3a20', ...FA, ...FB, ...FC); g.globalAlpha = 1; } }
       g.drawImage(sand.canvas, 0, 0); g.drawImage(scars.canvas, 0, 0);
       for (const l of lumps) if (l.hp > 0) mud(g, l);
-      R(g, '#15110f', 4, 10, 88, 184); for (let i = 0; i < 4; i++) { const y = 14 + i * 44; R(g, i === tool ? '#7d5a35' : '#2a201b', 7, y, 82, 41); R(g, i === tool ? '#4a3420' : '#382b24', 9, y + 2, 78, 37); if (i === show && Math.sin(t * 6) > -.2) { R(g, '#ffdb7a', 7, y, 82, 2); R(g, '#ffdb7a', 7, y + 39, 82, 2); R(g, '#ffdb7a', 7, y, 2, 41); R(g, '#ffdb7a', 87, y, 2, 41); } g.save(); g.beginPath(); g.rect(9, y + 2, 78, 37); g.clip(); toolArt[i](g, 28, y + 30); g.restore(); if (G.kb) { g.fillStyle = '#d9c08c'; g.font = '10px "Tiny5","Pixelify Sans",monospace'; g.fillText(i + 1, 78, y + 12); } }
+      R(g, '#15110f', 4, 10, 88, 184); for (let i = 0; i < 4; i++) { const y = 14 + i * 44; R(g, i === tool ? '#7d5a35' : '#2a201b', 7, y, 82, 41); R(g, i === tool ? '#4a3420' : '#382b24', 9, y + 2, 78, 37); if (i === show && Math.sin(t * 6) > -.2) { R(g, '#ffdb7a', 7, y, 82, 2); R(g, '#ffdb7a', 7, y + 39, 82, 2); R(g, '#ffdb7a', 7, y, 2, 41); R(g, '#ffdb7a', 87, y, 2, 41); } g.save(); g.beginPath(); g.rect(9, y + 2, 78, 37); g.clip(); toolArt[i](g, 28, y + 30); g.restore(); if (G.kb) { g.fillStyle = '#d9c08c'; g.font = '10px Digits,"Pixelify Sans",monospace'; g.fillText(i + 1, 78, y + 12); } }
       for (let i = 0; i < 5; i++) { R(g, '#15110f', 112 + i * 15, 198, 12, 8); R(g, i < health ? '#c9a45c' : '#5e2430', 113 + i * 15, 199, 10, 6); }
       if (!over && v.mx > 92) toolArt[tool](g, v.mx, v.my);
     }
   };
   v.dbg = () => ({ health, best, swept: swept / cells, lumps: lumps.filter(l => l.hp > 0).length, damp, tries }); v.fold = [(FA[0] + FB[0] + FC[0]) / 3, (FA[1] + FB[1] + FC[1]) / 3]; v.lumpAt = LUMPS;
-  v.buttons = [['What next?', () => tell(sandy() ? 'What’s loose comes off first. Brush, side to side, along the fibres.' : lumpy() ? 'Now what’s hard. The spatula, on the lumps and nowhere else.' : damp < 1 ? 'Now what’s stiff. A little damp on the folded corner. A little.' : 'It’s soft. Felt and weight, on the fold.')], ['Let Adam do it', () => { if (over || flat1) return; sand.clearRect(0, 0, W, H); swept = cells; lumps.forEach(l => l.hp = 0); damp = 1; press(...v.fold); }]];
+  v.stage = () => sandy() ? 0 : lumpy() ? 1 : damp < 1 ? 2 : 3;
+  v.hints = s => [
+    ['Start with whatever is loose.', 'Loose means sand, and sand wants a brush. Papyrus fibres run from side to side.', 'Take the soft brush, the top tool. Drag it left and right over the sand, never up and down.'],
+    ['Now for what is hard.', 'The dark lumps are dried mud. One of the tools is stiff enough to lift them.', 'Take the spatula, the second tool. Rub it over each dark lump, and stop as soon as the lump is gone.'],
+    ['Now for what is stiff.', 'The bottom right corner is folded over and dry. It needs softening before it will move.', 'Take the damp swab, the third tool. Rub only the folded corner until it turns darker, then stop.'],
+    ['It’s soft. Now flatten it.', 'Something heavy, on the fold.', 'Take the frog, the bottom tool, and press it once on the folded corner.']][s];
+  v.solve = () => { if (over || flat1) return; sand.clearRect(0, 0, W, H); swept = cells; lumps.forEach(l => l.hp = 0); damp = 1; press(...v.fold); };
   return runView(v);
 }
 const bladeTool = (g, x, y) => { L(g, '#24150f', x + 3, y - 4, x + 36, y - 32, 5); L(g, '#e6dcc0', x + 3, y - 4, x + 36, y - 32, 3); P(g, '#f5eed8', x - 3, y + 2, x + 2, y - 7, x + 8, y - 5); };
-const pressTool = (g, x, y) => { R(g, '#15110f', x - 15, y - 11, 32, 16); R(g, '#6e7a78', x - 14, y - 10, 30, 9); R(g, '#a3b0aa', x - 14, y - 10, 30, 2); R(g, '#5a2f35', x - 14, y - 1, 30, 5); R(g, '#c9a45c', x - 3, y - 15, 8, 5); };
+const FROG = ['....cc......cc....', '...cwkc....cwkc...', '...cgggccccgggc...', '..cggggggggggggc..', '.cgglggggggggggdc.', '.cgkkkkkkkkkkkkdc.', '.cggyyyyyyyyyyddc.', 'cgdggyyyyyyyyddgdc', 'cggdcgyyyyyyddcgdc', '.cccccccccccccccc.'], FC4 = { c: '#1d2417', g: '#6f7a3a', l: '#a3ab58', d: '#4c5528', w: '#e2d9b0', k: '#1a1712', y: '#b39a5a' };
+const frog = (g, x, y, k = 1) => FROG.forEach((r, j) => [...r].forEach((c, i) => { if (FC4[c]) R(g, FC4[c], x + (i - 9) * k, y + (j - 10) * k, k, k); }));
+const pressTool = (g, x, y) => { R(g, '#5a2f35', x - 17, y - 1, 34, 5); frog(g, x, y, 2); };
 const toolArt = [brushTool, bladeTool, swabTool, pressTool];
 async function liftInk() {
   const under = cached('under', () => deskOf(underdrawing)), over = cached('torn', () => { const g = mk(); g.drawImage(cached('page', () => deskOf(manuscript)), 0, 0); rip(g); return g.canvas; });
@@ -151,13 +163,13 @@ async function mendSeal() {
   const finish = async () => { if (done) return; done = 1; pcs.forEach(p => Object.assign(p, { x: p.tx, y: p.ty, q: 0, ok: 1 })); await wait(300); v.whole = 1; sfx.get(); G.shake = .3; await wait(500); await talk('adam', 'A lion. Loew means lion. The rabbi’s own seal.', 'adam', 'Prague clay, late sixteenth century. And it’s warm.', 'adam', 'Why is it warm?'); v.end(1); };
   const v = {
     hint: 'Drag the shards into the ring. Tap a shard to turn it.', kh: 'Keys: 1 to 6 pick a shard, arrows move it, E turns it.',
-    key(k) { if (done) return false; if (pcs[+k - 1]) { v.sel = pcs[+k - 1]; return true; } const p = v.sel, d = { left: [-5, 0], right: [5, 0], up: [0, -5], down: [0, 5] }[k]; if (!p || p.ok || !(d || k === 'act')) return false; if (d) { p.x = Math.max(10, Math.min(W - 10, p.x + d[0])); p.y = Math.max(10, Math.min(H - 10, p.y + d[1])); } else { p.q = (p.q + 1) % 4; sfx.turn(); } order.splice(order.indexOf(p), 1); order.push(p); settle(p); return true; }, buttons: [['Let Adam do it', () => finish()]],
+    key(k) { if (done) return false; if (pcs[+k - 1]) { v.sel = pcs[+k - 1]; return true; } const p = v.sel, d = { left: [-5, 0], right: [5, 0], up: [0, -5], down: [0, 5] }[k]; if (!p || p.ok || !(d || k === 'act')) return false; if (d) { p.x = Math.max(10, Math.min(W - 10, p.x + d[0])); p.y = Math.max(10, Math.min(H - 10, p.y + d[1])); } else { p.q = (p.q + 1) % 4; sfx.turn(); } order.splice(order.indexOf(p), 1); order.push(p); settle(p); return true; }, hints: () => { const p = pcs.find(p => !p.ok) || pcs[0]; p.k; return ['Start with the rim. A shard with a curved edge belongs on the outside of the ring.', 'The lion’s face goes in the middle, right way up. Tap a shard until its lines run on into its neighbour’s.', `Try the shard ${p.x < CX ? 'on the left' : 'on the right'} that is lit up. It belongs at the ${where(p)}.`]; }, solve: () => finish(),
     down(x, y) { if (done) return; for (let i = order.length - 1; i >= 0; i--) if (!order[i].ok && hit(order[i], x, y)) { drag = order[i]; order.splice(i, 1); order.push(drag); moved = 0; sx = x; sy = y; dx = drag.x - x; dy = drag.y - y; return; } },
     move(x, y) { if (!drag) return; if (Math.hypot(x - sx, y - sy) > 3) moved = 1; if (moved) { drag.x = Math.round(Math.max(10, Math.min(W - 10, x + dx))); drag.y = Math.round(Math.max(10, Math.min(H - 10, y + dy))); } },
     up() { if (!drag) return; const p = drag; drag = null; if (!moved) { p.q = (p.q + 1) % 4; sfx.turn(); } settle(p); if (moved) advise(p); },
     draw(g, t) { g.drawImage(table, 0, 0); for (const p of order) { const u = p === drag ? 3 : 0; if (!p.ok) { g.globalAlpha = .35; g.filter = 'brightness(0)'; g.drawImage(p.rot[p.q], p.x - p.n / 2 + 2 + u, p.y - p.n / 2 + 3 + u); g.filter = 'none'; g.globalAlpha = 1; } g.drawImage(p.rot[p.q], Math.round(p.x - p.n / 2), Math.round(p.y - p.n / 2 - u)); } if (v.sel && !v.sel.ok) { const p = v.sel; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { R(g, '#ffdb7a', p.x + a * p.n / 2 - (a > 0 ? 5 : 0), p.y + b * p.n / 2, 6, 1); R(g, '#ffdb7a', p.x + a * p.n / 2, p.y + b * p.n / 2 - (b > 0 ? 5 : 0), 1, 6); } } if (v.whole) { g.drawImage(art, CX - 70, CY - 70); g.globalAlpha = .12 + Math.sin(t * 2.4) * .1; C(g, '#cc6145', CX, CY, 66); g.globalAlpha = 1; } }
   };
-  v.pcs = pcs; return runView(v);
+  const H3 = v.hints; v.hints = () => { v.sel = pcs.find(p => !p.ok); return H3(); }; v.pcs = pcs; return runView(v);
 }
 
 // ---- the three wheels ------------------------------------------------------
@@ -172,7 +184,7 @@ async function openWheels() {
   };
   const v = {
     hint: 'Tap a wheel to turn it. Three letters open the door.', kh: 'Keys: left and right choose, E turns.', sel: 0,
-    key(k) { if (k === 'left' || k === 'right') { v.sel = Math.max(0, Math.min(2, v.sel + (k === 'left' ? 1 : -1))); return true; } if (['act', 'up', 'down'].includes(k)) { v.down(w[v.sel].x, 140); return true; } }, buttons: [['Read Father’s clue', p => { p.textContent = 'Father wrote: “Truth stands on three legs: the first, the middle and the last.” The alphabet starts at א, turns at מ and ends at ת. Read from the right.'; }], ['Step back', () => { if (!lock) v.end(0); }]],
+    key(k) { if (k === 'left' || k === 'right') { v.sel = Math.max(0, Math.min(2, v.sel + (k === 'left' ? 1 : -1))); return true; } if (['act', 'up', 'down'].includes(k)) { v.down(w[v.sel].x, 140); return true; } }, hints: () => ['Father wrote: “Truth stands on three legs: the first, the middle and the last.” What comes first, in the middle and last?', 'He means the alphabet. It starts at א, turns at מ and ends at ת. And Hebrew is read from the right.', 'Right-hand wheel א, middle wheel מ, left-hand wheel ת.'], solve() { if (lock || done) return; w.forEach((d, i) => { d.i = set.indexOf(want[i]); d.a = 1; }); sfx.turn(); check(); }, buttons: [['Step back', () => { if (!lock) v.end(0); }]],
     down(x, y) { if (lock || done) return; for (const d of w) if (Math.hypot(x - d.x, y - 140) < 37) { d.i = (d.i + 1) % set.length; d.a = 1; sfx.turn(); lock = 1; setTimeout(async () => { lock = 0; await check(); }, 260 / G.rate); return; } },
     draw(g, t) { g.drawImage(wall, 0, 0); for (const d of w) { d.a = Math.max(0, d.a - .07); const o = d.a * .9; C(g, '#a08c76', d.x, 140, 30); C(g, '#8a7664', d.x, 141, 28); for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i / 7) * Math.PI * 2 - o, X = d.x + Math.cos(a) * 26, Y = 140 + Math.sin(a) * 26; C(g, i ? '#5c4e44' : '#c9a45c', X, Y, 2); } heb(g, set[d.i], d.x, 139 - d.a * 6 | 0, 38, glow ? '#ffdb7a' : '#241c1a'); if (G.kb && w[v.sel] === d && !done) R(g, '#ffdb7a', d.x - 12, 180, 25, 2); if (glow) { g.globalAlpha = .16 + Math.sin(t * 5) * .08; C(g, '#eab043', d.x, 140, 34); g.globalAlpha = 1; } } }
   };
@@ -185,24 +197,25 @@ async function carveYear() {
   const V = { 'ט': 9, 'ק': 100, 'נ': 50, 'ש': 300, 'ו': 6, 'ס': 60, 'ר': 200, 'י': 10 }, tray = Object.keys(V), slots = [], SX = [240, 192, 144], TX = i => 339 - i * 42; let sel = 0, lock = 0, glow = 0;
   const base = cached('yearstone', () => { const g = mk(); flat(g, '#20222a'); P(g, '#6a5c4c', 40, 216, 40, 34, 192, -14, 344, 34, 344, 216); P(g, '#a8937a', 46, 216, 46, 38, 192, -8, 338, 38, 338, 216); for (let i = 0; i < 260; i++) { const x = 48 + _h(i, 1) * 286, y = 10 + _h(i, 2) * 200; if (y > 40 - Math.min(x - 46, 338 - x) * .3) L(g, i % 3 ? '#9a866e' : '#b8a488', x, y, x + 5, y + _h(i, 3) * 3); }
     heb(g, 'נפטר ח״י אלול', 192, 36, 25, '#3a2e26'); heb(g, 'שנת', 192, 66, 22, '#3a2e26'); for (const x of SX) { R(g, '#6a5846', x - 19, 82, 38, 44); R(g, '#8a7660', x - 17, 85, 36, 41); } for (const c of [[80, 90], [306, 120], [70, 130]]) C(g, '#7c7f5a', c[0], c[1], 12, 6); R(g, '#1c1a20', 0, 160, W, 56); R(g, '#4a3a30', 0, 158, W, 3); return quantise(g).canvas; });
-  let fails = 0; const sum = () => slots.reduce((a, c) => a + V[c], 0);
-  const add = c => { if (lock || slots.length > 2 || slots.includes(c)) return; slots.push(c); sfx.snap(); if (slots.length === 3) check(); };
-  const check = async () => { lock = 1; await wait(350); if (slots.join('') === 'שסט') { glow = 1; sfx.get(); await wait(900); v.end(1); return; }
-    const n = fails++; if (sum() === 369) tip('It adds up, but the order is wrong. The biggest number is written first, and first means on the right.'); else tip(`That makes ${sum()}. ` + ['He died in 1609. Add 3760 for the Hebrew year, then drop the five thousand.', 'I need 369. One letter for the hundreds, one for the tens, one for the rest.', 'I need 300, then 60, then 9: ש, then ס, then ט.'][Math.min(n, 2)]); sfx.brush(); await wait(1300); slots.length = 0; lock = 0; };
-  const finish = async () => { if (lock) return; lock = 1; slots.splice(0, 3, 'ש', 'ס', 'ט'); glow = 1; sfx.get(); await wait(900); v.end(1); };
+  let fails = 0; const sum = () => slots.reduce((a, c) => a + V[c], 0), GOAL = 369;
+  const add = c => { if (lock || slots.length > 2 || slots.includes(c)) return; slots.push(c); sfx.snap(); if (sum() === GOAL) right(); else if (sum() > GOAL || slots.length === 3) wrong(); };
+  const right = async () => { lock = 1; await wait(350); const moved = slots.join('') !== 'שסט'; slots.sort((a, b) => V[b] - V[a]); if (moved) { sfx.turn(); tip('Largest first, on the right. I’ll tidy that.'); await wait(1600); } glow = 1; sfx.get(); await wait(1100); v.end(1); };
+  const wrong = async () => { lock = 1; await wait(500); const s = sum(), n = fails++; tip(s > GOAL ? `That’s ${s}. Too much. The year is 369.` : `That’s ${s}. ${GOAL - s} short of 369.`, ['Start with the biggest letter that still fits into 369.', '300 first. Then 69 is left to find with two letters.', 'ש is 300, ס is 60, ט is 9.'][Math.min(n, 2)]); sfx.brush(); await wait(1500); slots.length = 0; lock = 0; };
   const v = {
-    hint: 'The year has worn away. He died in the late summer of 1609. Tap letters to write it; tap the stone to rub one out.', kh: 'Keys: arrows choose, E writes, Backspace rubs out.', buttons: [['How do letters make a year?', p => { p.textContent = 'Every Hebrew letter is also a number. For a summer date, add 3760 to 1609. Drop the 5000, as stonecutters do. Spell the rest with the largest number first, on the right.'; }], ['Let Adam do it', finish]],
+    hint: 'Every Hebrew letter is also a number. Choose three that add up to 369. Tap the stone to rub one out.', kh: 'Keys: arrows choose, E writes, Backspace rubs out.',
+    hints: () => ['Each card shows a letter and what it is worth. Watch the running total on the stone, and bring it to 369.', 'Take 369 apart: hundreds, tens, ones. You need a 300, a 60 and a 9.', 'Tap ש (300), then ס (60), then ט (9).'],
+    solve() { if (lock) return; lock = 1; slots.splice(0, 3, 'ש', 'ס', 'ט'); glow = 1; sfx.get(); setTimeout(() => v.end(1), 900 / G.rate); },
     key(k) { if (k === 'left' || k === 'right') { sel = (sel + (k === 'left' ? 1 : 7)) % 8; return true; } if (k === 'act') { add(tray[sel]); return true; } if (k === 'Backspace' || k === 'down') { if (!lock) slots.pop(); return true; } },
     down(x, y) { if (lock) return; if (y > 160) { const i = tray.findIndex((_, i) => Math.abs(x - TX(i)) < 20); if (i >= 0) { sel = i; add(tray[i]); } } else if (y > 80 && y < 128 && slots.length) { slots.pop(); sfx.brush(); } },
-    draw(g) { g.drawImage(base, 0, 0); slots.forEach((c, i) => { heb(g, c, SX[i] + 1, 106, 38, '#d8c2a0'); heb(g, c, SX[i], 105, 38, glow ? '#ffb84a' : '#2c2420'); });
-      g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = '400 14px "Tiny5","Pixelify Sans",monospace'; g.fillStyle = '#3a2e26'; if (slots.length) g.fillText(slots.map(c => V[c]).join(' + ') + (slots.length > 1 ? ' = ' + sum() : ''), 192, 146);
-      tray.forEach((c, i) => { const x = TX(i), used = slots.includes(c); R(g, G.kb && i === sel ? '#ffdb7a' : '#6a5846', x - 18, 166, 36, 45); R(g, used ? '#3a302a' : '#cdb692', x - 16, 168, 32, 41); if (!used) { heb(g, c, x, 181, 22, '#2c2420'); g.font = '400 12px "Tiny5","Pixelify Sans",monospace'; g.fillStyle = '#7a2a2a'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(V[c], x, 205); } }); g.textAlign = 'left'; }
+    draw(g) { g.drawImage(base, 0, 0); slots.forEach((c, i) => { heb(g, c, SX[i] + 1, 106, 38, '#d8c2a0'); heb(g, c, SX[i], 105, 38, glow ? '#ffb84a' : '#2c2420'); num(g, V[c], SX[i], 129, '#5a2622'); });
+      const s = sum(); R(g, '#6a5846', 262, 134, 68, 21); num(g, s, 279, 141, s === GOAL ? '#ffdb7a' : '#e8d6b0'); R(g, '#a8937a', 296, 137, 1, 15); num(g, GOAL, 313, 141, '#ffdb7a');
+      tray.forEach((c, i) => { const x = TX(i), used = slots.includes(c); R(g, G.kb && i === sel ? '#ffdb7a' : '#6a5846', x - 18, 166, 36, 45); R(g, used ? '#3a302a' : '#cdb692', x - 16, 168, 32, 41); if (!used) { heb(g, c, x, 181, 22, '#2c2420'); num(g, V[c], x, 198, '#7a2a2a'); } }); }
   }; v.slots = slots; v.tray = tray; v.TX = TX; return runView(v);
 }
 
 // ---- close-ups with lettering added on top ---------------------------------
 const PIC = {
-  parcel: () => cached('picparcel', () => { const g = mk(); g.imageSmoothingEnabled = false; g.drawImage(ART.c_parcel, 0, 0, W, H); const t = (s, x, y, f, c) => { const m = mk(); m.font = f; m.fillText(s, x, y); const d = m.getImageData(0, 0, W, H).data; for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 110) R(g, c, i % W, i / W | 0, 1, 1); }; const hand = 'italic 700 17px "Frank Ruhl Libre",serif'; t('Dr Adam Stone', 138, 92, hand, '#2a2440'); t('London', 150, 115, hand, '#2a2440'); t('Anglie', 164, 138, hand, '#2a2440'); const p = '400 10px "Tiny5","Pixelify Sans",monospace'; t('PRAHA', 188, 44, p, '#1c0f0c'); t('24.10.89', 182, 55, p, '#1c0f0c'); return g.canvas; })
+  parcel: () => cached('picparcel', () => { const g = mk(); g.imageSmoothingEnabled = false; g.drawImage(ART.c_parcel, 0, 0, W, H); const t = (s, x, y, f, c) => { const m = mk(); m.font = f; m.fillText(s, x, y); const d = m.getImageData(0, 0, W, H).data; for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 110) R(g, c, i % W, i / W | 0, 1, 1); }; const hand = 'italic 700 17px "Frank Ruhl Libre",serif'; t('Dr Adam Stone', 138, 92, hand, '#2a2440'); t('London', 150, 115, hand, '#2a2440'); t('Anglie', 164, 138, hand, '#2a2440'); const p = '400 10px Digits,"Pixelify Sans",monospace'; t('PRAHA', 188, 44, p, '#1c0f0c'); t('24.10.89', 182, 55, p, '#1c0f0c'); return g.canvas; })
 };
 
 // ---- passport control -------------------------------------------------------
@@ -213,7 +226,7 @@ function passportView() {
     R(g, '#8a8a84', 76, 68, 44, 54); R(g, '#6a7a86', 78, 70, 40, 50); C(g, SKIN, 98, 94, 9, 12); P(g, '#2b2c3a', 82, 120, 86, 110, 98, 106, 110, 110, 114, 120); for (const [x, y] of [[90, 84], [95, 81], [101, 81], [106, 84], [89, 89], [107, 89]]) C(g, '#14131b', x, y, 4); C(g, '#1c1a26', 94, 95, 3); C(g, '#1c1a26', 102, 95, 3); C(g, SKIN, 94, 95, 2); C(g, SKIN, 102, 95, 2); R(g, SKIN2, 96, 102, 5, 1);
     g.fillStyle = '#2a2f45'; return quantise(g, 14).canvas; });
   const v = { hint: 'Passport control, Ruzyně airport, Prague.', stamp: 0, draw(g, t) {
-    g.drawImage(base, 0, 0); g.fillStyle = '#2a2f45'; g.font = '600 9px "Tiny5","Pixelify Sans",monospace'; g.fillText('BRITISH', 126, 76); g.font = '400 8px "Tiny5","Pixelify Sans",monospace'; ['STONE', 'ADAM', 'Restorer', 'LONDON'].forEach((s, i) => g.fillText(s, 126, 90 + i * 11));
-    if (v.stamp) { const k = v.stamp; g.save(); g.translate(256, 118); g.rotate(-.14); g.strokeStyle = '#8a2a30'; g.lineWidth = 2; g.strokeRect(-40, -24, 80, 48); g.strokeRect(-36, -20, 72, 40); g.fillStyle = '#8a2a30'; g.textAlign = 'center'; g.font = '600 13px "Tiny5","Pixelify Sans",monospace'; g.fillText('ČSSR', 0, -6); g.font = '400 10px "Tiny5","Pixelify Sans",monospace'; g.fillText('9. 11. 1989', 0, 6); g.fillText('PRAHA', 0, 17); g.restore(); if (t - k < .25) { P(g, '#24150f', 214, 88, 300, 76, 306, 150, 222, 160); R(g, '#5a3a24', 246, 10, 24, 84); } }
+    g.drawImage(base, 0, 0); g.fillStyle = '#2a2f45'; g.font = '600 9px Digits,"Pixelify Sans",monospace'; g.fillText('BRITISH', 126, 76); g.font = '400 8px Digits,"Pixelify Sans",monospace'; ['STONE', 'ADAM', 'Restorer', 'LONDON'].forEach((s, i) => g.fillText(s, 126, 90 + i * 11));
+    if (v.stamp) { const k = v.stamp; g.save(); g.translate(256, 118); g.rotate(-.14); g.strokeStyle = '#8a2a30'; g.lineWidth = 2; g.strokeRect(-40, -24, 80, 48); g.strokeRect(-36, -20, 72, 40); g.fillStyle = '#8a2a30'; g.textAlign = 'center'; g.font = '600 13px Digits,"Pixelify Sans",monospace'; g.fillText('ČSSR', 0, -6); g.font = '400 10px Digits,"Pixelify Sans",monospace'; g.fillText('9. 11. 1989', 0, 6); g.fillText('PRAHA', 0, 17); g.restore(); if (t - k < .25) { P(g, '#24150f', 214, 88, 300, 76, 306, 150, 222, 160); R(g, '#5a3a24', 246, 10, 24, 84); } }
   } }; return v;
 }

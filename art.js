@@ -99,7 +99,7 @@ function lion(g, cx, cy, r, c) { // c: [dark, mid, light, deep]
 
 // ---- people --------------------------------------------------------------
 // Drawn with an image model, cut up by tools/spritepack.py: 72x96 cells, feet at (36,90), side views face right.
-const ART = {}; const artReady = Promise.all(['vest', 'coat', 'lamp', 'captain', 'sweeper', 'keeper', 'c_knock', 'c_recognise', 'c_opens', 'c_studio', 'c_frustrated', 'c_call', 'c_parcel', 'c_photo', 'c_golem', 'c_golemface', 'remains', 'c_captain', 'c_sweeper'].map(n => new Promise(r => { const i = ART[n] = new Image(); i.onload = i.onerror = r; i.src = `art/${n}.png`; })));
+const ART = {}; const artReady = Promise.all(['vest', 'coat', 'lamp', 'captain', 'sweeper', 'keeper', 'c_knock', 'c_recognise', 'c_opens', 'c_studio', 'c_frustrated', 'c_call', 'c_parcel', 'c_photo', 'c_golem', 'c_golemface', 'remains', 'c_captain', 'c_sweeper', 's_desk', 's_shelf', 's_door', 's_chair'].map(n => new Promise(r => { const i = ART[n] = new Image(); i.onload = i.onerror = r; i.src = `art/${n}.png`; })));
 const CW = 72, CH = 96;
 
 // ---- satchel icons (24x24) -----------------------------------------------
