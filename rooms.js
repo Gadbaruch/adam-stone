@@ -332,7 +332,7 @@ ROOMS.office = {}; ROOMS.study = { look: 1, walk: [192, 190, 192, 190], outfit: 
   anim(g, t) {
     const p = S.pan, arrow = (x, d) => { for (let i = 0; i < 7; i++) { R(g, '#15110f', x + d * i - 1, 108 - 7 + i - 1, 4, (7 - i) * 2 + 3); } for (let i = 0; i < 6; i++) R(g, '#d9c08c', x + d * i, 108 - 6 + i, 2, (6 - i) * 2 + 1); };
     if (p) { const k = Math.min(1, (t - p.t0) / .44), e = k * k * (3 - 2 * k), x = Math.round(e * W); if (calm) { lookAt(g, k < .5 ? p.from : p.to, t); return; } for (const [d, o] of [[p.from, -p.d * x], [p.to, p.d * (W - x)]]) { g.save(); g.translate(o, 0); g.beginPath(); g.rect(0, 0, W, H); g.clip(); lookAt(g, d, t); g.restore(); } return; }
-    lookAt(g, S.f.dir || 'door', t); if (S.f.dir !== 'chair' && !G.busy) { arrow(12, -1); arrow(370, 1); }
+    lookAt(g, S.f.dir || 'door', t); if (!['chair', 'loft'].includes(S.f.dir) && !G.busy) { arrow(12, -1); arrow(370, 1); }
   } };
 ROOMS.archive = {}; Object.assign(ROOMS.office, ROOMS.study); Object.assign(ROOMS.archive, ROOMS.study);
 { const an = ROOMS.studio.anim; ROOMS.studio.anim = (g, t, S) => { an?.(g, t, S); frog(g, 359, 133, 1); }; }

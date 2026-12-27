@@ -4,7 +4,7 @@ const REFUSE = ['That won’t help here.', 'Nice thought. No.', 'I restore thing
 
 // ---- field notes: what is true, what is told, what we made up ---------------
 const NOTES = {
-  theon: ['A very cross letter', 'History', 'The letter is real. Around the year 200 a boy named Theon wrote to his father, also Theon, who had gone to Alexandria without him. He promises never to write or speak to him again, and to stop eating and drinking unless he gets a lyre. It was dug up at Oxyrhynchus in Egypt and is now in Oxford. The text in our puzzle is shortened.'],
+  theon: ['A very cross letter', 'History', 'The letter is real, and it is in Greek, the everyday written language of Roman Egypt. Around the year 200 a boy named Theon wrote to his father, also Theon, who had gone to Alexandria without him. He promises never to write or speak to him again, and to stop eating and drinking unless he gets a lyre. It was dug up at Oxyrhynchus in Egypt and is now in Oxford. The text in our puzzle is shortened.'],
   papyrus: ['Loose, hard, stiff, flat', 'History', 'Conservators do work in roughly this order: brush away the loose dirt along the fibres, lift hard mud with fine tools, moisten a little, then flatten under a light weight. They do it far more slowly, and they are trained not to do it at midnight.'],
   yetzirah: ['The Book of Formation', 'History', 'The page from Prague quotes Sefer Yetzirah, a very short and very old Hebrew book. It says the world was made by engraving, weighing and swapping twenty-two letters. Medieval readers took it as a practical manual, and later golem stories grew out of it.'],
   palimpsest: ['Palimpsest', 'History', 'Parchment was expensive, so scribes scraped old pages and wrote on them again. The first ink often survives underneath. Conservators today read it with special light. A cotton swab, as in this game, would get you fired.'],
@@ -66,7 +66,7 @@ const night = () => A.tone(73, 3, 'triangle', .14, 0, 0, 1);
 // ---- London ----------------------------------------------------------------
 async function doDesk() {
   if (!f.brushed) {
-    if (!f.lookd) { f.lookd = 1; await talk('adam', 'A letter on papyrus, from a rubbish heap in Roman Egypt. About the year 200.', 'adam', 'I clean. I flatten. I never add anything. That’s the whole job.'); }
+    if (!f.lookd) { f.lookd = 1; await talk('adam', 'A letter on papyrus, in Greek, from a rubbish heap in Roman Egypt. About the year 200.', 'adam', 'I clean. I flatten. I never add anything. That’s the whole job.'); }
     const care = await cleanLetter(); f.brushed = 1; f.care = care; pose(3, 0); await still('studio'); learn('theon'); learn('papyrus');
     await talk('adam', 'The doorbell.', 'adam', care === 5 ? 'Eighteen hundred years without a scratch, and I flinched.' : 'I flinched. Another scar. That one is entirely mine.');
     await talk('adam', 'It’s a boy writing to his father. “Fine thing you did, not taking me with you to the city.”', 'adam', '“I won’t write to you again. I won’t eat. I won’t drink. So there.”', 'adam', 'Nobody knows if he got an answer.');
@@ -113,7 +113,7 @@ async function find(id, ...lines) {
 }
 const drawList = () => { const L = S.room === 'archive' ? ABSENT : LOST, on = S.room === 'study' ? !f.notebook : S.room === 'archive' && !f.deal; body.classList.toggle('search', on); if (on) $('list').replaceChildren(...L.map(([id, l]) => { const e = document.createElement('li'); e.textContent = l; e.className = found(id) ? 'got' : ''; return e; })); };
 const LOOK = ['desk', 'shelf', 'door'];
-async function turn(d) { const a = { office: ['judith', 'bench'], archive: ['captain', 'files', 'table'] }[S.room] || LOOK; await lookTo(a[(a.indexOf(f.dir) + d + a.length) % a.length], d); }
+async function turn(d) { const a = { office: ['judith', 'bench'], archive: ['captain', 'files', 'table'], house: ['elders', 'hearth'] }[S.room] || LOOK; await lookTo(a[(a.indexOf(f.dir) + d + a.length) % a.length], d); }
 async function lookTo(to, d) { S.pan = { from: f.dir, to, d, t0: G.t }; A.hiss(.25, 500, .12); await wait(calm ? 60 : 460); S.pan = null; f.dir = to; }
 async function toStudy() {
   await fade(1); await card('Cambridge', 'The last train. The police have gone, and taken their tape with them, more or less.'); f.dir = 'door'; enter('study', 192, 190, 1); await uncard(); await fade(0);
@@ -214,7 +214,7 @@ async function lightWall() {
 }
 async function knock(prologue) {
   await still('knock'); await wait(500); sfx.knock(); await wait(1300); sfx.chant(); await say('tell', 'Behind the door, faint voices. A chant.'); await still('recognise');
-  await talk('adam', 'That’s not Czech. That’s Aramaic.', 'father', '“Truth stands on three legs…”', 'adam', 'Those are my father’s words. From his notes.'); sfx.latch(); sfx.door(); await wait(500); await still('opens'); await wait(1500);
+  await talk('adam', 'That’s not Czech. It’s a prayer, in Aramaic.', 'father', '“Truth stands on three legs…”', 'adam', 'Those are my father’s words. From his notes.'); sfx.latch(); sfx.door(); await wait(500); await still('opens'); await wait(1500);
 }
 const WISH = { truth: 'You asked him for the truth. He never could refuse that.', father: 'You left a note about your father. It was read.', none: 'You left him a stone and asked for nothing. He liked that.' };
 async function doorAgain() { // the story catches up with its own first scene
@@ -271,7 +271,7 @@ async function takePassport() {
   f.lit = 0; f.out = 1; await fade(1, 500); await card('Three in the morning', '', 1600); enter('lane', 196, 190, -1); await uncard(); await fade(0); save();
   await talk('adam', 'Fifteen. Nineteen. Between them, a wall.', 'adam', 'There’s a wet toe in my pocket, so I can’t have been asleep.'); await still('captain');
   await talk('captain', { lie: 'Doctor Stone. And how was the architecture?', truth: 'Doctor Stone. Did you find out why?', cheek: 'Doctor Stone. You asked if you were under arrest. I have now inquired.' }[f.told] || 'Doctor Stone. You came out. That is new.', 'captain', 'Passport, please.');
-  sfx.brush(); await talk('tell', 'He reads every page of it, the empty ones too. Then he puts it inside his own coat.', 'adam', 'My flight is at ten.', 'captain', 'It was.');
+  sfx.brush(); await talk('tell', 'He reads every page of it, the empty ones too. Then he puts it inside his own coat.', 'adam', 'My flight home is on Saturday.', 'captain', 'It was.');
   await talk('captain', 'We opened your parcel before you did. Your father’s page sent us up a ladder. Eleven men in the attic of a synagogue, all night. We found a pigeon.', 'captain', 'So he was hiding something, and it is not there. Find it, and you may go home.', 'adam', 'And if I can’t?', 'captain', 'Then you will see Prague in the spring. People pay for that.', 'captain', 'Your pocket is dripping.');
   f.toeTold = await choose([['It’s a toe.', 'truth'], ['A stone, from the cemetery.', 'lie'], ['Say nothing.', 'none']]);
   await talk('captain', { truth: 'My superiors would ask whose. I write: “one toe-shaped stone”.', lie: 'One leaves stones there, Doctor. One does not take them. I write: “one toe-shaped stone”.', none: 'Good. You are learning. I write: “one toe-shaped stone”.' }[f.toeTold], 'captain', 'Nine o’clock. Bartolomějská Street. They will know your name.'); learn('stb');
@@ -328,7 +328,7 @@ async function doEars() {
   await talk('adam', 'He wasn’t fooled by the fakes. He made them.', 'adam', 'He made them, and stood up in front of two hundred people, and waited to be caught.', 'captain', 'Yes.', 'adam', 'You knew.', 'captain', 'I have read liars for twenty-five years. He is the only one I would have paid to read.'); learn('prints');
   await still('men'); await wait(900); await talk('captain', 'This did not fall off the wall. I took it down. 1964. The policeman is me.', 'adam', 'He’s looking away.', 'captain', 'He always did. That summer my service sank some chests in a lake and found them again, for the cameras. It was crude work. Afterwards they wanted somebody with taste.', 'adam', 'He forged for you.', 'captain', 'For nineteen years I have asked myself what we paid him with. It was not money.'); learn('neptune'); unstill();
   await talk('adam', 'Nineteen years I’ve been ashamed of him, for the wrong thing.'); await still('earback'); await wait(700); await talk('adam', 'The real one has marks on the back, like the other. Tzafon. North. And five strokes.', 'captain', 'North. I write it down. I do not write down that I understand it.'); unstill(); f.ears = 1; save();
-  await fade(1); await card('Wednesday, 15 November', 'Page thirty-nine.', 2600); f.free = 1; f.dir = 'captain'; enter('archive', 192, 190, 1); await uncard(); await fade(0); await passportBack();
+  await fade(1); await card('Tuesday, 14 November', 'Page thirty-nine.', 2600); f.free = 1; f.dir = 'captain'; enter('archive', 192, 190, 1); await uncard(); await fade(0); await passportBack();
 }
 async function passportBack() {
   if (!has('passport')) { sfx.brush(); await talk('tell', 'The captain puts a British passport on the desk and slides it across with one finger.', 'captain', 'You have told me more in five days than the file did in twenty-five years. Go home, Doctor.', 'adam', 'What will you write?', 'captain', 'That you found nothing. It is nearly true.'); give('passport'); }
@@ -337,10 +337,11 @@ async function passportBack() {
   await wait(500); await say('captain', 'You were free, Doctor. I want you to remember that I said so.'); f.forty = c; await still('page40'); await wait(1200);
   await talk('adam', '“Village demolished. Ground mined. Subsoil collapsing. Entry forbidden.”', 'adam', 'A border village that isn’t there any more. It’s a perfectly ordinary report.', 'adam', 'It’s perfect. Nobody in this building writes a perfect report.');
   await talk('adam', 'Look at the sevens. Crossed, with a little hook. They’re on every clue he ever drew me.', 'adam', 'He made this too.', 'captain', 'Every five years somebody must go and confirm it. Those are my signatures.', 'adam', 'And what did you find there?', 'captain', 'I never went. I wrote that I had.'); learn('border');
-  await talk('adam', 'He didn’t forge it to hide himself. He forged it to hide a village.', 'adam', 'Břeclav district. Where is that?', 'captain', 'The border. The nearest town is Mikulov. In German one says Nikolsburg.'); await wait(900); await talk('adam', 'There’s a morning train, I expect.', 'captain', 'I did not hear that. Ten past seven.'); await fade(1, 900); unstill(); learn('invented'); f.end = 7; save(); await endCard();
+  await talk('adam', 'He didn’t forge it to hide himself. He forged it to hide a village.', 'adam', 'Břeclav district. Where is that?', 'captain', 'The border. The nearest town is Mikulov. In German one says Nikolsburg.'); await wait(900); await talk('adam', 'There’s a morning train, I expect.', 'captain', 'I did not hear that. Ten past seven.'); await fade(1, 900); unstill(); learn('invented'); f.end = 7; save(); await toHills();
 }
+const ENDS = {}; // what the last card says, by chapter
 async function endCard() { // the save stays, so the next chapter can go on from here
-  $('card').innerHTML = '<b>End of chapter seven</b><p></p><p></p><button>Back to title</button> <button>Read the field notes</button>'; const p = $('card').querySelectorAll('p'); p[0].textContent = 'He has his passport back. He is going the other way.'; p[1].textContent = `Field notes found: ${(f.notes || []).length} of ${Object.keys(NOTES).length}. Your game is saved here. To be continued.`; $('card').classList.add('on', 'end'); $('card').querySelectorAll('button')[1].onclick = e => { e.stopPropagation(); openNotes(); };
+  const [title, line] = ENDS[f.end]; $('card').innerHTML = '<b></b><p></p><p></p><button>Back to title</button> <button>Read the field notes</button>'; $('card').firstChild.textContent = title; const p = $('card').querySelectorAll('p'); p[0].textContent = typeof line === 'function' ? line() : line; p[1].textContent = `Field notes found: ${(f.notes || []).length} of ${Object.keys(NOTES).length}. Your game is saved here. To be continued.`; $('card').classList.add('on', 'end'); $('card').querySelectorAll('button')[1].onclick = e => { e.stopPropagation(); openNotes(); };
   await new Promise(r => $('card').querySelector('button').onclick = e => { e.stopPropagation(); r(); }); $('card').classList.remove('on', 'end'); await toTitle();
 }
 
@@ -454,8 +455,9 @@ const SPOTS = {
   ]
 };
 
+const GOALS = {};
 function goal() {
-  const r = S.room; if (r === 'study') { // three hints for each thing still to find
+  const r = S.room; if (GOALS[r]) return GOALS[r](); if (r === 'study') { // three hints for each thing still to find
     if (f.notebook) return 'Out, before somebody sees the light. The door.'; if (allFound()) return f.dir === 'chair' ? 'It’s putting out its tongue. At what?' : 'Father’s chair. I should sit where he sat.';
     const id = LOST.find(l => !found(l[0]))[0], n = f.hintN = Math.min(3, (f.hintN || 0) + 1), H = { machine: ['Something here wants to talk.', 'It’s on the desk, right of the middle. There’s a red light.'], knife: ['His hands were covered in clay. So where is it?', 'Near the front edge of the desk, just below the answering machine.'], drawer: ['Somebody took something from the desk.', 'Below the desktop, on the right.'], gap: ['Four thousand books, and one of them isn’t there.', 'Look along the bookcase for a dark slot.'], cup: ['He wasn’t alone.', 'Over by the fire. Look along the mantelpiece.'], tag: ['Something here belonged to a child, and not to me.', 'In the corner between the door and the fire.'] }[id];
     if (n === 3) S.lit = id; return n < 3 ? H[n - 1] : 'There. I can see it from here.' + (AT[id].when() ? '' : ' If I turn round.');
@@ -482,7 +484,8 @@ async function newGame() {
     await talk('adam', 'Everything has its place. Every tool, every box, every hour.', 'adam', 'It’s other people who don’t.'); unstill(); pose(null, 0);
   });
 }
-function resume(d) { if (!d || !d.room || !ROOMS[d.room] || d.room === 'title') return false; A.init(); S.f = d.f || {}; S.inv = d.inv || []; S.prologue = 0; $('title').hidden = true; body.classList.remove('atTitle'); enter(d.room, d.x, d.y, 1); if (f.end) script(async () => { G.fade = G.fadeTo = 1; await endCard(); }); return true; }
+// a save from the end of chapter seven goes on into eight
+function resume(d) { if (!d || !d.room || !ROOMS[d.room] || d.room === 'title') return false; A.init(); S.f = d.f || {}; S.inv = d.inv || []; S.prologue = 0; $('title').hidden = true; body.classList.remove('atTitle'); enter(d.room, d.x, d.y, 1); if (f.end) script(async () => { G.fade = G.fadeTo = 1; f.end === 7 ? await toHills() : await endCard(); }); return true; }
 $('bNew').onclick = e => { e.stopPropagation(); if (!G.busy) newGame(); };
 $('bCont').onclick = e => { e.stopPropagation(); resume(load()); };
 $('bNotes').onclick = () => { A.init(); openNotes(); }; $('bClose').onclick = () => $('notes').close();
