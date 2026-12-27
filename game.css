@@ -27,6 +27,8 @@ body.busy #spots,body.view #spots{display:none}
 #card button{justify-self:center;margin-top:.8em}
 #title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:2.5% 4% 4%}
 #title[hidden]{display:none}
+#title .beta{margin:.35em 0 0;text-align:center;color:#eab043;font-size:clamp(12px,1.9cqw,21px);line-height:1.1;text-shadow:0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}
+#title .beta+.keys{margin-top:.25em}
 .logo{text-align:center;text-shadow:0 4px 0 #0a0710,3px 0 0 #0a0710,-3px 0 0 #0a0710,0 -3px 0 #0a0710}
 .logo span{display:block;font:400 clamp(44px,11.5cqw,140px)/.8 "Jacquard 24",Digits,"Pixelify Sans",serif;color:#f1d9a6}
 .logo small{display:block;font:400 clamp(21px,5.2cqw,62px)/1.1 "Jacquard 24",Digits,"Pixelify Sans",serif;color:#e2745a}

@@ -55,7 +55,7 @@ function threeMarks() {
 const CLOTHS = [
   { year: 'תשכ״ה', n: 3, c: ['#b8ab88', '#9c8f6c', '#d2c7a4', '#6e6348'], say: ['Tav, shin, kaf, he. The Jewish year 5725.', 'The autumn after Father came.'] },
   { year: 'תש״ו', n: 4, c: ['#8f8a7c', '#77725f', '#aaa594', '#504c40'], say: ['Tav, shin, vav. 5706. The winter of 1945.', 'This cloth has been a shirt.'] },
-  { year: 'שנ״א', n: 5, c: ['#8a6a44', '#6d5234', '#a88a5c', '#443220'], say: ['Shin, nun, aleph. 351, and everyone knew which five thousand.', 'Fifteen ninety. Nobody has touched this one since.'] }];
+  { year: 'שנ״א', n: 5, c: ['#8a6a44', '#6d5234', '#a88a5c', '#443220'], say: ['Shin, nun, aleph. 351, and everyone knew which five thousand.', 'Fifteen ninety. This is the first cloth. Somebody tied it in a hurry.'] }];
 function unwrap() {
   let layer = 0, beads, tool = 0, held = 0, cool = 0, slips = 0, open = 0, over = 0, show = null; const LO = .5, HI = 1, CX = 226, CY = 100;
   const deal = () => { const { n } = CLOTHS[layer]; beads = Array.from({ length: n }, (_, i) => { const a = (i - (n - 1) / 2) * (.95 / Math.max(1, n - 1)) * 2; return { x: CX - 6 + Math.sin(a) * (92 - layer * 12), y: CY + 26 - layer * 3 + Math.cos(a) * 18 - 10, h: 0, hp: 1 }; }); }; deal();
@@ -135,21 +135,23 @@ PIC.mouthback = () => cached('picmouth', () => { const g = mk(); g.drawImage(cla
 ROOMS.strip = { walk: [16, 192, 366, 206], outfit: 'coat', step: 'leaf', bg: () => cached('strip', () => { const g = mk(); if (ART.r_strip.width) g.drawImage(ART.r_strip, 0, 0); return g.canvas; }) };
 ROOMS.village = { walk: [70, 184, 350, 204], outfit: 'coat', step: 'leaf', bg: () => cached('village', () => { const g = mk(); if (ART.r_village.width) g.drawImage(ART.r_village, 0, 0); return g.canvas; }),
   anim(g, t) { // the slate of votes by the long-house door, and smoke from the chimney
+    for (const x of [333, 350]) { R(g, '#0b0a0a', x - 1, 148, 5, 24); R(g, '#4a3422', x, 148, 3, 23); R(g, '#6b4d31', x, 148, 1, 23); } R(g, 'rgba(0,0,0,.45)', 329, 171, 28, 2); // it stands on two posts
     R(g, '#0b0a0a', 330, 113, 26, 36); R(g, '#5a4029', 331, 114, 24, 34); R(g, '#1b1f22', 333, 116, 20, 30); for (let i = 0; i < 6; i++) { R(g, '#8d948f', 335, 119 + i * 4, 8 + _h(i, 4) * 5 | 0, 1); i === 5 ? num(g, 7, 349, 137, '#1b1f22') : R(g, i % 2 ? '#8c5a50' : '#7c9a74', 348, 118 + i * 4, 3, 2); } R(g, '#d9d4bf', 348, 138, 2, 1); R(g, '#d9d4bf', 349, 139, 1, 2); R(g, '#d9d4bf', 349, 142, 1, 1);
     for (let i = 0; i < 14; i++) { const k = (i / 14 + t * .06) % 1; C(g, `rgba(150,158,176,${.16 * (1 - k)})`, 262 + Math.sin(k * 6 + t * .5) * 3 + k * 20, 56 - k * 44, 1 + k * 5); }
   } };
 ROOMS.house = {}; Object.assign(ROOMS.house, ROOMS.study);
 const glowAt = (g, x, y, t, r = 26) => { const k = 1 + Math.sin(t * 9) * .05 + Math.sin(t * 23) * .04; for (const q of [1, .66, .36]) C(g, 'rgba(255,190,100,.028)', x, y, r * q * k); };
-Object.assign(THING, { elders(g, t) { glowAt(g, 196, 116, t, 34); }, hearth(g, t) { glowAt(g, 76, 172, t, 30); if (f.mouth) { R(g, '#1a1816', 180, 100, 48, 22); C(g, '#2a2724', 204, 121, 20, 2); } }, loft(g, t) { glowAt(g, 293, 138, t, 24); } });
+Object.assign(THING, { elders(g, t) { glowAt(g, 196, 116, t, 34); }, hearth(g, t) { glowAt(g, 76, 172, t, 30); if (f.mouth) { R(g, '#1a1816', 180, 100, 48, 22); C(g, '#2a2724', 204, 121, 20, 2); } }, loft(g, t) { glowAt(g, 293, 138, t, 24); if (f.knock8) { P(g, '#0a0705', 294, 156, 307, 155, 309, 158, 296, 160); P(g, '#6b2320', 295, 154, 306, 153, 308, 156, 297, 157); P(g, '#a8433a', 296, 154, 306, 153, 306, 154, 297, 155); L(g, '#b9ab84', 297, 158, 308, 157); } } });
 CAST.strip = () => f.found8 ? [{ kind: 'ester', x: 232, y: 194, face: -1, phase: 0 }] : [];
-CAST.village = () => f.dawn ? [{ kind: 'natan', x: 214, y: 190, face: -1, phase: 0 }] : [{ kind: 'natan', x: 112, y: 188, face: 1, phase: 0 }, ...(f.inside ? [] : [{ kind: 'ester', x: 284, y: 184, face: -1, phase: 0 }])];
+CAST.village = () => f.dawn ? [{ kind: 'natan', x: 214, y: 190, face: -1, phase: 0 }] : [{ kind: 'natan', x: 112, y: 188, face: 1, phase: 0 }, ...(f.inside8 ? [] : [{ kind: 'ester', x: 284, y: 184, face: -1, phase: 0 }])];
 
 // ---- scenes -------------------------------------------------------------------------
 Object.assign(ENDS, { 8: ['End of chapter eight', () => f.copied ? 'He made two promises. One lasted until midnight.' : 'He has kept both his promises. He only said out loud what he wanted.'] });
 async function toHills() {
   await card('End of chapter seven', 'He has his passport back. He is going the other way.', 3200); await uncard(); await card('Wednesday, 15 November', 'The ten past seven to Břeclav, a branch line to Mikulov, a bus, and then his feet.', 3400);
   f.end = 0; f.lit = 0; f.hintN = 0; unstill(); enter('strip', 60, 198, 1); await uncard(); await fade(0); save();
-  await talk('adam', 'I’ve asked at three farms. Nobody has heard of a village. They all looked at the same hill when they said it.', 'adam', f.rang ? 'The Keeper told me to go home. I’m aware that this is not home.' : 'There were three messages at the hotel, all from the Keeper. I said tomorrow. It’s been tomorrow for two days.');
+  await talk('adam', 'I’ve asked at three farms. Nobody has heard of a village. They all looked at the same hill when they said it.', 'adam', f.rang ? 'The Keeper told me to go home. I’m aware that this is not home.' : 'There were three messages at the hotel, all from the Keeper. I said tomorrow. It’s been tomorrow since Friday.');
+  if (has('toe')) { lose('toe'); await say('adam', 'The toe’s at the hotel, in the tooth glass, under a wet flannel. I’ve left worse in hotels. No, I haven’t.'); }
 }
 async function lookLine() {
   if (f.line) return say('adam', 'The smoke’s still there. So it’s a chimney.');
@@ -160,7 +162,7 @@ async function lookLine() {
 }
 async function meetEster() {
   await wait(300); await still('ester'); await talk('stranger', 'Stop. There. No further.', 'adam', 'Are there mines?', 'stranger', 'There are not. There is me.');
-  await talk('stranger', 'Since noon you walk up and down our hill like a man who has lost a dog. In that coat. Every farm between here and the river has seen you.', 'stranger', 'Go home. There is no village.', 'adam', 'I know. I’ve read the report.'); await wait(500);
+  await talk('stranger', 'All afternoon you walk up and down our hill like a man who has lost a dog. In that coat. Every farm between here and the river has seen you.', 'stranger', 'Go home. There is no village.', 'adam', 'I know. I’ve read the report.'); await wait(500);
   await talk('tell', 'She looks at him for a long time.', 'stranger', 'Truth stands on three legs.'); let c; while ((c = await choose([['The first, the middle and the last.', 1], ['I’m from Cambridge. The university.', 2], ['I don’t want any trouble.', 3]])) !== 1) await say('stranger', c === 2 ? 'That is a place. I asked you something else. Truth stands on three legs.' : 'Then you came by the wrong road. Truth stands on three legs.');
   await wait(400); await talk('ester', 'Who taught you that?', 'adam', 'My father. It’s in his notebook. Stone. Stein.', 'ester', 'He is dead, then.', 'adam', 'How did you know?', 'ester', 'He would not have let you come.'); await wait(400);
   await talk('ester', 'He told us he had a son who mended things.', 'adam', 'I was eight.', 'ester', 'Yes. He said that too. I am Ester. Walk behind me, and when I stop, stop.'); await fade(1, 900); unstill();
@@ -179,10 +181,10 @@ async function doNatan() {
 async function meetElders() {
   if (!f.told8) {
     await talk('hirsch', 'So this is him. He is wearing the disaster on his feet. Look at those shoes. You can follow them to Vienna.', 'feivel', 'He is Stein’s boy, Hirsch. Give him soup.'); await wait(300);
-    await talk('feivel', 'In 1942 we went under the hill, five families and two goats. When we came up again there was nobody left to tell.', 'feivel', 'And then came the wire. Hirsch said, good. Let them keep it.', 'hirsch', 'I say it still.'); learn('hiding');
+    await talk('feivel', 'In 1942 we went under the hill, seven families and two goats. When we came up again there was nobody left to tell.', 'feivel', 'And then came the wire. Hirsch said, good. Let them keep it.', 'hirsch', 'I say it still.'); learn('hiding');
     await talk('hirsch', 'Then, one summer, a man climbs through it with a satchel. He sits where you sit. He says, there are surveyors coming, and after the surveyors, the bulldozers.', 'hirsch', 'And he asks us how we would like to die.', 'feivel', 'On paper.', 'hirsch', 'On paper, naturally. We voted. It was mines, by three hands.'); await wait(600);
     await talk('feivel', 'He sat at this table for two nights and killed us, very carefully. In the morning he asked for some bread, and he went away.', 'feivel', 'Nobody has come since. Twenty-five years. Children were born.'); await wait(700);
-    await talk('tell', 'Adam finds that he has been holding his spoon for some time.', 'adam', 'He never said a word about it.', 'hirsch', 'Of course not. That was the whole work.', 'feivel', 'Ester. Show him.'); f.told8 = 1; f.inside = 1; return;
+    await talk('tell', 'Adam finds that he has been holding his spoon for some time.', 'adam', 'He never said a word about it.', 'hirsch', 'Of course not. That was the whole work.', 'feivel', 'Ester. Show him.'); f.told8 = 1; f.inside8 = 1; return;
   }
   if (!f.mouth) return say('feivel', 'Eat first, or look first? His father looked first. Ester is by the stove.');
   if (!f.promised) return supper();
@@ -207,6 +209,7 @@ async function doWall() {
   if (f.knock8) return say('adam', 'Quiet now. He’s listening to whether I’m asleep.');
   await talk('adam', 'Somebody’s knocking. Very softly. Not on the door.', 'adam', 'There are heavy ones and light ones. That isn’t a knock. That’s arithmetic.'); await wallTalk(); f.knock8 = 1; learn('knocking'); save();
   await wait(300); await still('natan'); await talk('natan', 'You answered! Nobody has ever answered who did not already know.', 'adam', 'Letters are numbers. My father used to leave me shopping lists like that.', 'natan', 'We did it under the hill, in the war, when it was not allowed to speak. My grandfather Hirsch taught me. He is very rude in it.'); await wait(300);
+  if (!f.natan) { f.natan = 1; await talk('natan', 'I am Natan. I was the one staring. Your father left us a grammar, and Great Expectations. That is how we have English.'); }
   await talk('natan', 'In the book, the last pages are gone. Does he marry her?', 'adam', 'It depends. He wrote two endings.', 'natan', 'Which is the true one?', 'adam', 'People have been arguing about it for a hundred years.', 'natan', 'Then nobody has to stop.'); await wait(300);
   await talk('natan', 'Ester goes outside, for salt and needles. She is the only one. She has never gone as far as the sea. She says it is because of the goats.', 'natan', 'When I am the one who goes, I will not stop at the needles.'); unstill(); await talk('tell', 'The boy goes back to his side of the wall. The candle is an inch shorter.');
 }
@@ -214,7 +217,7 @@ async function doNight() {
   if (!f.knock8) return say('adam', 'I can’t sleep. There’s something in the wall.');
   await talk('adam', 'Mem, tet, he. Two strokes. If I shut my eyes I can still see how the last one leans.', 'adam', 'By next week I won’t. I never do. That’s why I write things down.'); const c = await choose([['Copy the letters. Only the letters.', 1], ['Leave the notebook shut.', 0]]); f.copied = c;
   if (c) { sfx.brush(); await talk('tell', 'It takes less than a minute. Three words and ten strokes: from the toe, the ear and the mouth.', 'adam', 'Nobody will ever see it. It’s only so that I don’t get it wrong.', 'tell', 'He has a tidy hand. It is his father’s hand.'); }
-  else { await talk('tell', 'He puts it under the pillow. Then he hears that the boy is still awake.', 'natan', 'You are not sleeping. What is it?', 'adam', 'I promised not to write it down. The mouth. The others too. I’ve never wanted to do anything so much in my life.', 'natan', 'Only the letters?', 'adam', 'Only the letters. Go to sleep.'); await wait(700); await say('natan', 'Good night, Doctor.'); }
+  else { await talk('tell', 'He puts it under the pillow. Then he hears that the boy is still awake.', 'natan', 'You are not sleeping. What is it?', 'adam', 'I promised not to write it down. The mouth. The others too. I’ve never wanted to do anything so much in my life.', 'natan', 'Only the letters?', 'adam', 'Only the letters. East, three. North, five. Down, two.', 'adam', 'There. Now I’ve said it to somebody, and I can sleep.'); await wait(700); await say('natan', 'Good night, Doctor.'); }
   await fade(1, 1100); await card('Thursday, 16 November', 'Before it was light.', 2600); f.dawn = 1; enter('village', 250, 192, -1); await uncard(); await fade(0); save();
   await talk('ester', 'Natan will take you as far as the road. He has never been so far. I have told him to stop at the last tree.', 'ester', 'You were less trouble than I expected.', 'adam', 'Do you ever want to go further than the salt?', 'ester', 'There is a sea, I have heard. It will wait.');
 }
@@ -229,12 +232,12 @@ Object.assign(SPOTS, {
     { id: 'wire', name: 'Wire', x: 100, y: 114, w: 90, h: 44, sx: 140, sy: 196, act: () => say('adam', 'Rusty at the top. Lower down it’s been polished, by something about the size of a person.') },
     { id: 'hill', name: 'White chapel', x: 292, y: 58, w: 42, h: 26, sx: 300, sy: 194, act: async () => { await talk('adam', 'Saint Sebastian’s, on the Holy Hill. You can see it from everywhere, so everyone uses it to say where they are.', 'adam', 'He’ll have seen it from his bedroom.'); learn('holyhill'); } },
     { id: 'track', name: 'Look along the hills', x: 214, y: 104, w: 130, h: 60, sx: 250, sy: 196, when: () => !f.found8, act: lookLine },
-    { id: 'ester', name: 'The woman', x: 214, y: 126, w: 34, h: 68, sx: 196, sy: 196, when: () => f.found8, act: meetEster },
+    { id: 'ester', name: 'The woman', x: 214, y: 110, w: 34, h: 84, sx: 196, sy: 196, when: () => f.found8, act: meetEster },
     { id: 'back', name: 'Back to the bus', x: 0, y: 160, w: 26, h: 54, sx: 26, sy: 198, edge: -1, act: () => talk('adam', 'The next one’s at six tomorrow morning. It’s a very good timetable. There’s only one line on it.') }
   ],
   village: [
-    { id: 'natan', name: () => f.natan ? 'Natan' : 'A boy, staring', get x() { return f.dawn ? 196 : 94; }, y: 122, w: 36, h: 66, get sx() { return f.dawn ? 238 : 146; }, sy: 192, act: doNatan },
-    { id: 'ester', name: 'Ester', x: 268, y: 118, w: 26, h: 66, sx: 250, sy: 190, when: () => !f.inside && !f.dawn, act: () => talk('ester', 'They are at supper. They have been at supper since they heard about you.', 'ester', 'Go in. If you knock, they will hide.') },
+    { id: 'natan', name: () => f.natan ? 'Natan' : 'A boy, staring', get x() { return f.dawn ? 196 : 94; }, y: 106, w: 36, h: 82, get sx() { return f.dawn ? 238 : 146; }, sy: 192, act: doNatan },
+    { id: 'ester', name: 'Ester', x: 268, y: 104, w: 26, h: 80, sx: 250, sy: 190, when: () => !f.inside8 && !f.dawn, act: () => talk('ester', 'They are at supper. They have been at supper since they heard about you.', 'ester', 'Go in. If you knock, they will hide.') },
     { id: 'slate', name: 'Slate', x: 328, y: 111, w: 30, h: 40, sx: 336, sy: 188, act: doSlate },
     { id: 'well', name: 'Well', x: 36, y: 88, w: 54, h: 80, sx: 84, sy: 188, act: () => say('adam', f.dawn ? 'Ice on the bucket.' : 'The rope’s been spliced so often that I doubt there’s any of the first one left. It’s still the same rope, I suppose.') },
     { id: 'faces', name: 'Lit windows', x: 126, y: 118, w: 56, h: 32, sx: 150, sy: 188, act: () => say('adam', f.dawn ? 'All dark. All watching.' : 'Candles. And in front of the candles, heads. They go down when I look, and come up when I don’t.') },

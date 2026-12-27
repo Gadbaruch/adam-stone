@@ -67,7 +67,7 @@ const EARS = (() => {
 })();
 const readEars = () => lampHunt(EARS, {
   even: ['Five cracks, all the same width, all the same distance apart.', 'I’ve met this before. It was dried in an oven.'],
-  print: ['A fingerprint, on the back of the lobe.', 'It has a line through it. A scar.'],
+  print: ['A fingerprint, low on the lobe.', 'It has a line through it. A scar.'],
   wild: ['One long crack, and it goes wherever it likes.', 'Nobody hurried this one. It took its time.'] }, {
   cv: 'earsCv', start: [170, 12], shadow: [[112, 104, 50, 68], [272, 104, 50, 68]], at: { even: [14, 62], print: [370, 148], wild: [268, 12] },
   hint: 'One of these is four hundred years old. Drag the lamp, then tap whatever shows. There are three marks to find.', hints: {
