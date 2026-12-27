@@ -205,7 +205,7 @@ function frame(t) {
   const dt = Math.min(.05, t - G.t || 0); G.t = t; cv.save(); cv.fillStyle = '#000'; cv.fillRect(0, 0, W, H);
   if (G.shake > 0 && !calm) { cv.translate((Math.random() - .5) * G.shake * 8 | 0, (Math.random() - .5) * G.shake * 8 | 0); } G.shake = Math.max(0, G.shake - dt * 1.6);
   if (G.view) { G.view.freshHint?.(); G.view.draw(cv, t); }
-  else if (G.still) { const s = G.still, w = W, h = H; if (s.img.width) cv.drawImage(s.img, Math.round((W - w) / 2), Math.round((H - h) / 2), Math.round(w), Math.round(h)); if (['knock', 'opens', 'recognise', 'captain', 'sweeper'].includes(s.name)) rain(cv, t, 40, .25); }
+  else if (G.still) closeUp(cv, G.still, t);
   else {
     const room = ROOMS[S.room]; cv.drawImage(room.bg(S), 0, 0); room.anim?.(cv, t, S);
     if (S.room !== 'title') {
