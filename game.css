@@ -71,12 +71,12 @@ body.still #say{inset:auto 6% 5%}
 #tools{grid-template-columns:auto auto}#bNotes{grid-column:1/-1}
 #tools #bNotes.fresh{background:#5e2430}
 body.atTitle #bNotes{visibility:hidden}body.view #bNotes{display:none}
-#notes{width:min(760px,94vw);height:min(640px,90dvh);max-width:none;max-height:none;padding:0;border:0;background:#ead9ae;color:#33201a;box-shadow:0 0 0 6px #5e2430,0 20px 60px #000}
-#notes[open]{display:flex;flex-direction:column}
-#notes::backdrop{background:#0a0710cc}
-#notes header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#5e2430;color:#f6e6be}
-#notes h2{margin:0;font:400 38px/1 "Jacquard 24",Digits,"Pixelify Sans",serif}
-#notes header button{min-height:44px;padding:4px 16px;background:#7d303b}
+#notes,#chap{width:min(760px,94vw);height:min(640px,90dvh);max-width:none;max-height:none;padding:0;border:0;background:#ead9ae;color:#33201a;box-shadow:0 0 0 6px #5e2430,0 20px 60px #000}
+#notes[open],#chap[open]{display:flex;flex-direction:column}
+#notes::backdrop,#chap::backdrop{background:#0a0710cc}
+#notes header,#chap header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#5e2430;color:#f6e6be}
+#notes h2,#chap h2{margin:0;font:400 38px/1 "Jacquard 24",Digits,"Pixelify Sans",serif}
+#notes header button,#chap header button{min-height:44px;padding:4px 16px;background:#7d303b}
 #noteList{overflow-y:auto;padding:4px 20px 24px}
 #noteList article{padding:16px 0;border-bottom:2px solid #c9b27c;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
 #noteList h3{margin:0;font-size:20px;line-height:1.15}
@@ -87,3 +87,9 @@ body.atTitle #bNotes{visibility:hidden}body.view #bNotes{display:none}
 #hint .hint{background:#5e2430}#hint .hint:hover{background:#7d303b}
 @media(max-width:600px){#list{columns:1}}
 body.past #bag,body.past #bNotes,body.past #bGoal{visibility:hidden}
+#chap>p{margin:0;padding:12px 20px 4px;font:17px/1.4 Georgia,"Times New Roman",serif}
+#chapList{overflow-y:auto;padding:6px 20px 20px;display:grid;gap:6px}
+#chapList button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 14px;text-align:left;font-size:18px;background:#5e2430;color:#f6e6be}
+#chapList button:hover,#chapList button:focus-visible{background:#7d303b}#chapList button:disabled{background:#cdb98a;color:#6b5638;cursor:default}
+#chapList small{font-size:14px;white-space:nowrap}
+.menu{flex-wrap:wrap}

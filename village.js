@@ -149,7 +149,7 @@ CAST.village = () => f.dawn ? [{ kind: 'natan', x: 214, y: 190, face: -1, phase:
 // ---- scenes -------------------------------------------------------------------------
 Object.assign(ENDS, { 8: ['End of chapter eight', () => f.copied ? 'He made two promises. One lasted until midnight.' : 'He wrote nothing down. He only said out loud what he wanted.'] });
 async function toHills() {
-  await card('End of chapter seven', 'He has his passport back. He is going the other way.', 3200); await uncard(); await card('Wednesday, 15 November', 'The ten past seven to Břeclav, a branch line to Mikulov, a bus, and then his feet.', 3400);
+  mark(8);   await card('End of chapter seven', 'He has his passport back. He is going the other way.', 3200); await uncard(); await card('Wednesday, 15 November', 'The ten past seven to Břeclav, a branch line to Mikulov, a bus, and then his feet.', 3400);
   f.end = 0; f.lit = 0; f.hintN = 0; unstill(); enter('strip', 60, 198, 1); await uncard(); await fade(0); save();
   await talk('adam', 'I’ve asked at three farms. Nobody has heard of a village. They all looked at the same hill when they said it.', 'adam', f.rang ? 'The Keeper told me to go home. I’m aware that this is not home.' : 'There were three messages at the hotel, all from the Keeper. I said tomorrow. It’s been tomorrow since Friday.');
   if (has('toe')) { lose('toe'); await say('adam', 'The toe’s at the hotel, in the tooth glass, under a wet flannel. I’ve left worse in hotels. No, I haven’t.'); }

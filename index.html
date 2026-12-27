@@ -21,7 +21,7 @@
     <div id="card"></div>
     <div id="title">
       <div class="logo"><span>Adam Stone</span><small>and the Clay Name</small></div>
-      <div><div class="menu"><button id="bCont" hidden>Continue</button><button id="bNew">New game</button></div>
+      <div><div class="menu"><button id="bCont" hidden>Continue</button><button id="bNew">New game</button><button id="bChap" hidden>Chapters</button></div>
       <p class="beta">Beta: chapters one to ten</p>
       <p class="keys">Arrows or WASD to walk, Shift to run, E to use. Or click.</p></div>
     </div>
@@ -37,7 +37,8 @@
       <button id="bMute" aria-pressed="false">Sound on</button>
     </div>
   </div>
-  <dialog id="notes" aria-labelledby="nh"><header><h2 id="nh">Field notes</h2><button id="bClose">Close</button></header><div id="noteList"></div></dialog>
+  <dialog id="notes" aria-labelledby="nh"><header><h2 id="nh">Field notes</h2><div><button id="bChap2">Chapters</button> <button id="bClose">Close</button></div></header><div id="noteList"></div></dialog>
+  <dialog id="chap" aria-labelledby="ch"><header><h2 id="ch">Chapters</h2><button id="bChapClose">Close</button></header><p>Go back to any chapter you have reached. Your furthest place is kept.</p><div id="chapList"></div></dialog>
 </main>
 <script src="art.js"></script>
 <script src="rooms.js"></script>
@@ -48,5 +49,6 @@
 <script src="village.js"></script>
 <script src="cells.js"></script>
 <script src="lila.js"></script>
+<script src="chapters.js"></script>
 </body>
 </html>

@@ -169,7 +169,7 @@ function nearest() {
 }
 function showLabel(h, pre = '') { const l = $('label'), n = typeof h.name === 'function' ? h.name() : h.name; l.textContent = pre + (S.held ? `${ITEMS[S.held].name} → ${n}` : n); l.style.left = Math.max(16, Math.min(84, (h.x + h.w / 2) / W * 100)) + '%'; l.style.top = Math.max(9, h.y / H * 100) + '%'; l.className = 'on'; }
 addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || $('notes').open) return; const go = MOVE[e.code], act = ['KeyE', 'Enter', 'Space'].includes(e.code), n = +e.key;
+  if (e.metaKey || e.ctrlKey || e.altKey || $('notes').open || $('chap').open) return; const go = MOVE[e.code], act = ['KeyE', 'Enter', 'Space'].includes(e.code), n = +e.key;
   if (body.classList.contains('choosing')) { const b = [...$('choices').children], i = b.indexOf(document.activeElement); if (n && b[n - 1]) { e.preventDefault(); b[n - 1].click(); } else if (go === 'up' || go === 'down') { e.preventDefault(); b[(i + (go === 'down' ? 1 : b.length - (i < 0 ? 0 : 1))) % b.length].focus(); } else if (e.code === 'KeyE' && i >= 0) b[i].click(); return; }
   if (skip) { if ((act || e.key === 'Escape') && !e.repeat) { e.preventDefault(); skip(); } return; }
   if (G.view) { G.kb = 1; if (e.target.closest('#hint button') && act) return; if (G.view.key?.(go || (act ? 'act' : e.key), e)) e.preventDefault(); return; }

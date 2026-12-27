@@ -117,7 +117,7 @@ const LOOK = ['desk', 'shelf', 'door'];
 async function turn(d) { const a = { office: ['judith', 'bench'], archive: ['captain', 'files', 'table'], house: ['elders', 'hearth'], cell: ['bunk', 'celldoor'], slavia: ['cafe', 'quay'] }[S.room] || LOOK; await lookTo(a[(a.indexOf(f.dir) + d + a.length) % a.length], d); }
 async function lookTo(to, d) { S.pan = { from: f.dir, to, d, t0: G.t }; A.hiss(.25, 500, .12); await wait(calm ? 60 : 460); S.pan = null; f.dir = to; }
 async function toStudy() {
-  await fade(1); await card('Cambridge', 'The last train. The police have gone, and taken their tape with them, more or less.'); f.dir = 'door'; enter('study', 192, 190, 1); await uncard(); await fade(0);
+  mark(2);   await fade(1); await card('Cambridge', 'The last train. The police have gone, and taken their tape with them, more or less.'); f.dir = 'door'; enter('study', 192, 190, 1); await uncard(); await fade(0);
   await talk('adam', 'Six years. It still smells of pipe smoke and damp wool.', 'adam', 'Somebody has been through all of this in a hurry. But he was never tidy either.', 'adam', 'So: not what’s untidy. What’s wrong.');
 }
 async function takeBook() {
@@ -125,13 +125,13 @@ async function takeBook() {
 }
 async function leaveStudy() {
   if (!f.notebook) return say('adam', 'Not yet. Something here was meant for me. Or I’d like to think so.');
-  sfx.latch(); await fade(1); await card('Tuesday', 'I identified him at nine. It took less than a minute.'); A.mood(); enter('studio', 187, 182, -1); await uncard(); await fade(0);
+  mark(3); sfx.latch(); await fade(1); await card('Tuesday', 'I identified him at nine. It took less than a minute.'); A.mood(); enter('studio', 187, 182, -1); await uncard(); await fade(0);
   if (f.toldPell) await talk('adam', 'The police gave me the parcel back on my way out. Same paper. Different knot.', 'adam', 'So now it isn’t only my secret. I wonder whose.'); else await talk('adam', 'They’ve closed the file. Natural causes.', 'adam', 'Nobody asked who had the second cup of tea. I could have told them to.');
   await say('adam', 'All right, Father. Let’s see what you sent.');
 }
 // ---- the museum: Judith ---------------------------------------------------------
 async function toMuseum() {
-  await fade(1); await card('Wednesday', 'The museum, after closing. The dead kings are on the ground floor. Judith is on the third.'); f.dir = 'judith'; enter('office', 192, 190, 1); await uncard(); await fade(0);
+  mark(4);   await fade(1); await card('Wednesday', 'The museum, after closing. The dead kings are on the ground floor. Judith is on the third.'); f.dir = 'judith'; enter('office', 192, 190, 1); await uncard(); await fade(0);
   await talk('judith', 'Adam. You never come in. You post things.', 'adam', 'I’ve brought you something. I’d like it to be yours.');
 }
 async function doJudith() {
@@ -168,7 +168,7 @@ async function leaveMuseum() {
   sfx.latch(); await fade(1); await card('Thursday', '9 November. The flight is at seven.'); A.mood(); enter('studio', 187, 182, -1); await uncard(); await fade(0); await talk('adam', 'One small bag. There’s room for a present, in case somebody needs persuading.', 'adam', 'The frog can stay and mind the papyrus.');
 }
 async function leaveLondon() {
-  await say('adam', 'I don’t believe in the Golem. I believe in handwriting.'); lose('ticket'); await fade(1); S.room = 'square'; A.mood(); G.busyMusic = 1; const v = passportView(); runView(v); await fade(0);
+  mark(5);   await say('adam', 'I don’t believe in the Golem. I believe in handwriting.'); lose('ticket'); await fade(1); S.room = 'square'; A.mood(); G.busyMusic = 1; const v = passportView(); runView(v); await fade(0);
   await talk('guard', 'Pas, prosím. Passport.', 'guard', 'Purpose of visit?'); f.told0 = await choose([['Tourism.', 'tourism'], ['Business. I restore antiques.', 'business'], ['I’m calling on a rabbi who died in 1609.', 'rabbi']]);
   await talk('guard', { tourism: 'In November. Of course. For the beaches.', business: 'Antiques stay in Czechoslovakia, Mister Stone. Remember it on the way out.', rabbi: 'Then you will not need a return ticket.' }[f.told0]); v.stamp = G.t; sfx.stamp(); G.shake = .5; await wait(1500); await fade(1); v.end(); G.busyMusic = 0;
   await card('Prague', 'Josefov, the Jewish Quarter. 9 November 1989, close to midnight.'); enter('square', 40, 190, 1); await uncard(); await fade(0);
@@ -219,7 +219,7 @@ async function knock(prologue) {
 }
 const WISH = { truth: 'You asked him for the truth. He never could refuse that.', father: 'You left a note about your father. It was read.', none: 'You left him a stone and asked for nothing. He liked that.' };
 async function doorAgain() { // the story catches up with its own first scene
-  await say('adam', 'Rain. The middle of the night. I have found the address, and I am not sure what I am walking into.'); await knock();
+  mark(6); await say('adam', 'Rain. The middle of the night. I have found the address, and I am not sure what I am walking into.'); await knock();
   await talk('keeper', 'You have his hair.', 'adam', 'Who are you?', 'keeper', 'I keep things. People call me that. The Keeper.', 'adam', 'You knew my father.', 'keeper', 'I buried him. He did not stay.', 'adam', 'He’s in Cambridge. I had to say that it was him.', 'keeper', 'That was later.', 'keeper', WISH[f.wish] || WISH.none, 'keeper', 'Come in, before the street changes its mind.'); await fade(1); unstill(); await card('Below number 17', 'A house that was pulled down in 1906.', 2200); enter('cellar', 80, 190, 1); await uncard(); await fade(0);
   await talk('keeper', 'The rabbi made one door for what he made, and one key. Your father broke the key so that it could not be used.', 'adam', 'And then posted it to a man who repairs things.', 'keeper', 'Yes. We argued about this.'); f.inside = 1;
 }
@@ -282,7 +282,7 @@ async function takePassport() {
 // ---- chapter seven: the police archive -------------------------------------------
 const ABSENT = [['page', 'A page'], ['face', 'A photograph'], ['box', 'A box'], ['name', 'A name']];
 async function toArchive() {
-  await card('End of act one', 'He came for two days. He has a toe, a direction, and no passport.', 3600); await uncard(); await card('Friday, 10 November', 'Bartolomějská Street, nine o’clock. They kept him in the corridor until it was dark.', 3200);
+  mark(7);   await card('End of act one', 'He came for two days. He has a toe, a direction, and no passport.', 3600); await uncard(); await card('Friday, 10 November', 'Bartolomějská Street, nine o’clock. They kept him in the corridor until it was dark.', 3200);
   f.lit = 0; f.hintN = 0; f.dir = 'captain'; enter('archive', 192, 190, 1); await uncard(); await fade(0); save();
   await talk('captain', { truth: 'You told me it was a toe. I have thought about it all day. I believe you.', lie: 'You told me it was a stone from the cemetery. I had a man count the stones. He was wet, and he was angry, and none was missing.', none: 'Last night you said nothing. I have had all day to decide what you meant by it.' }[f.toeTold] || 'Doctor Stone. You came. Most people do.');
   await talk('captain', 'Your father has a file. Forty pages, twenty-five years. My colleagues read it and saw a fool.', 'captain', 'You read paper for a living. Tell me what you see.', 'adam', 'I mend paper. I don’t inform on it.', 'captain', 'Forty pages, Doctor. Then perhaps your passport.');
@@ -493,7 +493,7 @@ function goal() {
 }
 
 // ---- title, prologue, boot ---------------------------------------------------
-async function toTitle() { unstill(); S.f = {}; S.inv = []; S.held = null; S.prologue = 0; enter('title'); G.fadeTo = 0; $('title').hidden = false; body.classList.add('atTitle'); $('bCont').hidden = !load(); }
+async function toTitle() { unstill(); S.f = {}; S.inv = []; S.held = null; S.prologue = 0; enter('title'); G.fadeTo = 0; $('title').hidden = false; body.classList.add('atTitle'); $('bCont').hidden = !load(); tidy(); }
 async function newGame() {
   A.init(); script(async () => {
     await fade(1); $('title').hidden = true; body.classList.remove('atTitle'); S.f = {}; S.inv = []; S.prologue = 1; await card('Prague', 'November 1989. The middle of the night.'); enter('lane', 34, 190, 1); drawBag(); await uncard(); await fade(0); await walkTo(128, 186); await talk('adam', 'This is the address.'); await still('photo'); await talk('adam', 'The arch. The stones. The number. It matches.', 'adam', 'Good. That’s the part that worries me.'); unstill(); await walkTo(178, 180); await knock(1);
@@ -502,10 +502,10 @@ async function newGame() {
   });
 }
 // a save from the end of an older chapter goes straight on into the next one
-function resume(d) { if (!d || !d.room || !ROOMS[d.room] || d.room === 'title') return false; A.init(); S.f = d.f || {}; S.inv = d.inv || []; S.prologue = 0; $('title').hidden = true; body.classList.remove('atTitle'); enter(d.room, d.x, d.y, 1); if (f.end) script(async () => { G.fade = G.fadeTo = 1; const on = { 7: toHills, 8: toCrossing, 9: toLila }[f.end]; await (on || endCard)(); }); return true; }
-// there is one save, so a new game asks first when it would replace it
+function resume(d) { if (!d || !d.room || !ROOMS[d.room] || d.room === 'title') return false; A.init(); S.f = d.f || {}; S.inv = d.inv || []; S.prologue = 0; $('title').hidden = true; body.classList.remove('atTitle'); enter(d.room, d.x, d.y, 1); if (f.end) script(async () => { G.fade = G.fadeTo = 1; const on = { 7: toHills, 8: toCrossing, 9: toLila }[f.end]; await (on || endCard)(); }); else if (f.out && !f.done && d.room === 'lane') script(takePassport); else if (f.f9 === 2 && !f.f10 && d.room === 'cell') script(morning9); else if (f.ears && !f.free && d.room === 'archive') { f.free = 1; f.dir = 'captain'; refresh(); } return true; } // a scene that was cut off in the middle starts again
+// a new game asks first; the furthest place is put aside, see chapters.js
 let sure = 0; const unsure = () => { clearTimeout(sure); sure = 0; $('bNew').textContent = 'New game'; };
-$('bNew').onclick = e => { e.stopPropagation(); if (G.busy) return; if (load() && !sure) { $('bNew').textContent = 'Erase the saved game?'; sure = setTimeout(unsure, 6000); return; } unsure(); newGame(); };
+$('bNew').onclick = e => { e.stopPropagation(); if (G.busy) return; if (load() && !sure) { $('bNew').textContent = 'Start from the beginning?'; sure = setTimeout(unsure, 6000); return; } unsure(); putAside(); newGame(); };
 $('bCont').onclick = e => { e.stopPropagation(); resume(load()); };
 $('bNotes').onclick = () => { A.init(); openNotes(); }; $('bClose').onclick = () => $('notes').close();
 $('bGoal').onclick = () => { A.init(); if (!G.busy && S.room !== 'title') script(() => say('adam', goal())); };
@@ -513,7 +513,8 @@ $('bMute').onclick = () => { A.init(); A.muted = !A.muted; if (A.ctx) A.out.gain
 
 (async () => {
   const fonts = Promise.all([document.fonts.load('16px Digits', '0123456789'), document.fonts.load(`700 20px "Frank Ruhl Libre"`, 'אמת'), document.fonts.load('400 40px "Jacquard 24"'), document.fonts.load('400 16px "Pixelify Sans"')]).catch(() => { });
+  if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r)); // the later chapters’ files too
   await artReady; await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]); await toTitle(); requestAnimationFrame(loop);
-  const go = d => resume(d); window.claude?.hot?.ready ? window.claude.hot.ready(go) : go(window.claude?.hot?.data);
+  const go = d => resume(d); if (!chapterAfterReload()) window.claude?.hot?.ready ? window.claude.hot.ready(go) : go(window.claude?.hot?.data);
   if (DEVMODE) { const s = document.createElement('script'); s.src = 'dev.js'; body.append(s); }
 })();

@@ -120,7 +120,7 @@ CAST.crossing = () => f.caught9 ? [{ kind: 'policeman', x: 262, y: 190, face: -1
 // ---- scenes ---------------------------------------------------------------------------------
 Object.assign(ENDS, { 9: ['End of chapter nine', 'He is free to go. Nobody has said so of the boy.'] });
 async function toCrossing() {
-  await card('End of chapter eight', ENDS[8][1](), 3400); await uncard(); f.end = 0; f.hintN = 0; S.lamps = 0; S.train = null; unstill(); f.dawn = 1; enter('crossing', 60, 196, 1); await fade(0, 900); save();
+  mark(9);   await card('End of chapter eight', ENDS[8][1](), 3400); await uncard(); f.end = 0; f.hintN = 0; S.lamps = 0; S.train = null; unstill(); f.dawn = 1; enter('crossing', 60, 196, 1); await fade(0, 900); save();
   await talk('adam', 'The last tree was a mile ago.', 'natan', 'Yes. I noticed it also.'); await say('natan', 'Only as far as the iron. I want to see one. Then I go back, and I tell nobody but everybody.');
 }
 async function doRails() {
