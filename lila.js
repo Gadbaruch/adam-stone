@@ -1,0 +1,133 @@
+// Chapter ten: Friday 17 November, dinner with Lila Marsh at the Café Slavia. Loaded after cells.js.
+Object.assign(WHO, { marsh: ['Lila Marsh', '#a9c0d8'] });
+Object.assign(VOICE, { marsh: 212 });
+Object.assign(NOTES, {
+  counting: ['A machine that counts words', 'Machines', 'In the 1980s researchers at IBM and elsewhere taught computers to guess the next word of a sentence by counting. Read enough pages, note which word most often follows the last few, and choose that one. It sounds like sense for a line or so. Then it forgets how it began.'],
+  november17: ['The seventeenth of November', 'History', 'In 1939 the German occupiers shut the Czech universities and shot nine students and teachers after protests, and the funeral of a student called Jan Opletal. Fifty years later to the day, Prague’s students held a permitted march in memory of it. It was meant to end at Vyšehrad. It didn’t.']
+});
+NOTES.invented[2] += ' Lila’s company is invented too, and so is her dinner at the Café Slavia, which does stand on the corner where the march turned.';
+
+// ---- five letters, three of them written by nobody ----------------------------------------
+const POST = [
+  { l: ['Dear Mother, I arrived safely on Monday.', 'The room is small, but it has a stove.', 'My brother met me and carried the trunk.', 'The bread here is dear, and not good.', 'As you know, I have no brother. Your Karl.'], pair: [2, 4], h: 'Who carried the trunk?' },
+  { l: ['Leah, I am not angry with you.', 'It is four pages because I had the paper.', 'Send back the blue dish. Not the lid.', 'The lid was always mine.', 'I am not angry. Send the dish.'], h: 'She says she isn’t angry, and she is. That’s not a mistake. That’s a sister.', no: 'She says one thing and means another. But every line of it knows what the others said.' },
+  { l: ['Dear Sir, I write about my two horses.', 'Both are young, and have good teeth.', 'The grey one is blind, but very willing.', 'The third I would not sell for money.', 'I remain your servant, J. Weiss.'], pair: [0, 3], h: 'Count the horses.' },
+  { l: ['Papa, thank you for the coat. It is too big.', 'Mama says I am to tell you that it fits.', 'It fits.', 'I put stones in the pockets, so that', 'the wind cannot have me. Your David.'], h: 'Too big, and it fits. But he’s told us why he says so.', no: 'It’s too big and it fits. But his mother told him to say so, and he’s told us that as well. Only a person does that.' },
+  { l: ['Dear Rosa, we buried Father on Sunday.', 'It rained, and it stopped for the singing.', 'Your cousins came, and were kind.', 'Father is well now, and asks after you.', 'Write to him soon. Your sister, Gitl.'], pair: [0, 3], h: 'Read the first line again, and then the fourth.' }];
+const under = s => tip('', s); // said in the panel below, so that it never covers the paper
+function fiveLetters() {
+  let n = 0, sel = [], cur = 0, slips = 0, done = POST.map(() => 0), flash = null;
+  const LY = i => 44 + i * 23, line = (x, y) => x > 70 && x < 374 ? [0, 1, 2, 3, 4].find(i => Math.abs(y - LY(i) + 4) < 11.5) : undefined;
+  const to = i => { n = i; sel = []; cur = 0; A.hiss(.09, 1700, .3); v.freshHint?.(); }, right = () => { done[n] = 1; sfx.get(); if (done.every(Boolean)) { v.over = 1; return setTimeout(() => v.end({ slips }), 900 / G.rate); } const at = n; setTimeout(() => { if (G.view === v && n === at) to(done.findIndex(d => !d)); }, 1100 / G.rate); };
+  const toggle = i => { if (done[n]) return; sel = sel.includes(i) ? sel.filter(q => q !== i) : [...sel, i].slice(-2); A.hiss(.04, 1500, .25); };
+  const judge = person => { if (v.over || done[n]) return; const L = POST[n]; if (person) { if (!L.pair) { under('Yes. Somebody sat down and wrote this.'); return right(); } slips++; flash = [0, G.t]; sfx.snap(); return under('No. Something in it can’t be true twice. I should read the end against the beginning.'); }
+    if (!L.pair) { slips++; flash = [1, G.t]; sfx.snap(); return under(L.no); } if (sel.length < 2) return under('If nobody wrote it, two lines won’t fit together. Which two? I’ll tap them first.'); if (L.pair.every(p => sel.includes(p))) { under('Those two can’t both be true. Nobody wrote this.'); return right(); } slips++; flash = [1, G.t]; sfx.snap(); under('Those two get on perfectly well. If nobody wrote it, there’s a better pair.'); };
+  const v = {
+    hint: 'Some of these were written by people, and some by nobody. If nobody wrote it, tap the two lines that can’t both be true, then say so.', kh: 'Keys: left and right change letter, up and down choose a line, E marks it. P: a person. N: nobody.', cursor: 'pointer', get n() { return n; }, done: () => done, LY, judge, to,
+    stage: () => n, hints: i => ['It only ever remembers the last few words. So the end of its letters doesn’t know what the beginning said.', POST[i].h, POST[i].pair ? `Nobody wrote this. Lines ${POST[i].pair.map(p => p + 1).join(' and ')} can’t both be true.` : 'A person wrote this one.'],
+    solve() { if (v.over) return; v.over = 1; under('One, three and five were written by nobody. Two and four were written by people.'); setTimeout(() => v.end({ slips }), 2600 / G.rate); },
+    key(k) { if (k === 'left' || k === 'right') { to((n + (k === 'left' ? 4 : 1)) % 5); return true; } if (k === 'up' || k === 'down') { cur = (cur + (k === 'up' ? 4 : 1)) % 5; return true; } if (k === 'act') { toggle(cur); return true; } if (/^p$/i.test(k)) { judge(1); return true; } if (/^n$/i.test(k)) { judge(0); return true; } },
+    down(x, y) { if (v.over) return; if (x < 62) { const i = (y - 8) / 40 | 0; if (i >= 0 && i < 5) to(i); return; } if (y > 164) return judge(x < 222); const i = line(x, y); if (i !== undefined) toggle(i); },
+    draw(g, t) {
+      g.drawImage(darkTable(), 0, 0); for (const q of [150, 110, 70]) C(g, 'rgba(255,214,140,.035)', 210, 90, q, q * .7);
+      POST.forEach((_, i) => { const y = 8 + i * 40, on = i === n; R(g, 'rgba(0,0,0,.5)', 14, y + 3, 42, 32); R(g, on ? '#ffdb7a' : '#3a2c22', 11, y - 1, 44, 34); R(g, on ? '#d4ccb0' : '#8f886f', 12, y, 42, 32); for (let q = 0; q < 5; q++) R(g, on ? '#77725f' : '#5b5645', 17, y + 5 + q * 5, 20 + _h(i, q) * 12, 1); if (done[i]) { C(g, POST[i].pair ? '#6d3a33' : '#4c7038', 46, y + 24, 7); type(g, POST[i].pair ? '0' : '1', 43, y + 28, 11, '#f1e4c4'); } });
+      P(g, 'rgba(0,0,0,.55)', 70, 18, 378, 16, 380, 160, 72, 162); P(g, '#d4ccb0', 66, 12, 374, 10, 376, 154, 68, 156); for (let i = 0; i < 90; i++) R(g, '#c5bc9d', 70 + _h(i, 1) * 300, 14 + _h(i, 2) * 136, 2, 1);
+      POST[n].l.forEach((s, i) => { const y = LY(i), hot = sel.includes(i) || (done[n] && POST[n].pair?.includes(i)); if (hot) R(g, done[n] ? 'rgba(150,60,50,.35)' : 'rgba(234,176,67,.55)', 71, y - 14, 300, 19); if (G.kb && cur === i) { R(g, '#6d3a33', 70, y - 15, 302, 1); R(g, '#6d3a33', 70, y + 5, 302, 1); } type(g, s, 77, y, 13, '#241a1e'); });
+      for (const [i, x, s] of [[0, 72, 'Somebody wrote this'], [1, 226, 'Nobody wrote this']]) { const bad = flash && flash[0] === i && t - flash[1] < .7; R(g, '#0d0907', x - 1, 167, 148, 32); R(g, bad ? '#8c2f2f' : '#43303f', x, 168, 146, 30); type(g, s, x + 10, 187, 13, '#f1d9a6'); }
+    }
+  };
+  return runView(v);
+}
+
+// ---- the machine, done by hand with sugar -------------------------------------------------
+const COUNTS = { my: [['son', 9], ['dear', 5]], son: [['is', 8], ['would', 3]], is: [['my', 7], ['a', 4], ['not', 2]], a: [['fool', 6], ['careful', 3]], fool: [['is', 5], ['.', 1]], careful: [['man', 5]], man: [['.', 4]], not: [['a', 5], ['here', 2]], here: [['.', 3]], would: [['know', 6], ['never', 2]], know: [['the', 7], ['.', 2]], the: [['clay', 9], ['letters', 4]], clay: [['is', 8], ['.', 3]], letters: [['.', 4]], never: [['ask', 5]], ask: [['.', 3]], dear: [['boy', 6], ['sir', 4]], boy: [['I', 5]], sir: [['I', 7]], i: [['am', 8], ['was', 3]], am: [['not', 6], ['sorry', 4]], sorry: [['.', 5]], was: [['not', 4], ['wrong', 3]], wrong: [['.', 2]] };
+const STRIP = 12;
+function sugar() {
+  let words = ['My'], lumps = 2, said = [], sel = 0, busy = 0, loops = 0;
+  const next = () => COUNTS[words.at(-1).toLowerCase()] || [], reset = () => { words = ['My']; lumps = 2; sel = 0; busy = 0; }, X = i => 192 + (i - (next().length - 1) / 2) * 112;
+  const pick = i => { const c = next()[i]; if (busy || v.over || !c) return; if (i && !lumps) { sfx.snap(); return under('No sugar left. Now it says whatever it has said most often.'); } if (i) { lumps--; sfx.tap(); } A.hiss(.05, 1500, .3); sel = 0;
+    if (c[0] === '.') { busy = 1; const s = words.join(' ') + '.'; words[words.length - 1] += '.'; if (!said.includes(s)) said.push(s); sfx.get(); under(`“${s}”`); if (said.length > 2) { v.over = 1; return setTimeout(() => v.end(said), 2600 / G.rate); } return setTimeout(() => { if (G.view === v && !v.over) reset(); }, 2800 / G.rate); }
+    words.push(c[0]); if (words.length >= STRIP) { busy = 1; loops++; sfx.stone(); under(loops === 1 ? 'It’s going round. It would say that all night.' : 'Round again. The sugar has to go where the circle can be broken.'); setTimeout(() => { if (G.view === v && !v.over) reset(); }, 2400 / G.rate); } };
+  const v = {
+    hint: 'Build a sentence that reaches a full stop. The word it has seen most often is free. Any other word costs a lump of sugar, and there are two.', kh: 'Keys: left and right choose, E takes the word, R starts again.', cursor: 'pointer', get words() { return words; }, get lumps() { return lumps; }, get busy() { return busy; }, said: () => said, pick, X, next,
+    hints: () => ['If I only take the biggest number, it goes round in a circle. A full stop is a word as well.', 'One lump to leave the circle, and one to get to the end. “Is” has three ways out of it.', 'My, son, is. Then a lump for “a”, and a lump for “careful”. The rest is free.'],
+    buttons: [['Start again', () => { if (!v.over) { reset(); sfx.brush(); } }], ['That’s enough', () => { if (v.over) return; if (!said.length) return under('Not yet. I want to see it finish one sentence.'); v.over = 1; v.end(said); }]],
+    solve() { if (v.over) return; v.over = 1; words = 'My son is a careful man'.split(' '); said.push('My son is a careful man.'); under('“My son is a careful man.”'); setTimeout(() => v.end(said), 2600 / G.rate); },
+    key(k) { const n = next().length; if (k === 'left' || k === 'right') { sel = (sel + (k === 'left' ? n - 1 : 1)) % n; return true; } if (k === 'act') { pick(sel); return true; } if (/^r$/i.test(k)) { if (!v.over) reset(); return true; } },
+    down(x, y) { if (y < 96 || y > 172) return; const i = next().findIndex((_, i) => Math.abs(x - X(i)) < 52); if (i >= 0) pick(i); },
+    draw(g, t) {
+      g.drawImage(darkTable(), 0, 0); for (const q of [150, 110, 70]) C(g, 'rgba(255,214,140,.035)', 192, 80, q, q * .7);
+      R(g, 'rgba(0,0,0,.5)', 13, 17, 364, 56); R(g, '#d4ccb0', 10, 13, 364, 56); g.font = '400 15px Digits,"Pixelify Sans",monospace'; let x = 20, y = 35; words.forEach((w, i) => { const wd = g.measureText(w).width; if (x + wd > 364) { x = 20; y += 23; } type(g, w, x, y, 15, i === words.length - 1 ? '#8c2f2f' : '#241a1e'); g.font = '400 15px Digits,"Pixelify Sans",monospace'; x += wd + 7; }); if (Math.sin(t * 5) > 0) R(g, '#8c2f2f', Math.min(x, 366), y - 9, 2, 11);
+      type(g, 'What comes next?', 20, 88, 12, '#b9a27c'); if (!busy) next().forEach(([w, c], i) => { const cx = X(i), free = !i, dim = i && !lumps; R(g, 'rgba(0,0,0,.5)', cx - 47, 99, 98, 74); R(g, G.kb && sel === i ? '#ffdb7a' : '#2a1c14', cx - 51, 95, 100, 74); R(g, dim ? '#6e6853' : free ? '#d4ccb0' : '#b3aa8b', cx - 49, 97, 96, 70); type(g, w === '.' ? 'full stop' : w, cx - 41, 116, 16, dim ? '#423c30' : '#241a1e'); for (let q = 0; q < c; q++) R(g, dim ? '#4d4738' : '#4a5a86', cx - 41 + q * 8 + (q / 5 | 0) * 4, 124, 2, 12); type(g, free ? 'free' : 'one lump', cx - 41, 157, 12, dim ? '#423c30' : free ? '#4c7038' : '#8c2f2f'); });
+      type(g, 'Sugar', 20, 200, 12, '#b9a27c'); for (let i = 0; i < 2; i++) { const a = 62 + i * 24; if (i < lumps) { P(g, '#f0ebdc', a, 190, a + 13, 187, a + 17, 192, a + 4, 195); P(g, '#c9c3b2', a, 190, a + 4, 195, a + 4, 204, a, 199); P(g, '#dcd6c5', a + 4, 195, a + 17, 192, a + 17, 201, a + 4, 204); } else R(g, '#3a2c22', a + 2, 196, 13, 2); }
+      if (said.length) { const s = said.at(-1); type(g, s, 370 - s.length * 6, 200, 11, '#d9c08c'); }
+    }
+  };
+  return runView(v);
+}
+
+// ---- the café -----------------------------------------------------------------------------------
+ROOMS.slavia = {}; Object.assign(ROOMS.slavia, ROOMS.study);
+Object.assign(THING, { cafe() { }, quay(g, t) { if (!f.march) return; for (let i = 0; i < 90; i++) { const x = W + 20 - ((t * (9 + _h(i, 3) * 4) + _h(i, 1) * 430) % 430), y = 128 + _h(i, 2) * 22 + Math.sin(t * 3 + i) * .8; if (x < 70 || x > 332 || [117, 187, 280].some(q => Math.abs(x - q) < 7)) continue; R(g, '#0c0e13', x - 2, y + 2, 5, 9); R(g, '#e8a94e', x, y, 2, 2); if (Math.sin(t * 9 + i * 7) > -.5) R(g, '#fff0c0', x, y - 1, 1, 2); C(g, 'rgba(240,170,80,.07)', x, y, 6); } } });
+Object.assign(ENDS, { 10: ['End of chapter ten', 'He has been offered everything he ever wanted, and asked politely. Outside, nobody is asking.'] });
+const named = w => (f.gave || []).includes(w), laneRain = [ROOMS.lane.rain, RAIN.lane], laneCast = CAST.lane;
+CAST.lane = () => f.f10 === 1 ? [{ kind: 'sweeper', x: 262, y: 186, face: -1, phase: 0 }, ...(f.lit ? [{ kind: 'keeper', x: 206, y: 180, face: -1, phase: 0 }] : [])] : laneCast?.() || [];
+async function toLila() {
+  await card('End of chapter nine', ENDS[9][1], 3200); f.end = 0; f.hintN = 0; unstill(); await card('Friday, 17 November', 'He slept until it was dark. It gets dark at half past four.', 3000); const home = f.rang && !named('The Keeper');
+  f.f10 = 1; f.lit = home ? 1 : 0; ROOMS.lane.rain = 0; RAIN.lane = [.1, 500]; enter('lane', 120, 184, 1); await uncard(); await fade(0, 900);
+  if (home) await talk('keeper', 'You did not go home.', 'adam', 'There was a boy with me. They’ve still got him.', 'keeper', 'From where?', 'tell', 'Adam doesn’t answer. The Keeper looks at the white mud on his shoes, and sits down on the step.', 'keeper', 'Then somebody must tell his mother’s people. I will send word. It goes on foot. It takes some days.');
+  else { await talk('tell', 'He holds the lantern to the wall. It’s a wall.', 'adam', 'He’s put it out. Or somebody has.'); if (named('The Keeper')) await talk('sweeper', 'They came at noon, with lamps. They took up the floor.', 'sweeper', 'He was not there. He is old, he is not stupid. But he had one chair and a kettle, and now he has not.', 'adam', 'I told them there was an old man.', 'sweeper', 'Yes. Somebody did.'); else await talk('sweeper', 'He waited by the telephone for you three days. Then he said, a man who does not ring is either caught or reading.', 'sweeper', 'So he has gone. He did not say where. He left the kettle.');
+    await talk('adam', 'There’s a boy. They’ve still got him. Somebody has to tell the people he belongs to.', 'sweeper', 'I know a woman who sells salt to a woman. It goes on foot. It takes some days.'); }
+  await talk('sweeper', 'And you? You look like a coat with nobody in it.', 'adam', 'I’ve been asked to dinner.'); if (named('Judith')) await talk('adam', 'And I should ring Judith. I gave them her name. I keep finding reasons not to dial.');
+  await fade(1, 900); f.f10 = 2; f.lit = 0; [ROOMS.lane.rain, RAIN.lane] = laneRain; await card('Café Slavia', 'Half past six. The table by the river.', 2600); f.dir = 'cafe'; enter('slavia', 192, 190, 1); await still('colface'); await uncard(); await fade(0, 700);
+  await talk('colonel', 'Doctor Stone, Miss Marsh. You will find that you have both read the same article.', 'colonel', 'I leave you. I have a parade to look at.'); if (named('The captain')) await say('colonel', 'I am short of a captain today.'); unstill(); await wait(500); save();
+  await still('lila'); await talk('marsh', 'Hi. I’m the voice on your father’s machine. I’m sorry. I’d have said something else if I’d known who’d be listening.', 'adam', 'You offered to buy a Golem.', 'marsh', 'I did. I still do. Sit down, you look terrible. Did they hurt you?', 'adam', 'No. They were very polite.', 'marsh', 'He told me you’d been “resting”. I should have asked what that meant.'); unstill(); refresh(); save();
+}
+async function doMarsh() {
+  if (f.march) return say('marsh', 'Look at them all. I wonder what they’re writing home.');
+  if (!f.post10) {
+    await still('lila'); await talk('marsh', 'I’m going to tell you everything. It saves time, and people mostly don’t believe it.', 'marsh', 'We have a machine that reads. It’s had encyclopaedias, manuals, forty years of journals nobody opens. It read your father’s article and it couldn’t tell that he was a joke. So it told me he was right.', 'adam', 'It thought so?', 'marsh', 'It doesn’t think. It noticed that nothing else he ever wrote contradicts it.'); unstill();
+    await talk('marsh', 'Here. Five letters. Some of them are real. I bought those. The rest, it wrote.', 'adam', 'It wrote letters.', 'marsh', 'You tell me.'); const r = await fiveLetters(); f.post10 = 1; f.slips10 = r.slips; save();
+    await still('lila'); await talk('marsh', r.slips ? 'That’s better than anyone in my building.' : 'Not one wrong. Nobody in my building has done that.', 'adam', 'The one about the funeral.', 'marsh', 'I know. It’s read a thousand people whose father died and a thousand whose father got better. It doesn’t know you only get one.'); await wait(500);
+    await say('marsh', 'So how did you know? What do you look for?'); f.taught = await choose([['Tell her. It’s a fair question.', 1], ['“Practice.” Leave it at that.', 0]]);
+    if (f.taught) { await talk('adam', 'It doesn’t remember how it began. People do. Even when they’re lying, they’re lying about something they said before.', 'tell', 'She writes it down, word for word.', 'marsh', 'Thank you. That’ll be fixed by spring.', 'marsh', 'I owe you one. Ask me something. Anything.'); const q = await choose([['What do you want the Book for?', 'book'], ['What is he charging you?', 'price'], ['What happens to the letters, afterwards?', 'after']]); f.asked10 = q;
+      await say('marsh', { book: 'Somebody once told a lump of clay what to do, and it did it. Or he told a city it had, and the city did it. I’d pay for either. I honestly don’t know which I’d rather.', price: 'Two million dollars and a green card. He wants it before the border opens. He thinks it’s going to. He’s the only one here who does.', after: 'They go in a box with the temperature right. Nobody reads the box again. The machine will have it.' }[q]); }
+    else await talk('marsh', 'Okay. That’s a no.', 'marsh', 'You’re allowed. Your father did it much ruder.', 'adam', 'It’s the first thing I’ve kept to myself in a week. It doesn’t feel like much.');
+    unstill(); refresh(); return;
+  }
+  if (!f.sugar10) {
+    await talk('adam', 'How does it do it?', 'marsh', 'Honestly? It counts. I can show you with the sugar.', 'marsh', 'After this word, what came next, and how many times. That’s all it knows. You take the biggest number, and you do it again.', 'marsh', 'These are your father’s. The article, his reviews, and four letters he wrote to me.');
+    const s = await sugar(); f.sugar10 = 1; f.said10 = s; save(); learn('counting'); await still('lila'); if (s.some(x => x.includes('sorry'))) await talk('tell', 'Neither of them says anything for a moment.', 'marsh', 'He never wrote that. I want to be clear. Not to me, not to you. It’s his words, in an order he didn’t use.', 'adam', 'Yes. I know.', 'adam', 'It’s only that I waited eighteen years for it, and it took two lumps of sugar.');
+    else await talk('adam', 'It sounds like him.', 'marsh', 'It’s his words. He never put them in that order. I want to be clear about that.', 'adam', 'He didn’t put them in many orders. Not to me.');
+    await talk('marsh', 'You want to hear what’s odd? We ran forty years of him. Two million words. We were looking for his mistakes, so we could tell his work from a copy.', 'marsh', 'There aren’t any. Not a date, not a comma. I’ve never seen that in a person.', 'adam', 'He’d have been pleased.', 'marsh', 'He was. It’s in the third letter.'); unstill(); refresh(); return;
+  }
+  if (!f.offer10) {
+    await still('lila'); await talk('marsh', 'So. The part I came to say.', 'marsh', 'Under a hill somewhere there’s three hundred and fifty years of mail. Not kings. People. What the bread cost. Who’s not speaking to who. Never printed, never read.', 'marsh', 'We’re teaching clay to talk, Adam. It’s only sand and a little current. And it’s only ever read encyclopaedias. It’s never read anyone’s mother.'); await wait(400);
+    await talk('marsh', 'I don’t need to own them. I need them read. And somebody has to go first, page by page, and say what each one is.', 'marsh', 'You’d be the first person to open every single one. I’d put that in writing.'); await wait(700); await talk('tell', 'He should say no. He notices that he’s working out how many a day.'); f.offer10 = await choose([['How many are there?', 'many'], ['No. They aren’t yours, or mine.', 'no'], ['Say nothing.', 'none']]);
+    await talk('marsh', { many: 'I don’t know. Nobody does. Isn’t that wonderful?', no: 'No. They belong to people who’ve been dead a long time and never got an answer. I’m not sure what they’d vote for.', none: 'You’ve gone quiet. My machine can’t do that.' }[f.offer10], 'marsh', 'I fly on the seventh of December. Think until then.'); await wait(400);
+    await talk('tell', 'She means it. There isn’t a trick in it anywhere. That’s what frightens him.'); f.lila10 = await choose([['There’s a boy in the cell next to mine.', 1], ['Ask her nothing. Don’t mention him.', 0]]);
+    if (f.lila10) await talk('marsh', 'How old?', 'adam', 'Sixteen. They say he doesn’t exist.', 'marsh', 'I’ll ask. I’ll ask tonight, and I’ll ask loudly.', 'tell', 'She will, too. And the colonel will learn what it’s worth to both of them.'); else await talk('tell', 'She has two million dollars and the colonel’s ear. She goes on not knowing that there is a boy.', 'adam', 'I’m getting good at this. I don’t care for it.');
+    unstill(); await wait(400); await say('marsh', 'Can I say one thing about your father? I’m glad he wasn’t on his own.'); await wait(700); await say('adam', 'He was on his own. That’s what the police told me.'); await still('lila'); await talk('marsh', 'No. Judith was there.'); await wait(1000);
+    await talk('marsh', 'I’d told her that the article was right. She went straight round to ask him. She rang me that night from a phone box. She could hardly speak.', 'marsh', 'She said she’d tell you herself. I thought you knew. I’m so sorry. I thought you knew.'); unstill(); await wait(500);
+    await talk('tell', 'Two teacups. Lipstick on the rim.', 'adam', 'She said how sorry she was. I hadn’t told her he was dead.', 'adam', 'I noticed. I noticed it at the time, and I ate a biscuit.'); f.knowsJ = 1; f.march = 1; await wait(500); await talk('tell', 'All along the café, people have stopped talking. Somebody has put down a fork.'); refresh(); save(); return;
+  }
+}
+async function doQuay() {
+  if (!f.march) return talk('adam', 'The river, the tram, the theatre. It’s very quiet for a Friday.', 'adam', 'There are three men in the doorway opposite. They’ve been about to light the same cigarette since I sat down.');
+  await still('march'); await wait(1500); await talk('tell', 'They come along the river out of the dark, from the south. There is no end to them. They are about Natan’s age, a little more.', 'marsh', 'What is it? Is it a funeral?', 'adam', 'It’s the seventeenth. The Germans shot nine of them, fifty years ago today. They’re allowed to walk to the cemetery and back.', 'tell', 'An old waiter has come to stand behind them, with a cloth over his arm.'); learn('november17');
+  await talk('tell', '“They have not turned back,” he says. “They were supposed to turn back.”'); await wait(500); const c = await choose([['Go out to them.', 'go'], ['Stay behind the glass.', 'stay']]); f.out10 = c;
+  if (c === 'go') await talk('marsh', 'You haven’t eaten anything.', 'adam', 'No. Thank you. It was the most honest dinner I’ve ever had.', 'tell', 'He has got his coat on before he has decided to. He isn’t a man who does that.');
+  else { await talk('tell', 'He stays, and watches them pass, the way he has watched most things. Ten minutes. Twenty. The glass is quite clean. He can see his face in it.', 'tell', 'Then a girl puts her hand flat on the window, to steady herself, and her candle goes out. She laughs and goes on. The print stays there.', 'tell', 'He has seen a hand against a window before. He gets his coat.'); }
+  await fade(1, 900); unstill(); await talk('tell', 'Outside it smells of wax. Nobody asks him who he is. The whole street turns away from the river, by the theatre, and he turns with it.'); await wait(500); learn('invented'); f.end = 10; save(); await endCard();
+}
+Object.assign(SPOTS, {
+  slavia: [
+    { id: 'left', name: 'Turn left', edge: -1, bare: 1, x: 0, y: 60, w: 24, h: 96, act: () => turn(-1) }, { id: 'right', name: 'Turn right', edge: 1, bare: 1, x: 360, y: 60, w: 24, h: 96, act: () => turn(1) },
+    { id: 'marsh', name: 'Lila Marsh', ...on('cafe', 36, 24, 130, 128), act: doMarsh },
+    { id: 'coffee', name: 'Coffee', ...on('cafe', 164, 146, 104, 34), act: () => say('adam', 'It’s the first hot thing in two days. I’m holding it more than drinking it.') },
+    { id: 'glass', name: 'Window', ...on('cafe', 230, 6, 122, 134), act: () => lookTo('quay', 1) },
+    { id: 'street', name: () => f.march ? 'The people outside' : 'The embankment', ...on('quay', 66, 4, 270, 148), act: doQuay },
+    { id: 'chair', name: 'The next table', ...on('quay', 52, 158, 122, 54), act: () => say('adam', f.march ? 'He’s left his newspaper, and his coffee. He’s run out without his hat.' : 'One man, one coffee, yesterday’s newspaper. He hasn’t turned a page.') }
+  ]
+});
+Object.assign(GOALS, { slavia: () => f.march ? nudge('march10', 'Something’s happening in the street.', 'The window. I should turn round and look.') : nudge('lila' + (f.post10 || 0) + (f.sugar10 || 0), 'She says she’ll tell me everything. I could let her.', 'I should talk to Lila Marsh.') });

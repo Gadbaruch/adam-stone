@@ -62,8 +62,8 @@ function questions() {
     for (; n < ASKS.length; n++) {
       const Q = ASKS[n]; let left = [...Q.a], hn = 0; await say('colonel', Q.q);
       for (;;) {
-        tip('', Q.q); const c = v.auto ? Q.a.findIndex((a, i) => n === 4 ? i === 2 : a[1] === 1) : await asked(Q.q, [...left.map(a => [a[0], Q.a.indexOf(a)]), ['(Think first.)', -1]]);
-        if (v.auto && c < 0) continue; if (c < 0) { await say('adam', hn++ ? Q.h[1] : Q.h[0]); continue; }
+        tip('', Q.q); const best = () => Q.a.findIndex((a, i) => n === 4 ? i === 2 : a[1] === 1); let c = v.auto ? best() : await asked(Q.q, [...left.map(a => [a[0], Q.a.indexOf(a)]), ['(Think first.)', -1]]); if (v.auto) c = best();
+        if (c < 0) { await say('adam', hn++ ? Q.h[1] : Q.h[0]); continue; }
         const [line, kind, what, back] = Q.a[c]; await say('adam', line);
         if (kind === 0) { look = what; caught++; hot = Math.min(3, hot + 1); sfx.snap(); await say('colonel', back); left = left.filter(a => a !== Q.a[c]); await say('tell', caught === 1 ? 'He turns the lamp a little towards Adam. He doesn’t seem annoyed.' : 'The lamp comes a little closer.'); continue; }
         if (kind === 2) { pad.push(what); sfx.brush(); } await say('colonel', back); break;
@@ -160,7 +160,7 @@ async function morning9() {
   await talk('tell', 'They take him out along the corridor. The next door is exactly like his own. The policeman is two steps ahead.'); const c = await choose([['Knock as he passes.', 'knock'], ['Keep walking. Don’t give him away.', 'walk']]); f.last9 = c;
   if (c === 'knock') { sfx.tap(); await wait(260); sfx.tap(); await wait(1100); for (let i = 0; i < 7; i++) { sfx.tap(); await wait(100 + i * 14); } await talk('tell', 'Two knocks, with one knuckle, not breaking step. Behind him, all at once, seven quick ones, like somebody running downstairs.'); } else await talk('tell', 'He doesn’t knock. He walks as loudly as he can, so that it can be heard who it is.');
   await wait(500); if (f.gave?.includes('The captain')) await talk('tell', 'At the street door there is a new man at the desk. The captain’s hat is on the hook.'); else { await talk('captain', 'I will see that he has a blanket. More I cannot do.', 'tell', 'He says it to the wall beside Adam’s head. But for once he is not looking away.'); }
-  learn('invented'); f.end = 9; save(); await endCard();
+  learn('invented'); f.end = 9; save(); await toLila();
 }
 
 Object.assign(SPOTS, {
