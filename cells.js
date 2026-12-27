@@ -7,7 +7,7 @@ Object.assign(NOTES, {
   p6: ['Cells for rent', 'History', 'The building in Bartolomějská Street was a convent until the state took it in 1950. Its rooms became holding cells, and Václav Havel was among the people held there. The nuns got it back after 1989 and let some of the rooms to tourists. For a while you could book Havel’s.'],
   endings: ['Which ending is true?', 'Books', 'Dickens first ended Great Expectations with Pip and Estella meeting by chance and parting for good. His friend Bulwer-Lytton asked for something kinder, and Dickens rewrote it. Readers learned of the first ending only after he died, from John Forster’s biography.']
 });
-NOTES.invented[2] = NOTES.invented[2].replace('Natan and everyone in the village', 'Natan, the colonel and everyone in the village');
+
 sfx.pipe = () => { A.tone(392, .5, 'triangle', .16, 0, 0, 1); A.tone(1046, .22, 'sine', .07); A.hiss(.02, 2400, .2); };
 sfx.train = () => { A.tone(46, 6, 'sawtooth', .2, 0, 40); for (let i = 0; i < 16; i++) { A.hiss(.07, 420, .8, i * .36); A.hiss(.07, 380, .6, i * .36 + .12); } };
 sfx.cough = () => { for (const t of [0, .3, .55]) A.hiss(.12, 620, .3, t, 2); };
@@ -53,7 +53,7 @@ function questions() {
       S1('#b6b19c', 228, 38, 286, 32, 291, 68, 232, 74); for (let i = 0; i < 5; i++) L(g, '#77725f', 234, 44 + i * 6, 284, 39 + i * 6); R(g, '#2b3a63', 262, 56, 5, 1); L(g, '#2b3a63', 262, 60, 268, 53); L(g, '#2b3a63', 268, 53, 270, 61); L(g, '#2b3a63', 270, 61, 278, 55);
       S1('#d4ccb0', 302, 70, 372, 76, 366, 190, 296, 184); for (let i = 0; i < 7; i++) L(g, '#b0a88e', 304, 90 + i * 14, 366, 95 + i * 14); if (!pad.length) type(g, '. . .', 312, 90, 12, '#8d866f'); pad.forEach((w, i) => type(g, w, 304, 91 + i * 15, w.length > 8 ? 9 : 12, '#1d2747')); L(g, '#1a1a22', 330, 196, 372, 178, 3); L(g, '#c9a45c', 330, 196, 334, 194, 2);
       if (look) { const p = PROOF[look]; if (Math.sin(t * 5) > -.4) for (const [a, b] of [[p.x - 4, p.y - 4], [p.x + p.w + 4, p.y - 4], [p.x - 4, p.y + p.h + 4], [p.x + p.w + 4, p.y + p.h + 4]]) R(g, '#ffdb7a', a - 1, b - 1, 3, 3); }
-      for (let i = 0; i < 5; i++) R(g, i < n ? '#8fbf6a' : i === n ? '#c9a45c' : '#3a2c22', 148 + i * 18, 206, 14, 4);
+      for (let i = 0; i < 5; i++) R(g, i < n ? '#8d8a78' : i === n ? '#c9a45c' : '#3a2c22', 148 + i * 18, 206, 14, 4);
     }
   };
   v.solve = () => { v.auto = 1; $('choices').querySelector('button')?.click(); };
@@ -118,13 +118,13 @@ Object.assign(THING, { bunk() { }, celldoor(g, t) { if (f.mug) { R(g, '#20262b',
 CAST.crossing = () => f.caught9 ? [{ kind: 'policeman', x: 262, y: 190, face: -1, phase: 0 }, ...(f.caught9 === 1 ? [{ kind: 'natan', x: 168, y: 192, face: 1, phase: 0 }] : [])] : [{ kind: 'natan', x: 196, y: 190, face: 1, phase: 0 }];
 
 // ---- scenes ---------------------------------------------------------------------------------
-Object.assign(ENDS, { 9: ['End of chapter nine', 'He is free to go. So is a line, when somebody lets it out.'] });
+Object.assign(ENDS, { 9: ['End of chapter nine', 'He is free to go. Nobody has said so of the boy.'] });
 async function toCrossing() {
   await card('End of chapter eight', ENDS[8][1](), 3400); await uncard(); f.end = 0; f.hintN = 0; S.lamps = 0; S.train = null; unstill(); f.dawn = 1; enter('crossing', 60, 196, 1); await fade(0, 900); save();
   await talk('adam', 'The last tree was a mile ago.', 'natan', 'Yes. I noticed it also.'); await say('natan', 'Only as far as the iron. I want to see one. Then I go back, and I tell nobody but everybody.');
 }
 async function doRails() {
-  await say('adam', 'They’re humming.'); await still('natan'); await talk('natan', 'It is singing. Is it always singing?', 'adam', 'Only when one’s coming. Stand back. Further.', 'natan', 'How far is further?'); unstill(); await wait(300);
+  await say('adam', 'They’re humming.'); await still('natandawn'); await talk('natan', 'It is singing. Is it always singing?', 'adam', 'Only when one’s coming. Stand back. Further.', 'natan', 'How far is further?'); unstill(); await wait(300);
   sfx.train(); S.train = 0; for (let i = 0; i <= 130; i++) { S.train = i / 130; if (i % 8 === 0) G.shake = .12; await wait(48); } S.train = null; await wait(700);
   await talk('natan', 'There was a woman asleep against the glass.', 'natan', 'She did not even look out. She has it every day, and she was asleep.'); await wait(400); S.lamps = G.t; sfx.car(); await wait(900);
   await talk('tell', 'Behind where the train was, on the other side of the rails, there is a car. It has been there for some time.'); const c = await choose([['Run. Back to the trees. Now.', 'run'], ['Stay by me. Say nothing.', 'stay']]); f.ran = c;
@@ -151,12 +151,13 @@ async function doCellWall() {
   await talk('tell', { colour: 'A long silence. Then, very quickly: “Which one is it now?”', loud: 'A long silence. Then: “Like the train?” And then: “Good.”', side: 'A long silence. Then: “We also.”' }[f.sea]); await talk('tell', 'He asks how the book ends.'); f.ending9 = await choose([['They meet again, and don’t part.', 'together'], ['They meet once more, and part.', 'part'], ['He wrote both, and let people choose.', 'both']]); learn('endings');
   await talk('tell', { together: '“I thought so,” Natan knocks. “It is what I would have written.”', part: '“Ah,” Natan knocks. Later he knocks: “It is a better book, then. I am sorry for them.”', both: '“Then I choose tomorrow,” Natan knocks.' }[f.ending9]); await wait(300); sfx.cough(); await wait(700);
   await talk('tell', 'He coughs. He says it is only the damp.', 'tell', f.copied ? 'Adam knocks: “It was my page. I promised, and I wrote it down.” It takes him a quarter of an hour.' : 'Adam knocks: “You did it for me. I made you want to.” It takes him a quarter of an hour.'); await wait(500);
-  await talk('tell', f.copied ? 'For a while there is nothing. Then Natan knocks: “I know. I saw the candle.”' : 'Natan answers: “Nobody made me. I have sixteen years.”', 'tell', 'And then: “Do not say where I am from.”', 'tell', 'Adam finds that he has knocked “ken” before he has thought about it. Yes.'); await wait(500); await fade(0, 900); f.dir = 'celldoor'; await wait(300); await morning9();
+  await talk('tell', f.copied ? 'For a while there is nothing. Then Natan knocks: “I know. I saw the candle.”' : 'Natan answers: “Nobody made me. I have sixteen years.”', 'tell', 'And then: “Do not say where I am from.”', 'tell', told9() ? 'Adam’s hand stays where it is for a long time. Then he knocks “ken”. Yes. He has already told them.' : 'Adam finds that he has knocked “ken” before he has thought about it. Yes.'); await wait(500); await fade(0, 900); f.dir = 'celldoor'; await wait(300); await morning9();
 }
+const told9 = () => ['A village', 'A family'].some(w => (f.gave || []).includes(w));
 async function morning9() {
   f.f9 = 2; enter('cell', 192, 190, 1); save(); await talk('tell', 'Some time after it gets light, the footsteps stop at his door instead of passing.'); sfx.latch(); sfx.door(); await fade(1, 500); if (f.bag9) { S.inv = [...f.bag9]; f.bag9 = 0; drawBag(); } await card('Friday, 17 November', 'Ten past eight in the morning.', 2600); await still('colface'); await uncard(); await fade(0, 600);
   await talk('colonel', 'You slept? No. Here is your passport. Here are your things. ' + (f.copied ? 'I have kept a photograph of the interesting page.' : 'The boy’s page I have kept.'), 'colonel', 'You may go, Doctor. I would not leave the country just yet. There is a lady who would like to give you dinner.', 'adam', 'And the boy?', 'colonel', 'Which boy?'); await wait(900);
-  await talk('adam', 'He’s sixteen. He’s got a cough. He needs a doctor and a blanket.', 'colonel', 'You see? You do know something about him. When you remember the rest, come and tell me, and he shall have both.'); await fade(1, 600); unstill(); await wait(300);
+  await talk('adam', 'He’s sixteen. He’s got a cough. He needs a doctor and a blanket.', 'colonel', told9() ? `You gave me ${f.gave.includes('A village') ? 'a village' : 'a family'} yesterday, Doctor, without a name on it. I have two men and a dog looking for the name. Bring it to me first, and he shall have both.` : 'You see? You do know something about him. When you remember the rest, come and tell me, and he shall have both.'); await fade(1, 600); unstill(); await wait(300);
   await talk('tell', 'They take him out along the corridor. The next door is exactly like his own. The policeman is two steps ahead.'); const c = await choose([['Knock as he passes.', 'knock'], ['Keep walking. Don’t give him away.', 'walk']]); f.last9 = c;
   if (c === 'knock') { sfx.tap(); await wait(260); sfx.tap(); await wait(1100); for (let i = 0; i < 7; i++) { sfx.tap(); await wait(100 + i * 14); } await talk('tell', 'Two knocks, with one knuckle, not breaking step. Behind him, all at once, seven quick ones, like somebody running downstairs.'); } else await talk('tell', 'He doesn’t knock. He walks as loudly as he can, so that it can be heard who it is.');
   await wait(500); if (f.gave?.includes('The captain')) await talk('tell', 'At the street door there is a new man at the desk. The captain’s hat is on the hook.'); else { await talk('captain', 'I will see that he has a blanket. More I cannot do.', 'tell', 'He says it to the wall beside Adam’s head. Then he looks at Adam.'); }
@@ -175,7 +176,7 @@ Object.assign(SPOTS, {
     { id: 'left', name: 'Turn left', edge: -1, bare: 1, x: 0, y: 60, w: 24, h: 96, act: () => turn(-1) }, { id: 'right', name: 'Turn right', edge: 1, bare: 1, x: 360, y: 60, w: 24, h: 96, act: () => turn(1) },
     { id: 'wall', name: 'Wall', ...on('bunk', 296, 40, 60, 130), act: doCellWall }, { id: 'pipe', name: 'Pipe', ...on('bunk', 268, 0, 26, 204), act: () => f.mug ? doCellWall() : say('adam', 'It goes straight through into the next cell. If I had something to hit it with, it would ring.') },
     { id: 'bars', name: 'Window', ...on('bunk', 160, 12, 76, 84), act: () => say('adam', 'The moon’s three days past full. It’ll be over the hills as well.') }, { id: 'bed', name: 'Bunk', ...on('bunk', 38, 110, 122, 104), act: () => say('adam', 'Somebody has scratched a calendar under the edge. They were very neat about it. It goes on for some time.') },
-    { id: 'mug', name: 'Enamel mug', x: 54, y: 108, w: 32, h: 26, when: () => f.dir === 'celldoor' && !f.mug, act: async () => { f.mug = 1; sfx.pipe(); await say('adam', 'Tin, with enamel on it. It rings.'); } },
+    { id: 'mug', name: 'Enamel mug', x: 54, y: 108, w: 32, h: 26, when: () => f.dir === 'celldoor' && !f.mug, act: async () => { f.mug = 1; sfx.pipe(); await say('adam', 'Tin, with enamel on it. It rings. I’ll hang on to it.'); } },
     { id: 'steel', name: 'Cell door', ...on('celldoor', 144, 24, 94, 146), act: () => f.night9 ? morning9() : say('adam', 'No handle on this side. I went on looking for one for longer than I’d like to say.') }, { id: 'light', name: 'Light under the door', ...on('celldoor', 144, 171, 94, 16), act: () => say('adam', 'A shadow goes by, slowly. Then nothing for a bit. Then the shadow. He’s as bored as I am.') }
   ]
 });

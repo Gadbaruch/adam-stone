@@ -130,12 +130,12 @@ function refresh() { // hotspots are real buttons: hover, touch and keyboard all
   }));
   $('stage').style.cursor = S.held ? cursor() : ''; near = null; drawBag(); if (typeof drawList === 'function') drawList(); countNotes($('bNotes').classList.contains('fresh'));
 }
-let last = 0;
+let last = 0; const PEOPLE = ['judith', 'sweeper', 'captain', 'keeper', 'ester', 'natan', 'hirsch', 'feivel', 'marsh'];
 async function use(h) {
   if (G.busy) return; const now = performance.now(), run = now - last < 600; last = now; const item = S.held;
   const ok = await walkTo(h.sx ?? h.x + h.w / 2, h.sy ?? 180, run); if (!ok || G.busy) return;
   const cx = h.x + h.w / 2 - hero.x; hero.want = h.look ?? (Math.abs(cx) < 26 ? 6 : cx > 0 ? 7 : 5); hero.face = cx >= 0 ? 1 : -1; S.held = null;
-  script(async () => { if (item) { const f = h.use && h.use[item]; if (f) await f(); else await talk('adam', REFUSE[Math.random() * REFUSE.length | 0], 'adam', goal()); } else await h.act(); });
+  script(async () => { if (item) { const f = h.use && h.use[item]; if (f) await f(); else await say('adam', PEOPLE.includes(h.id) ? 'No. I’d have to explain it, and I can’t.' : REFUSE[Math.random() * REFUSE.length | 0]); } else await h.act(); });
 }
 const has = i => S.inv.includes(i);
 function give(i) { if (!has(i)) { S.inv.push(i); sfx.get(); drawBag(); } }

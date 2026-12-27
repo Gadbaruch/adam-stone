@@ -8,7 +8,7 @@ Object.assign(NOTES, {
   votes: ['Matches yes, radio no', 'History', 'The nearest real thing to this slate is probably among the Amish in America. Each church district is its own authority. It weighs new things one at a time, asks what they would do to the community, and affirms its rules twice a year.'],
   knocking: ['Talking through walls', 'History', 'Prisoners in many countries have spoken by knocking. The best known code puts the alphabet in a square and knocks the row and the column; revolutionaries used one in the Tsar’s prisons, and American prisoners of war used one in Vietnam. Natan’s way, with Hebrew letters as numbers, is ours.']
 });
-NOTES.invented[2] = NOTES.invented[2].replace('the captain and the Keeper are invented.', 'the captain, the Keeper, Ester, Natan and everyone in the village are invented.');
+
 
 // ---- three marks and one place to stand ------------------------------------------
 function threeMarks() {
@@ -39,9 +39,10 @@ function threeMarks() {
     draw(g, t) {
       R(g, '#1b2024', 0, 0, W, H); if (ART.r_hillsky.width) g.drawImage(ART.r_hillsky, 0, -4);
       const ridge = (p, y0, amp, sc, seed, c, c2, y1) => { const o = cam * p; for (let x = 0; x < W; x++) { const y = y0 - fbm((x + o) / sc + seed, seed) * amp | 0; R(g, c, x, y, 1, y1 - y); if (_h(x + (o | 0), 3) > .4) R(g, c2, x, y, 1, 1); for (let j = 0; j < 3; j++) { const q = y + 3 + _h(x + (o | 0), j) * (y1 - y) | 0; R(g, c2, x, q, 1, 1); } } };
-      ridge(.05, 92, 26, 60, 3, '#2a3036', '#343b40', 134); { const x = X('chapel'); for (let i = -90; i < 91; i++) { const y = 66 + (Math.abs(i) / 90) ** 1.5 * 44 | 0; R(g, '#2f3128', x + i, y, 1, 134 - y); if (_h(i, 5) > .6) R(g, '#454431', x + i, y, 1, 1); if (_h(i, 6) > .9) R(g, '#6d6a5c', x + i, y + 5 + _h(i, 7) * 9, 2, 1); } }
+      ridge(.05, 92, 26, 60, 3, '#2a3036', '#343b40', 134); // the smoke comes up from behind the hill
+      if (smoke) for (let i = 0; i < 46; i++) { const k = (i / 46 + (t - smoke) * .05) % 1, a = Math.min(1, (t - smoke) / 2.4); if (k > a) continue; const x = SX - 26 + Math.sin(k * 7 + t * .6) * (2 + k * 9) + k * 16, y = 88 - k * 66; C(g, `rgba(196,196,190,${.34 * (1 - k)})`, x, y, 1 + k * 5); }
+      { const x = X('chapel'); for (let i = -90; i < 91; i++) { const y = 66 + (Math.abs(i) / 90) ** 1.5 * 44 | 0; R(g, '#2f3128', x + i, y, 1, 134 - y); if (_h(i, 5) > .6) R(g, '#454431', x + i, y, 1, 1); if (_h(i, 6) > .9) R(g, '#6d6a5c', x + i, y + 5 + _h(i, 7) * 9, 2, 1); } }
       T[0].draw(g, X('tower') | 0); T[1].draw(g, X('chapel') | 0);
-      if (smoke) for (let i = 0; i < 46; i++) { const k = (i / 46 + (t - smoke) * .05) % 1, a = Math.min(1, (t - smoke) / 2.4); if (k > a) continue; const x = SX - 26 + Math.sin(k * 7 + t * .6) * (2 + k * 9) + k * 16, y = 112 - k * 66; C(g, `rgba(196,196,190,${.34 * (1 - k)})`, x, y, 1 + k * 5); }
       ridge(.3, 122, 22, 46, 8, '#302e21', '#494430', 140); T[2].draw(g, X('poplar') | 0); T[3].draw(g, X('oak') | 0);
       for (let y = 131; y < H; y++) { const p = .55 + (y - 131) / 62, o = cam * p | 0, road = y > 187, far = (y - 131) / 57; for (let x = 0; x < W; x += 2) { const u = x + o, n = fbm(u / (road ? 26 : 5 + far * 5), y / (road ? 3 : 1.6 + far)) + BAYER[(y & 3) * 4 + (x >> 1 & 3)] * .12; R(g, road ? (y > 194 && y < 203 && n > .56 ? '#5b6266' : n > .58 ? '#3a3229' : n > .42 ? '#2b251f' : '#1e1a17') : n > .68 ? '#7d6a3d' : n > .54 ? '#5e4f2e' : n > .4 ? '#453a24' : '#2f291b', x, y, 2, 1); } }
       T[4].draw(g, X('heap') | 0); T[5].draw(g, X('stone') | 0);
@@ -54,25 +55,25 @@ function threeMarks() {
 // ---- three cloths: warm the wax, then lift it -------------------------------------
 const CLOTHS = [
   { year: 'תשכ״ה', n: 3, c: ['#b8ab88', '#9c8f6c', '#d2c7a4', '#6e6348'], say: ['Tav, shin, kaf, he. The Jewish year 5725.', 'The autumn after Father came.'] },
-  { year: 'תש״ו', n: 4, c: ['#8f8a7c', '#77725f', '#aaa594', '#504c40'], say: ['Tav, shin, vav. 5706. The winter of 1945.', 'This cloth has been a shirt.'] },
-  { year: 'שנ״א', n: 5, c: ['#8a6a44', '#6d5234', '#a88a5c', '#443220'], say: ['Shin, nun, aleph. 351, and everyone knew which five thousand.', 'Fifteen ninety. This is the first cloth. Somebody tied it in a hurry.'] }];
+  { year: 'תש״ו', n: 2, c: ['#8f8a7c', '#77725f', '#aaa594', '#504c40'], say: ['Tav, shin, vav. 5706. The winter of 1945.', 'This cloth has been a shirt.'] },
+  { year: 'שנ״א', n: 2, c: ['#8a6a44', '#6d5234', '#a88a5c', '#443220'], say: ['Shin, nun, aleph. 351, and everyone knew which five thousand.', 'Fifteen ninety. This is the first cloth. Somebody tied it in a hurry.'] }];
 function unwrap() {
   let layer = 0, beads, tool = 0, held = 0, cool = 0, slips = 0, open = 0, over = 0, show = null; const LO = .5, HI = 1, CX = 226, CY = 100;
   const deal = () => { const { n } = CLOTHS[layer]; beads = Array.from({ length: n }, (_, i) => { const a = (i - (n - 1) / 2) * (.95 / Math.max(1, n - 1)) * 2; return { x: CX - 6 + Math.sin(a) * (92 - layer * 12), y: CY + 26 - layer * 3 + Math.cos(a) * 18 - 10, h: 0, hp: 1 }; }); }; deal();
   const soft = b => b.h >= LO, left = () => beads.filter(b => b.hp > 0), near = (x, y) => left().map(b => [Math.hypot(b.x - x, b.y - y), b]).sort((a, b) => a[0] - b[0])[0];
   const slip = (id, text) => { if (cool > G.t) return; cool = G.t + 2; held = 0; slips++; show = id === 'cold' ? 0 : 1; sfx.snap(); tip(text); };
-  const peel = async () => { over = 1; held = 0; sfx.get(); open = G.t; const c = CLOTHS[layer]; tip(c.say[0]); await wait(2800); if (v.gone || v.solving) return; tip(c.say[1]); await wait(2600); if (v.gone || v.solving) return; if (++layer >= CLOTHS.length) { layer = 3; await wait(500); v.gone = 1; return v.end(slips); } deal(); open = 0; over = 0; tip(layer === 1 ? 'There’s another underneath. Older.' : 'And another. It’s nearly black.'); };
+  const peel = async () => { over = 1; held = 0; sfx.get(); open = G.t; const c = CLOTHS[layer]; tip(c.say[0]); await wait(2800); if (v.gone || v.solving) return; tip(c.say[1]); await wait(2600); if (v.gone || v.solving) return; if (++layer >= CLOTHS.length) { layer = 3; await wait(500); v.gone = 1; return v.end(slips); } deal(); open = 0; over = 0; tip(layer === 1 ? 'There’s another underneath. Older.' : 'And another. This one is very old.'); };
   const use = (x, y, dt) => {
     if (over) return; const n = near(x, y); if (!n || n[0] > 19) return; const b = n[1];
     if (tool === 0) { b.h += dt; if (b.h > HI + .75) { b.h = .8; slip('hot', 'It’s smoking. Take the flame away as soon as the wax shines.'); } }
     else if (soft(b)) { b.hp -= dt * 2.4; if (b.hp <= 0) { sfx.snap(); if (!left().length) peel(); } } else slip('cold', 'It’s set hard. If I pull now, the cloth tears. Warm it first.');
   };
   const v = {
-    hint: 'Three cloths, one over the other, each sealed with wax. Hold the flame to a seal until it shines, then lift it with the bone knife before it sets.', kh: 'Keys: 1 and 2 choose, arrows go from seal to seal, E works.', cursor: 'none', mx: 226, my: 150, get beads() { return beads; }, get layer() { return layer; }, get tool() { return tool; }, slips: () => slips,
+    hint: 'Three cloths, one over the other, each sealed with wax. Hold the flame to a seal until it shines, then touch it with the bone knife before it sets.', kh: 'Keys: 1 and 2 choose, arrows go from seal to seal, E works.', cursor: 'none', mx: 226, my: 150, get beads() { return beads; }, get layer() { return layer; }, get tool() { return tool; }, slips: () => slips,
     pick(i) { tool = i; if (show === i) show = null; A.hiss(.04, 1500, .3); }, stage: () => over ? 2 : left().some(soft) ? 1 : 0,
-    hints: s => [['Wax is brittle when it’s cold.', 'The candle first. Hold it on one of the pale seals along the edge of the cloth.', 'Take the candle, the top tool. Hold it on a seal until the seal turns gold and shines.'], ['It’s soft. It won’t stay soft.', 'The bone knife lifts warm wax. Be quick, and don’t warm more than two at once.', 'Take the knife, the bottom tool, and hold it on a shining seal until the seal is gone.'], ['Wait a moment.', 'Read the cloth.', 'It opens by itself.']][s],
+    hints: s => [['Wax is brittle when it’s cold.', 'The candle first. Hold it on one of the pale seals along the edge of the cloth.', 'Take the candle, the top tool. Hold it on a seal until the seal turns gold and shines.'], ['It’s soft. It won’t stay soft.', 'The bone knife lifts warm wax. Be quick, and don’t warm more than two at once.', 'Take the knife, the bottom tool, and touch a shining seal with it.'], ['Wait a moment.', 'Read the cloth.', 'It opens by itself.']][s],
     key(k) { if (k === '1' || k === '2') { v.pick(+k - 1); return true; } const a = left().sort((p, q) => p.x - q.x); if (k === 'left' || k === 'right') { if (!a.length) return true; const i = a.indexOf(near(v.mx, v.my)?.[1]), b = a[Math.max(0, Math.min(a.length - 1, i + (k === 'left' ? -1 : 1)))]; v.mx = b.x; v.my = b.y; return true; } if (k === 'up' || k === 'down') { v.pick(k === 'up' ? 0 : 1); return true; } if (k === 'act') { const b = near(v.mx, v.my)?.[1]; if (b) { v.mx = b.x; v.my = b.y; } use(v.mx, v.my, .22); return true; } },
-    down(x, y) { if (x < 92) { const i = (y - 26) / 72 | 0; if (y > 26 && i < 2) v.pick(i); return; } held = 1; }, move() { }, up() { held = 0; },
+    down(x, y) { if (x < 92) { const i = (y - 26) / 72 | 0; if (y > 26 && i < 2) v.pick(i); return; } held = 1; const n = near(x, y); if (tool === 1 && !over && n && n[0] <= 19 && soft(n[1])) { n[1].hp = .01; use(x, y, .1); } }, move() { }, up() { held = 0; },
     draw(g, t) {
       const dt = Math.min(.05, t - (v.lt ?? t)); v.lt = t; for (const b of beads) if (!(held && tool === 0 && near(v.mx, v.my)?.[1] === b)) b.h = Math.max(0, b.h - dt * .045); if (held) use(v.mx, v.my, dt * .62 * Math.min(4, G.rate));
       g.drawImage(darkTable(), 0, 0); const q = Math.min(2, layer), k = CLOTHS[q].c, o = open ? Math.min(1, (t - open) / 1.2) : 0, rx = 112 - q * 14, ry = 62 - q * 7; C(g, 'rgba(0,0,0,.5)', CX + 5, CY + 12, rx + 8, ry + 6);
@@ -106,7 +107,7 @@ function wallTalk() {
   const pick = async i => {
     if (phase || fin) return; const c = ALEF[i]; sel = i; if (c !== word[got.length]) { no++; flash = [i, G.t, 0]; run++; busy = 0; sfx.tap(); await wait(120); sfx.tap(); tip(VAL[i] < 100 ? `Two quick taps: no. ${c} is ${VAL[i]}. Listen again.` : `Two quick taps: no. That would be ${VAL[i]}, and we’d be here until spring.`); await wait(900); return play(); }
     got.push(c); flash = [i, G.t, 1]; sfx.get(); if (got.length < word.length) { tip(['Aleph. One tap.', 'Nun. Fifty.', 'Yod. Ten.'][got.length - 1]); return play(); }
-    phase = 1; run++; marks = []; busy = 1; tip('Oniyah. A ship.', 'Aleph, nun, yod, he. Oniyah: a ship.'); await wait(3000); if (v.gone) return; tip('He wants to know if I’ve ever seen one.', 'Knock back: yes. In Hebrew that’s “ken”, kaf and nun: 20, then 50. The beam is worth ten, the plank is worth one.'); await wait(1200); busy = 0; };
+    phase = 1; run++; marks = []; busy = 1; tip('Oniyah. A ship.', 'Aleph, nun, yod, he. Oniyah: a ship.'); await wait(3000); if (v.gone) return; tip((f.nq || []).includes('ship') ? 'He wants to hear about the ship again.' : 'He wants to know if I’ve ever seen one.', 'Knock back: yes. In Hebrew that’s “ken”, kaf and nun: 20, then 50. The beam is worth ten, the plank is worth one.'); await wait(1200); busy = 0; };
   const hit = big => { if (phase !== 1 || busy || fin) return; mine[big ? 0 : 1]++; marks.push([big, G.t]); knock(big); idle = G.t + 1.5; };
   const commit = async () => { const s = mine[0] * 10 + mine[1], want = val(reply[got.length - 4]); mine = [0, 0]; idle = 0; if (s !== want) { no++; await wait(200); marks = []; return tip(`That was ${s}. ${got.length === 4 ? 'First comes kaf, 20: the beam, twice.' : 'Now nun, 50: the beam, five times.'}`); } got.push(reply[got.length - 4]); marks = []; sfx.get(); if (got.length < 6) return tip('Kaf. Now nun, 50.'); fin = 1; tip('Yes.'); await wait(1400); for (let i = 0; i < 7 && !v.gone; i++) { marks.push([0, G.t]); sfx.tap(); await wait(90 + i * 12); } await wait(1300); if (!v.gone) { v.gone = 1; v.end(no); } };
   const v = {
@@ -124,7 +125,7 @@ function wallTalk() {
       R(g, 'rgba(6,7,11,.82)', 0, 104, W, H - 104); ALEF.forEach((c, i) => { const [x, y] = cellAt(i), f = flash && flash[0] === i && t - flash[1] < .9, on = G.kb && sel === i; R(g, f ? (flash[2] ? '#8fbf6a' : '#8c2f2f') : on ? '#ffdb7a' : '#2e2622', x - 15, y - 15, 31, 38); R(g, '#c9b98e', x - 14, y - 14, 29, 36); heb(g, c, x, y - 3, 17, '#2c1a14'); num(g, VAL[i], x, y + 12, '#74222a'); });
     }
   };
-  v.solve = async () => { if (v.gone) return; run++; fin = 1; busy = 1; got = [...word]; tip('Aleph, nun, yod, he. Oniyah, a ship. He wants to know if I’ve seen one. Two knocks, then five: ken. Yes.'); await wait(5200); v.gone = 1; v.end(9); };
+  v.solve = async () => { if (v.gone) return; run++; fin = 1; busy = 1; got = [...word]; tip('Aleph, nun, yod, he. Oniyah, a ship. He’s asking about ships. Two knocks, then five: ken. Yes.'); await wait(5200); v.gone = 1; v.end(9); };
   const e = runView(v); play(); return e;
 }
 sfx.tap = () => { A.tone(210, .05, 'triangle', .14, 0, 0, 1); A.hiss(.02, 1400, .12); }; sfx.knock1 = () => { A.tone(82, .16, 'triangle', .34, 0, 0, 1); A.hiss(.03, 500, .25); };
@@ -136,17 +137,17 @@ ROOMS.strip = { walk: [16, 192, 366, 206], outfit: 'coat', step: 'leaf', bg: () 
 ROOMS.village = { walk: [70, 184, 350, 204], outfit: 'coat', step: 'leaf', bg: () => cached('village', () => { const g = mk(); if (ART.r_village.width) g.drawImage(ART.r_village, 0, 0); return g.canvas; }),
   anim(g, t) { // the slate of votes by the long-house door, and smoke from the chimney
     for (const x of [333, 350]) { R(g, '#0b0a0a', x - 1, 148, 5, 24); R(g, '#4a3422', x, 148, 3, 23); R(g, '#6b4d31', x, 148, 1, 23); } R(g, 'rgba(0,0,0,.45)', 329, 171, 28, 2); // it stands on two posts
-    R(g, '#0b0a0a', 330, 113, 26, 36); R(g, '#5a4029', 331, 114, 24, 34); R(g, '#1b1f22', 333, 116, 20, 30); for (let i = 0; i < 6; i++) { R(g, '#8d948f', 335, 119 + i * 4, 8 + _h(i, 4) * 5 | 0, 1); i === 5 ? num(g, 7, 349, 137, '#1b1f22') : R(g, i % 2 ? '#8c5a50' : '#7c9a74', 348, 118 + i * 4, 3, 2); } R(g, '#d9d4bf', 348, 138, 2, 1); R(g, '#d9d4bf', 349, 139, 1, 2); R(g, '#d9d4bf', 349, 142, 1, 1);
+    R(g, '#0b0a0a', 330, 113, 26, 36); R(g, '#5a4029', 331, 114, 24, 34); R(g, '#1b1f22', 333, 116, 20, 30); for (let i = 0; i < 6; i++) { R(g, '#8d948f', 335, 119 + i * 4, 8 + _h(i, 4) * 5 | 0, 1); if (i === 5 && f.dawn) { R(g, '#33383a', 334, 136, 17, 7); continue; } i === 5 ? num(g, 7, 349, 137, '#1b1f22') : R(g, i % 2 ? '#8c5a50' : '#7c9a74', 348, 118 + i * 4, 3, 2); } if (!f.dawn) { R(g, '#d9d4bf', 348, 138, 2, 1); R(g, '#d9d4bf', 349, 139, 1, 2); R(g, '#d9d4bf', 349, 142, 1, 1); }
     for (let i = 0; i < 14; i++) { const k = (i / 14 + t * .06) % 1; C(g, `rgba(150,158,176,${.16 * (1 - k)})`, 262 + Math.sin(k * 6 + t * .5) * 3 + k * 20, 56 - k * 44, 1 + k * 5); }
   } };
 ROOMS.house = {}; Object.assign(ROOMS.house, ROOMS.study);
 const glowAt = (g, x, y, t, r = 26) => { const k = 1 + Math.sin(t * 9) * .05 + Math.sin(t * 23) * .04; for (const q of [1, .66, .36]) C(g, 'rgba(255,190,100,.028)', x, y, r * q * k); };
-Object.assign(THING, { elders(g, t) { glowAt(g, 196, 116, t, 34); }, hearth(g, t) { glowAt(g, 76, 172, t, 30); if (f.mouth) { R(g, '#1a1816', 180, 100, 48, 22); C(g, '#2a2724', 204, 121, 20, 2); } }, loft(g, t) { glowAt(g, 293, 138, t, 24); if (f.knock8) { P(g, '#0a0705', 294, 156, 307, 155, 309, 158, 296, 160); P(g, '#6b2320', 295, 154, 306, 153, 308, 156, 297, 157); P(g, '#a8433a', 296, 154, 306, 153, 306, 154, 297, 155); L(g, '#b9ab84', 297, 158, 308, 157); } } });
+Object.assign(THING, { elders(g, t) { glowAt(g, 196, 116, t, 34); }, hearth(g, t) { glowAt(g, 76, 172, t, 30); if (f.mouth && ART.r_shelf.width) g.drawImage(ART.r_shelf, 172, 75); }, loft(g, t) { glowAt(g, 293, 138, t, 24); if (f.knock8) { P(g, '#0a0705', 294, 156, 307, 155, 309, 158, 296, 160); P(g, '#6b2320', 295, 154, 306, 153, 308, 156, 297, 157); P(g, '#a8433a', 296, 154, 306, 153, 306, 154, 297, 155); L(g, '#b9ab84', 297, 158, 308, 157); } } });
 CAST.strip = () => f.found8 ? [{ kind: 'ester', x: 232, y: 194, face: -1, phase: 0 }] : [];
 CAST.village = () => f.dawn ? [{ kind: 'natan', x: 214, y: 190, face: -1, phase: 0 }] : [{ kind: 'natan', x: 112, y: 188, face: 1, phase: 0 }, ...(f.inside8 ? [] : [{ kind: 'ester', x: 284, y: 184, face: -1, phase: 0 }])];
 
 // ---- scenes -------------------------------------------------------------------------
-Object.assign(ENDS, { 8: ['End of chapter eight', () => f.copied ? 'He made two promises. One lasted until midnight.' : 'He has kept both his promises. He only said out loud what he wanted.'] });
+Object.assign(ENDS, { 8: ['End of chapter eight', () => f.copied ? 'He made two promises. One lasted until midnight.' : 'He wrote nothing down. He only said out loud what he wanted.'] });
 async function toHills() {
   await card('End of chapter seven', 'He has his passport back. He is going the other way.', 3200); await uncard(); await card('Wednesday, 15 November', 'The ten past seven to Břeclav, a branch line to Mikulov, a bus, and then his feet.', 3400);
   f.end = 0; f.lit = 0; f.hintN = 0; unstill(); enter('strip', 60, 198, 1); await uncard(); await fade(0); save();
@@ -201,10 +202,10 @@ async function supper() {
   await talk('hirsch', 'He has seen it. Now he will write a book.', 'feivel', 'We had one book too many already. I say what I have said for forty years. Burn it.', 'hirsch', 'You do not burn a book.', 'feivel', 'That one, yes. The rabbi should have done it himself, and he knew it.', 'hirsch', 'Then why did he not?', 'feivel', 'Because he was like this one. Look at him. He has stopped eating.'); await wait(500);
   await talk('adam', 'Which book?', 'tell', 'Nobody answers. Somebody moves the candle a little further from him.'); await wait(500);
   await talk('feivel', 'Your father promised us two things, Doctor. We ask you for the same two.', 'feivel', 'Write nothing down. Not a name, not a letter, not a stroke.', 'hirsch', 'And when it is over, bury him. All five pieces. In the ground, like anybody.');
-  const c = await choose([['I promise.', 'yes'], ['And if I can’t?', 'ask']]); if (c === 'ask') await talk('hirsch', 'Then somebody will come with a map, and he will be very polite, like you.', 'adam', 'I promise.'); await talk('tell', 'He means it. That is worth remembering, later.'); f.promised = 1; save();
+  const c = await choose([['I promise.', 'yes'], ['And if I can’t?', 'ask']]); if (c === 'ask') await talk('hirsch', 'Then somebody will come with a map, and he will be very polite, like you.', 'adam', 'I promise.'); await talk('tell', 'He means it.'); f.promised = 1; save();
   await fade(1, 900); await wait(400); f.dir = 'loft'; enter('house', 192, 190, 1); await fade(0, 900); await talk('adam', 'Thirty people are asleep in this place because he knew how to draw a seven.', 'adam', 'I’ve told that story at parties. The mad professor and his clay. I did the voice.');
 }
-async function doSlate() { await talk('adam', '“Matches: yes. Radio: no. Aspirin: yes. Bicycle: next year.” That one’s been rubbed out and written again a good many times.', 'adam', 'And at the bottom, today, in fresh chalk. “The Englishman.” There’s a question mark.'); learn('votes'); }
+async function doSlate() { if (f.dawn) return say('adam', 'They’ve rubbed out “The Englishman”. There’s no yes and no no. Only a clean place where I was.'); await talk('adam', '“Matches: yes. Radio: no. Aspirin: yes. Bicycle: next year.” That one’s been rubbed out and written again a good many times.', 'adam', 'And at the bottom, today, in fresh chalk. “The Englishman.” There’s a question mark.'); learn('votes'); }
 async function doWall() {
   if (f.knock8) return say('adam', 'Quiet now. He’s listening to whether I’m asleep.');
   await talk('adam', 'Somebody’s knocking. Very softly. Not on the door.', 'adam', 'There are heavy ones and light ones. That isn’t a knock. That’s arithmetic.'); await wallTalk(); f.knock8 = 1; learn('knocking'); save();
@@ -215,14 +216,14 @@ async function doWall() {
 }
 async function doNight() {
   if (!f.knock8) return say('adam', 'I can’t sleep. There’s something in the wall.');
-  await talk('adam', 'Mem, tet, he. Two strokes. If I shut my eyes I can still see how the last one leans.', 'adam', 'By next week I won’t. I never do. That’s why I write things down.'); const c = await choose([['Copy the letters. Only the letters.', 1], ['Leave the notebook shut.', 0]]); f.copied = c;
+  await talk('adam', 'Mem, tet, he. Two strokes. If I shut my eyes I can still see how the last one leans.', 'adam', 'The words will stay. The hand that cut them won’t. By next week I’ll have lost that, and it’s the part I always want back.'); const c = await choose([['Copy the letters. Only the letters.', 1], ['Leave the notebook shut.', 0]]); f.copied = c;
   if (c) { sfx.brush(); await talk('tell', 'It takes less than a minute. Three words and ten strokes: from the toe, the ear and the mouth.', 'adam', 'Nobody will ever see it. It’s only so that I don’t get it wrong.', 'tell', 'He has a tidy hand. It is his father’s hand.'); }
-  else { await talk('tell', 'He puts it under the pillow. Then he hears that the boy is still awake.', 'natan', 'You are not sleeping. What is it?', 'adam', 'I promised not to write it down. The mouth. The others too. I’ve never wanted to do anything so much in my life.', 'natan', 'Only the letters?', 'adam', 'Only the letters. East, three. North, five. Down, two.', 'adam', 'There. Now I’ve said it to somebody, and I can sleep.'); await wait(700); await say('natan', 'Good night, Doctor.'); }
+  else { await talk('tell', 'He puts it under the pillow. Then he hears that the boy is still awake.', 'natan', 'You are not sleeping. What is it?', 'adam', 'I promised not to write it down. The mouth. The others too. I’ve never wanted to do anything so much in my life.', 'natan', 'Only the letters?', 'adam', 'Only the letters. East, three. North, five. Down, two.', 'adam', 'There. Now I’ve said it to somebody, and I can sleep.', 'tell', 'He knows while he is saying it that it is too much.'); await wait(700); await say('natan', 'Good night, Doctor.'); }
   await fade(1, 1100); await card('Thursday, 16 November', 'Before it was light.', 2600); f.dawn = 1; enter('village', 250, 192, -1); await uncard(); await fade(0); save();
   await talk('ester', 'Natan will take you as far as the road. He has never been so far. I have told him to stop at the last tree.', 'ester', 'You were less trouble than I expected.', 'adam', 'Do you ever want to go further than the salt?', 'ester', 'There is a sea, I have heard. It will wait.');
 }
 async function leaveVillage() {
-  await still('natan'); await talk('natan', 'From the hill one can hear the train. I have never seen it. Is it very loud?', 'adam', 'You get used to it.', 'natan', 'I would not like to get used to it.'); if (f.copied) await talk('natan', 'You are holding your coat shut. Are you cold?', 'adam', 'A little.'); else await talk('tell', 'He is carrying something folded inside his shirt. When Adam looks at it, he looks at the sky.', 'natan', 'It is a present. For the road. Not yet.');
+  await still('natandawn'); await talk('natan', 'From the hill one can hear the train. I have never seen it. Is it very loud?', 'adam', 'You get used to it.', 'natan', 'I would not like to get used to it.'); if (f.copied) await talk('natan', 'You are holding your coat shut. Are you cold?', 'adam', 'A little.'); else await talk('tell', 'He is carrying something folded inside his shirt. When Adam looks at it, he looks at the sky.', 'natan', 'It is a present. For the road. Not yet.');
   await wait(500); unstill(); await fade(1, 1200); await talk('tell', 'They go up between the trees, the boy in front. At the last tree he does not stop.'); await wait(700); learn('invented'); f.end = 8; save(); await toCrossing();
 }
 
@@ -240,7 +241,7 @@ Object.assign(SPOTS, {
     { id: 'ester', name: 'Ester', x: 268, y: 104, w: 26, h: 80, sx: 250, sy: 190, when: () => !f.inside8 && !f.dawn, act: () => talk('ester', 'They are at supper. They have been at supper since they heard about you.', 'ester', 'Go in. If you knock, they will hide.') },
     { id: 'slate', name: 'Slate', x: 328, y: 111, w: 30, h: 40, sx: 336, sy: 188, act: doSlate },
     { id: 'well', name: 'Well', x: 36, y: 88, w: 54, h: 80, sx: 84, sy: 188, act: () => say('adam', f.dawn ? 'Ice on the bucket.' : 'The rope’s been spliced so often that I doubt there’s any of the first one left. It’s still the same rope, I suppose.') },
-    { id: 'faces', name: 'Lit windows', x: 126, y: 118, w: 56, h: 32, sx: 150, sy: 188, act: () => say('adam', f.dawn ? 'All dark. All watching.' : 'Candles. And in front of the candles, heads. They go down when I look, and come up when I don’t.') },
+    { id: 'faces', name: 'Lit windows', x: 126, y: 118, w: 56, h: 32, sx: 150, sy: 188, act: () => say('adam', f.dawn ? 'Every candle is lit. Nobody has been to bed. They want to see me go.' : 'Candles. And in front of the candles, heads. They go down when I look, and come up when I don’t.') },
     { id: 'door', name: 'Long-house door', x: 296, y: 124, w: 24, h: 42, sx: 306, sy: 186, when: () => !f.dawn, act: async () => { sfx.latch(); await fade(1, 350); f.dir = 'elders'; enter('house', 192, 190, 1); await fade(0, 350); if (!f.told8) await meetElders(); } }
   ],
   house: [
@@ -264,3 +265,4 @@ Object.assign(GOALS, {
   village: () => f.dawn ? 'Natan is waiting to take me to the road.' : nudge('village', 'They’re expecting me indoors.', 'The door with the light behind it, on the right.'),
   house: () => f.dir === 'loft' ? (f.knock8 ? nudge('night', 'I ought to sleep.', 'The bed. Or the notebook.') : nudge('loft', 'Listen.', 'Somebody is knocking on the plank wall.')) : !f.told8 ? 'The two old men have something to say.' : !f.mouth ? nudge('niche', 'Ester has something to show me.', 'The bundle in the wall, by the stove. I may have to turn round.') : 'The old men are waiting for me.'
 });
+takes('house', 'hirsch', { photo: () => talk('hirsch', 'I know what a door looks like.'), notebook: () => talk('hirsch', 'More writing. Put it away, before Feivel sees it.'), page: () => talk('hirsch', 'More writing. Put it away, before Feivel sees it.') }); takes('house', 'feivel', { photo: () => talk('feivel', 'Prague. My mother would not have let us play there.'), notebook: () => talk('feivel', 'His writing. So small. As if somebody was going to charge him.') });

@@ -54,6 +54,7 @@ body.choosing #choices{display:flex}body.choosing #bag,body.choosing #tools{disp
 body.search #list{display:block}body.search #bag,body.search.choosing #list{display:none}
 body.view #hint{display:flex}body.view #bag,body.view #bGoal{display:none}
 body.view.choosing #hint{display:none}
+@media(min-width:601px){body.choosing #choices:has(> :nth-child(5)){display:grid;grid-template-columns:1fr 1fr;gap:1px 10px}#choices:has(> :nth-child(5))>:not(button){grid-column:1/-1}} /* long lists of answers stand in two columns, so that none is cut off */
 body.atTitle #bag,body.atTitle #bGoal{visibility:hidden}
 @media(max-width:600px){
   #game{justify-content:flex-start;--w:100vw}
@@ -63,7 +64,7 @@ body.atTitle #bag,body.atTitle #bGoal{visibility:hidden}
 }
 body.still #say{inset:auto 6% 5%}
 
-#toast{position:absolute;left:50%;bottom:4%;transform:translate(-50%,30px);opacity:0;transition:.3s;pointer-events:none;background:#efe0b8;color:#3a1c1c;padding:.3em .9em;font-size:clamp(14px,2cqw,22px);white-space:nowrap;box-shadow:0 3px 0 #8a6a3a}
+#toast{position:absolute;left:50%;top:3%;z-index:5;transform:translate(-50%,-30px);opacity:0;transition:.3s;pointer-events:none;background:#efe0b8;color:#3a1c1c;padding:.3em .9em;font-size:clamp(14px,2cqw,22px);white-space:nowrap;box-shadow:0 3px 0 #8a6a3a}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .keys{margin:.5em 0 0;font-size:clamp(14px,1.9cqw,21px);text-align:center;color:#f1e4c4;text-shadow:0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}
 .menu{justify-content:center}
