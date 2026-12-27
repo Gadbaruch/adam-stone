@@ -99,7 +99,7 @@ function lion(g, cx, cy, r, c) { // c: [dark, mid, light, deep]
 
 // ---- people --------------------------------------------------------------
 // Drawn with an image model, cut up by tools/spritepack.py: 72x96 cells, feet at (36,90), side views face right.
-const ART = {}; const artReady = Promise.all(['vest', 'coat', 'lamp', 'captain', 'sweeper', 'keeper', 'c_knock', 'c_recognise', 'c_opens', 'c_studio', 'c_frustrated', 'c_call', 'c_parcel', 'c_photo', 'c_toe', 'c_rabbi', 'c_mob', 's_gate', 's_clay', 'c_captain', 'c_sweeper', 's_desk', 's_shelf', 's_door', 's_chair', 's_judith', 's_bench', 'c_judith', 's_captain', 's_files', 's_table', 'c_boy', 'c_men', 'natan', 'ester', 'r_strip', 'r_hillsky', 'r_village', 's_elders', 's_hearth', 's_loft', 'c_ester', 'c_natan', 'c_mouth'].map(n => new Promise(r => { const i = ART[n] = new Image(); i.onload = i.onerror = r; i.src = `art/${n}.png`; })));
+const ART = {}; const artReady = Promise.all(['vest', 'coat', 'lamp', 'captain', 'sweeper', 'keeper', 'c_knock', 'c_recognise', 'c_opens', 'c_studio', 'c_frustrated', 'c_call', 'c_parcel', 'c_photo', 'c_toe', 'c_rabbi', 'c_mob', 's_gate', 's_clay', 'c_captain', 'c_sweeper', 's_desk', 's_shelf', 's_door', 's_chair', 's_judith', 's_bench', 'c_judith', 's_captain', 's_files', 's_table', 'c_boy', 'c_men', 'natan', 'ester', 'r_strip', 'r_hillsky', 'r_village', 's_elders', 's_hearth', 's_loft', 'c_ester', 'c_natan', 'c_mouth', 'policeman', 'r_crossing', 's_bunk', 's_celldoor', 'c_colonel', 'c_colface', 'c_car'].map(n => new Promise(r => { const i = ART[n] = new Image(); i.onload = i.onerror = r; i.src = `art/${n}.png`; })));
 const CW = 72, CH = 96;
 
 // ---- satchel icons (24x24) -----------------------------------------------

@@ -220,7 +220,7 @@ async function doNight() {
 }
 async function leaveVillage() {
   await still('natan'); await talk('natan', 'From the hill one can hear the train. I have never seen it. Is it very loud?', 'adam', 'You get used to it.', 'natan', 'I would not like to get used to it.'); if (f.copied) await talk('natan', 'You are holding your coat shut. Are you cold?', 'adam', 'A little.'); else await talk('tell', 'He is carrying something folded inside his shirt. When Adam looks at it, he looks at the sky.', 'natan', 'It is a present. For the road. Not yet.');
-  await wait(500); unstill(); await fade(1, 1200); await talk('tell', 'They go up between the trees, the boy in front. At the last tree he does not stop.'); await wait(700); learn('invented'); f.end = 8; save(); await endCard();
+  await wait(500); unstill(); await fade(1, 1200); await talk('tell', 'They go up between the trees, the boy in front. At the last tree he does not stop.'); await wait(700); learn('invented'); f.end = 8; save(); await toCrossing();
 }
 
 Object.assign(SPOTS, {

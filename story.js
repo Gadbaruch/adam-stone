@@ -113,7 +113,7 @@ async function find(id, ...lines) {
 }
 const drawList = () => { const L = S.room === 'archive' ? ABSENT : LOST, on = S.room === 'study' ? !f.notebook : S.room === 'archive' && !f.deal; body.classList.toggle('search', on); if (on) $('list').replaceChildren(...L.map(([id, l]) => { const e = document.createElement('li'); e.textContent = l; e.className = found(id) ? 'got' : ''; return e; })); };
 const LOOK = ['desk', 'shelf', 'door'];
-async function turn(d) { const a = { office: ['judith', 'bench'], archive: ['captain', 'files', 'table'], house: ['elders', 'hearth'] }[S.room] || LOOK; await lookTo(a[(a.indexOf(f.dir) + d + a.length) % a.length], d); }
+async function turn(d) { const a = { office: ['judith', 'bench'], archive: ['captain', 'files', 'table'], house: ['elders', 'hearth'], cell: ['bunk', 'celldoor'] }[S.room] || LOOK; await lookTo(a[(a.indexOf(f.dir) + d + a.length) % a.length], d); }
 async function lookTo(to, d) { S.pan = { from: f.dir, to, d, t0: G.t }; A.hiss(.25, 500, .12); await wait(calm ? 60 : 460); S.pan = null; f.dir = to; }
 async function toStudy() {
   await fade(1); await card('Cambridge', 'The last train. The police have gone, and taken their tape with them, more or less.'); f.dir = 'door'; enter('study', 192, 190, 1); await uncard(); await fade(0);
@@ -484,8 +484,8 @@ async function newGame() {
     await talk('adam', 'Everything has its place. Every tool, every box, every hour.', 'adam', 'It’s other people who don’t.'); unstill(); pose(null, 0);
   });
 }
-// a save from the end of chapter seven goes on into eight
-function resume(d) { if (!d || !d.room || !ROOMS[d.room] || d.room === 'title') return false; A.init(); S.f = d.f || {}; S.inv = d.inv || []; S.prologue = 0; $('title').hidden = true; body.classList.remove('atTitle'); enter(d.room, d.x, d.y, 1); if (f.end) script(async () => { G.fade = G.fadeTo = 1; f.end === 7 ? await toHills() : await endCard(); }); return true; }
+// a save from the end of an older chapter goes straight on into the next one
+function resume(d) { if (!d || !d.room || !ROOMS[d.room] || d.room === 'title') return false; A.init(); S.f = d.f || {}; S.inv = d.inv || []; S.prologue = 0; $('title').hidden = true; body.classList.remove('atTitle'); enter(d.room, d.x, d.y, 1); if (f.end) script(async () => { G.fade = G.fadeTo = 1; const on = { 7: toHills, 8: toCrossing }[f.end]; await (on || endCard)(); }); return true; }
 $('bNew').onclick = e => { e.stopPropagation(); if (!G.busy) newGame(); };
 $('bCont').onclick = e => { e.stopPropagation(); resume(load()); };
 $('bNotes').onclick = () => { A.init(); openNotes(); }; $('bClose').onclick = () => $('notes').close();
