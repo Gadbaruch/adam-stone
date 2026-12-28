@@ -58,24 +58,24 @@ const CLOTHS = [
   { year: 'תש״ו', n: 2, c: ['#8f8a7c', '#77725f', '#aaa594', '#504c40'], say: ['Tav, shin, vav. 5706. The winter of 1945.', 'This cloth has been a shirt.'] },
   { year: 'שנ״א', n: 2, c: ['#8a6a44', '#6d5234', '#a88a5c', '#443220'], say: ['Shin, nun, aleph. 351, and everyone knew which five thousand.', 'Fifteen ninety. This is the first cloth. Somebody tied it in a hurry.'] }];
 function unwrap() {
-  let layer = 0, beads, tool = 0, held = 0, cool = 0, slips = 0, open = 0, over = 0, show = null; const LO = .5, HI = 1, CX = 226, CY = 100;
+  let layer = 0, beads, tool = 0, held = 0, cool = 0, slips = 0, open = 0, over = 0, show = null, warm = null, told = 0; const LO = .5, HI = 1, CX = 226, CY = 100;
   const deal = () => { const { n } = CLOTHS[layer]; beads = Array.from({ length: n }, (_, i) => { const a = (i - (n - 1) / 2) * (.95 / Math.max(1, n - 1)) * 2; return { x: CX - 6 + Math.sin(a) * (92 - layer * 12), y: CY + 26 - layer * 3 + Math.cos(a) * 18 - 10, h: 0, hp: 1 }; }); }; deal();
   const soft = b => b.h >= LO, left = () => beads.filter(b => b.hp > 0), near = (x, y) => left().map(b => [Math.hypot(b.x - x, b.y - y), b]).sort((a, b) => a[0] - b[0])[0];
   const slip = (id, text) => { if (cool > G.t) return; cool = G.t + 2; held = 0; slips++; show = id === 'cold' ? 0 : 1; sfx.snap(); tip(text); };
   const peel = async () => { over = 1; held = 0; sfx.get(); open = G.t; const c = CLOTHS[layer]; tip(c.say[0]); await wait(2800); if (v.gone || v.solving) return; tip(c.say[1]); await wait(2600); if (v.gone || v.solving) return; if (++layer >= CLOTHS.length) { layer = 3; await wait(500); v.gone = 1; return v.end(slips); } deal(); open = 0; over = 0; tip(layer === 1 ? 'There’s another underneath. Older.' : 'And another. This one is very old.'); };
   const use = (x, y, dt) => {
-    if (over) return; const n = near(x, y); if (!n || n[0] > 19) return; const b = n[1];
+    if (over) return; const n = near(x, y); if (!n || n[0] > 24) return; const b = n[1];
     if (tool === 0) { b.h += dt; if (b.h > HI + .75) { b.h = .8; slip('hot', 'It’s smoking. Take the flame away as soon as the wax shines.'); } }
     else if (soft(b)) { b.hp -= dt * 2.4; if (b.hp <= 0) { sfx.snap(); if (!left().length) peel(); } } else slip('cold', 'It’s set hard. If I pull now, the cloth tears. Warm it first.');
   };
   const v = {
-    hint: 'Three cloths, one over the other, each sealed with wax. Hold the flame to a seal until it shines, then touch it with the bone knife before it sets.', kh: 'Keys: 1 and 2 choose, arrows go from seal to seal, E works.', cursor: 'none', mx: 226, my: 150, get beads() { return beads; }, get layer() { return layer; }, get tool() { return tool; }, slips: () => slips,
-    pick(i) { tool = i; if (show === i) show = null; A.hiss(.04, 1500, .3); }, stage: () => over ? 2 : left().some(soft) ? 1 : 0,
-    hints: s => [['Wax is brittle when it’s cold.', 'The candle first. Hold it on one of the pale seals along the edge of the cloth.', 'Take the candle, the top tool. Hold it on a seal until the seal turns gold and shines.'], ['It’s soft. It won’t stay soft.', 'The bone knife lifts warm wax. Be quick, and don’t warm more than two at once.', 'Take the knife, the bottom tool, and touch a shining seal with it.'], ['Wait a moment.', 'Read the cloth.', 'It opens by itself.']][s],
+    hint: 'Three cloths, one over the other, each sealed with wax. Tap a seal to warm it with the candle. When it shines, take the bone knife and tap it again before it sets.', kh: 'Keys: 1 and 2 choose, arrows go from seal to seal, E works.', cursor: 'none', mx: 226, my: 150, get beads() { return beads; }, get layer() { return layer; }, get tool() { return tool; }, slips: () => slips,
+    pick(i) { tool = i; if (i) warm = null; if (show === i) show = null; A.hiss(.04, 1500, .3); }, stage: () => over ? 2 : left().some(soft) ? 1 : 0,
+    hints: s => [['Wax is brittle when it’s cold.', 'The candle first. Tap one of the pale seals along the edge of the cloth.', 'Take the candle, the top tool. Tap a seal and wait until it turns gold and shines.'], ['It’s soft. It won’t stay soft.', 'The bone knife lifts warm wax. Be quick, and don’t warm more than two at once.', 'Take the knife, the bottom tool, and touch a shining seal with it.'], ['Wait a moment.', 'Read the cloth.', 'It opens by itself.']][s],
     key(k) { if (k === '1' || k === '2') { v.pick(+k - 1); return true; } const a = left().sort((p, q) => p.x - q.x); if (k === 'left' || k === 'right') { if (!a.length) return true; const i = a.indexOf(near(v.mx, v.my)?.[1]), b = a[Math.max(0, Math.min(a.length - 1, i + (k === 'left' ? -1 : 1)))]; v.mx = b.x; v.my = b.y; return true; } if (k === 'up' || k === 'down') { v.pick(k === 'up' ? 0 : 1); return true; } if (k === 'act') { const b = near(v.mx, v.my)?.[1]; if (b) { v.mx = b.x; v.my = b.y; } use(v.mx, v.my, .22); return true; } },
-    down(x, y) { if (x < 92) { const i = (y - 26) / 72 | 0; if (y > 26 && i < 2) v.pick(i); return; } held = 1; const n = near(x, y); if (tool === 1 && !over && n && n[0] <= 19 && soft(n[1])) { n[1].hp = .01; use(x, y, .1); } }, move() { }, up() { held = 0; },
+    down(x, y) { if (x < 92) { const i = (y - 26) / 72 | 0; if (y > 26 && i < 2) v.pick(i); return; } held = 1; warm = null; const n = near(x, y); if (tool === 1 && !over && n && n[0] <= 24 && soft(n[1])) { n[1].hp = .01; use(x, y, .1); } }, move() { }, up() { if (held && !tool && !over) { const n = near(v.mx, v.my); if (n && n[0] <= 24 && !soft(n[1])) warm = n[1]; } held = 0; }, // a tap leaves the candle there
     draw(g, t) {
-      const dt = Math.min(.05, t - (v.lt ?? t)); v.lt = t; for (const b of beads) if (!(held && tool === 0 && near(v.mx, v.my)?.[1] === b)) b.h = Math.max(0, b.h - dt * .045); if (held) use(v.mx, v.my, dt * .62 * Math.min(4, G.rate));
+      const dt = Math.min(.05, t - (v.lt ?? t)); v.lt = t; if (warm && !held && !over) { warm.h += dt * .67 * Math.min(4, G.rate); if (warm.h >= LO + .3) { warm = null; if (!told++) tip('It’s soft now. The knife, quickly.'); } } for (const b of beads) if (!(held && tool === 0 && near(v.mx, v.my)?.[1] === b)) b.h = Math.max(0, b.h - dt * .045); if (held) use(v.mx, v.my, dt * .62 * Math.min(4, G.rate));
       g.drawImage(darkTable(), 0, 0); const q = Math.min(2, layer), k = CLOTHS[q].c, o = open ? Math.min(1, (t - open) / 1.2) : 0, rx = 112 - q * 14, ry = 62 - q * 7; C(g, 'rgba(0,0,0,.5)', CX + 5, CY + 12, rx + 8, ry + 6);
       if (layer < 3) {
         const nx = CLOTHS[q + 1]; if (nx && o) { C(g, nx.c[3], CX, CY, rx - 12, ry - 6); C(g, nx.c[1], CX, CY - 1, rx - 15, ry - 8); }
@@ -99,6 +99,7 @@ function flameTool(g, x, y, t) { const f = Math.sin(t * 11) > 0 ? 1 : 0; C(g, 'r
 
 // ---- letters through the wall -------------------------------------------------------
 const VAL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400];
+const knockKey = (g, x, y) => { R(g, 'rgba(6,7,11,.75)', x, y - 9, 122, 18); C(g, '#eab043', x + 11, y, 4); type(g, '= 10', x + 21, y + 5, 14, '#ffe9a8'); C(g, '#c8dad6', x + 75, y, 2); type(g, '= 1', x + 84, y + 5, 14, '#ffe9a8'); }; // a big mark beside a small one
 function wallTalk() {
   const word = [...'אניה'], reply = [...'כן']; let got = [], marks = [], busy = 0, run = 0, phase = 0, sel = 0, mine = [0, 0], idle = 0, no = 0, flash = null, fin = 0;
   const val = c => VAL[ALEF.indexOf(c === 'ן' ? 'נ' : c)], cellAt = i => [W - 28 - (i % 11) * 33, 122 + (i / 11 | 0) * 42];
@@ -122,7 +123,7 @@ function wallTalk() {
       let ty = 0, tx = 0; marks.forEach(([b, t0]) => { const age = t - t0, x = b ? 76 + (ty % 5) * 10 : 176 + (tx % 5) * 24, y = b ? 34 + (ty / 5 | 0) * 22 : 44 + (tx / 5 | 0) * 22; b ? ty++ : tx++; const r = b ? 4 : 2; if (age < .5) for (let a = 0; a < 26; a++) R(g, b ? '#ffdb7a' : '#a8c0d8', x + Math.cos(a / 26 * 6.283) * (r + age * 34), y + Math.sin(a / 26 * 6.283) * (r + age * 26), 1, 1); C(g, b ? '#eab043' : '#c8dad6', x, y, r); });
       for (let i = 0; i < 4; i++) { const x = 356 - i * 24; R(g, '#08090d', x - 10, 6, 21, 24); R(g, i < got.length ? '#5e4a28' : '#262a34', x - 9, 7, 19, 22); if (got[i] && i < 4) heb(g, got[i], x, 18, 17, '#ffe9a8'); }
       if (phase) { type(g, 'beam: 10', 70, 98, 13, '#d9c08c'); type(g, 'plank: 1', 214, 98, 13, '#d9c08c'); for (let i = 0; i < 2; i++) { const x = 206 - i * 30; R(g, '#08090d', x - 13, 118, 27, 40); R(g, got[4 + i] ? '#5e4a28' : '#262a34', x - 12, 119, 25, 38); heb(g, reply[i], x, 131, 18, got[4 + i] ? '#ffe9a8' : '#8a93a4'); num(g, val(reply[i]), x, 146, got[4 + i] ? '#ffe9a8' : '#8a93a4'); } return; }
-      R(g, 'rgba(6,7,11,.82)', 0, 104, W, H - 104); ALEF.forEach((c, i) => { const [x, y] = cellAt(i), f = flash && flash[0] === i && t - flash[1] < .9, on = G.kb && sel === i; R(g, f ? (flash[2] ? '#8fbf6a' : '#8c2f2f') : on ? '#ffdb7a' : '#2e2622', x - 15, y - 15, 31, 38); R(g, '#c9b98e', x - 14, y - 14, 29, 36); heb(g, c, x, y - 3, 17, '#2c1a14'); num(g, VAL[i], x, y + 12, '#74222a'); });
+      knockKey(g, 250, 86); R(g, 'rgba(6,7,11,.82)', 0, 104, W, H - 104); ALEF.forEach((c, i) => { const [x, y] = cellAt(i), f = flash && flash[0] === i && t - flash[1] < .9, on = G.kb && sel === i; R(g, f ? (flash[2] ? '#8fbf6a' : '#8c2f2f') : on ? '#ffdb7a' : '#2e2622', x - 15, y - 15, 31, 38); R(g, '#c9b98e', x - 14, y - 14, 29, 36); heb(g, c, x, y - 3, 17, '#2c1a14'); num(g, VAL[i], x, y + 12, '#74222a'); });
     }
   };
   v.solve = async () => { if (v.gone) return; run++; fin = 1; busy = 1; got = [...word]; tip('Aleph, nun, yod, he. Oniyah, a ship. He’s asking about ships. Two knocks, then five: ken. Yes.'); await wait(5200); v.gone = 1; v.end(9); };

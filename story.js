@@ -364,7 +364,7 @@ async function doTomb() {
 }
 
 const on = (dir, x, y, w, h) => ({ x, y, w, h, when: () => f.dir === dir });
-const AT = { machine: on('desk', 232, 104, 40, 24), knife: on('desk', 232, 130, 36, 24), drawer: on('desk', 254, 160, 78, 40), chair: on('desk', 134, 186, 106, 30), chair2: on('shelf', 42, 86, 62, 84), gap: on('shelf', 150, 112, 24, 34), cup: on('door', 245, 58, 32, 28), tag: on('door', 194, 90, 42, 34), exit: on('door', 124, 16, 52, 122) };
+const AT = { machine: on('desk', 232, 104, 40, 24), knife: on('desk', 232, 130, 36, 24), drawer: on('desk', 254, 160, 78, 40), chair: on('desk', 134, 186, 106, 30), chair2: on('shelf', 42, 86, 62, 84), chair3: on('door', 188, 144, 48, 72), gap: on('shelf', 150, 112, 24, 34), cup: on('door', 245, 58, 32, 28), tag: on('door', 194, 90, 42, 34), exit: on('door', 124, 16, 52, 122) };
 const SPOTS = {
   studio: [
     { id: 'desk', name: () => f.notebook && !f.seal ? 'Open the package' : f.seal && !f.under ? 'The page from Prague' : 'Worktable', x: 218, y: 112, w: 126, h: 52, sx: 242, sy: 184, gx: 291, gy: 141, face: 1, act: doDesk },
@@ -389,6 +389,7 @@ const SPOTS = {
     { id: 'marks', name: 'Chalk marks', x: 330, y: 14, w: 30, h: 44, bare: 1, when: () => f.dir === 'shelf', act: () => talk('adam', 'Somebody’s been at the wall and the books with chalk. It doesn’t mean anything. Not from here.', 'adam', 'When I was small he drew my clues to be read from one place. Usually wherever he was sitting.') },
     { id: 'chair', name: 'Father’s chair', ...AT.chair, act: async () => { if (!allFound()) return say('adam', 'His chair. Nobody else was allowed to sit in it. I’ll look round first.'); await lookTo('chair', 1); await wait(500); await talk('adam', 'Oh.', 'adam', 'It’s a frog.'); } },
     { id: 'chair2', name: 'Father’s chair', ...AT.chair2, act: () => SPOTS.study.find(s => s.id === 'chair').act() },
+    { id: 'chair3', name: 'Father’s chair', ...AT.chair3, act: () => SPOTS.study.find(s => s.id === 'chair').act() },
     { id: 'book', name: 'The end of its tongue', x: 64, y: 100, w: 28, h: 42, when: () => f.dir === 'chair' && !f.notebook, act: takeBook },
     { id: 'stand', name: 'Stand up', edge: 1, bare: 1, x: 250, y: 176, w: 100, h: 40, when: () => f.dir === 'chair', act: () => lookTo('door', 1) },
     { id: 'exit', name: 'Door', ...AT.exit, bare: 1, act: leaveStudy }
@@ -476,7 +477,7 @@ takes('archive', 'captain', { photo: () => say('captain', 'I have the same photo
 const GOALS = {};
 function goal() {
   const r = S.room; if (GOALS[r]) return GOALS[r](); if (r === 'study') { // three hints for each thing still to find
-    if (f.notebook) return 'Out, before somebody sees the light. The door.'; if (allFound()) return f.dir === 'chair' ? 'It’s putting out its tongue. At what?' : 'Father’s chair. I should sit where he sat.';
+    if (f.notebook) return 'Out, before somebody sees the light. The door.'; if (allFound()) return f.dir === 'chair' ? 'It’s putting out its tongue. At what?' : 'Father’s chair, the one at his desk. I should sit where he sat.';
     const id = LOST.find(l => !found(l[0]))[0], n = f.hintN = Math.min(3, (f.hintN || 0) + 1), H = { machine: ['Something here wants to talk.', 'It’s on the desk, right of the middle. There’s a red light.'], knife: ['His hands were covered in clay. So where is it?', 'Near the front edge of the desk, just below the answering machine.'], drawer: ['Somebody took something from the desk.', 'Below the desktop, on the right.'], gap: ['Four thousand books, and one of them isn’t there.', 'Look along the bookcase for a dark slot.'], cup: ['He wasn’t alone.', 'Over by the fire. Look along the mantelpiece.'], tag: ['Something here belonged to a child, and not to me.', 'In the corner between the door and the fire.'] }[id];
     if (n === 3) S.lit = id; return n < 3 ? H[n - 1] : 'There. I can see it from here.' + (AT[id].when() ? '' : ' If I turn round.');
   }

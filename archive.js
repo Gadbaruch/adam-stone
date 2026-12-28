@@ -21,7 +21,7 @@ function shredded() {
   const check = () => { if (slots.some(s => !s)) return; if (slots.every((s, i) => s.i === i)) return finish(); wrong++; tip(['The right seven strips in the wrong order. The letters should run on from one to the next.', 'The red pencil line climbs from left to right without a break. Follow it.'][wrong % 2 ? 0 : 1]); };
   const finish = async () => { if (done) return; done = 1; drag = null; strips.forEach(lift); strips.filter(s => !s.k).forEach(s => { slots[s.i] = s; s.at = s.i; }); sfx.get(); await wait(2600); v.end(wrong); };
   const v = {
-    hint: 'Three sheets went through together. Find the seven strips of page thirteen and put them in order. Drag a strip, or tap it.', kh: 'Keys: left and right choose, up and down change rows, E moves a strip.', slots, strips,
+    hint: 'Three sheets went through together. Find the seven strips of page thirteen and put them in order. Tap a strip to put it up there. Tap it again to take it back.', kh: 'Keys: left and right choose, up and down change rows, E moves a strip.', slots, strips,
     stage: () => strips.filter(s => !s.k && s.at != null).length < SN ? 0 : 1,
     hints: s => s ? ['The words should run on from one strip to the next.', 'Follow the red pencil line. It climbs from left to right.', `Read the top line: “Dětský transport”. ${(() => { const i = slots.findIndex((q, n) => !q || q.i !== n); return `Strip ${i + 1} from the left is the first one out of place.`; })()}`]
       : Object.defineProperty(['Three sorts of paper. Look at the colour before you try to read anything.', 'Page thirteen is yellow paper with black type. Leave the grey ones with blue lines, and the ones with violet ink.', ''], 2, { get() { glow = strips.find(q => !q.k && q.at == null); return 'This one, shining. It belongs to page thirteen.'; } }),
@@ -48,7 +48,7 @@ const EARS = (() => {
   const marks = [
     { id: 'even', x: 112, y: 62, r: 26, see: (dx, dy, d) => Math.max(0, Math.abs(dx) / d - .8) * 5.5 },
     { id: 'print', x: 112, y: 148, r: 20, see: (dx, dy, d) => Math.max(0, (d - 150) / 16) },
-    { id: 'wild', x: 268, y: 70, r: 34, see: (dx, dy, d) => Math.max(0, Math.abs(dy) / d - .72) * 4 }];
+    { id: 'wild', x: 268, y: 70, r: 34, see: (dx, dy, d) => Math.max(0, Math.abs(dy) / d - .55) * 3.4 }];
   for (const m of marks) m.vis = (lx, ly) => { const dx = lx - m.x, dy = ly - m.y; return Math.min(1, m.see(dx, dy, Math.max(1, Math.hypot(dx, dy)))); };
   const G2 = (a, b) => Math.exp(-((a / b) ** 2));
   function build() {
