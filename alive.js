@@ -20,18 +20,18 @@ function knocking(g, t) { // three pictures: at the door, on the way, drawn back
   const next = KNOCKS.find(k => k > t - .05), d = next == null ? 9 : next - t, f = d > .3 || d < .03 ? 0 : d < .08 ? 1 : d < .22 ? 2 : 1, hit = d < .03 && d > -.05 ? 1 : 0;
   g.drawImage(ART.knocker, 0, 0, 192, 108, hit * 2, 0, W, H); g.drawImage(ART.knocker, 0, 108, 192, 108, [0, 6, 12][f], [0, -2, -6][f], W, H);
 }
-function halo(g, x, y, r, rgb, a) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${rgb},${a})`); q.addColorStop(.4, `rgba(${rgb},${a * .4})`); q.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = q; g.fillRect(x - r | 0, y - r | 0, r * 2 + 2 | 0, r * 2 + 2 | 0); }
+function softGlow(g, x, y, r, rgb, a) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${rgb},${a})`); q.addColorStop(.4, `rgba(${rgb},${a * .4})`); q.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = q; g.fillRect(x - r | 0, y - r | 0, r * 2 + 2 | 0, r * 2 + 2 | 0); }
 function closeUp(g, s, now) {
   const t = now - s.t0, n = s.name; if (!s.img.width) return; g.imageSmoothingEnabled = false; if (calm) { g.drawImage(s.img, 0, 0, W, H); return; } // the player has asked for less motion
   if (n === 'knock' && ART.knocker.width) knocking(g, t); else g.drawImage(s.img, 0, 0, W, H);
   if (n === 'studio') { const k = Math.floor(t * 1.6) % 7; if (k === 2 || k === 4) g.drawImage(s.img, 62, 67, 34, 27, 126, 134, 68, 54); }
   (FLAMES[n] || []).forEach((b, i) => flame(g, s.img, b, t, i * 2.3));
-  if (GLOW[n]) { const [x, y, r] = GLOW[n]; halo(g, x, y, r * (1 + Math.sin(t * 9) * .05 + Math.sin(t * 23) * .04), '255,190,100', .075); }
+  if (GLOW[n]) { const [x, y, r] = GLOW[n]; softGlow(g, x, y, r * (1 + Math.sin(t * 9) * .05 + Math.sin(t * 23) * .04), '255,190,100', .075); }
   if (TWINKLE[n]) TWINKLE[n].forEach(([x, y], i) => { const v = Math.sin(t * (3 + _h(i, 1) * 5) + i * 2.1); if (v > .35) R(g, v > .8 ? '#fff0c0' : '#f0b050', x, y - 1, 1, 2); else if (v < -.55) R(g, 'rgba(20,10,8,.5)', x - 1, y - 1, 3, 3); });
   if (PANES[n]) { g.save(); g.beginPath(); for (const p of PANES[n]) g.rect(...p); g.clip(); g.fillStyle = 'rgba(170,200,225,.30)'; for (let i = 0; i < 26; i++) { const v = 14 + _h(i, 4) * 40, x = _h(i, 1) * W | 0, y = (t * v + _h(i, 2) * 230) % 230 - 8 | 0; g.fillRect(x + Math.round(Math.sin(y / 11 + i)), y, 1, 2 + _h(i, 3) * 4 | 0); } g.restore(); }
   if (n === 'boy') for (let i = 0; i < 9; i++) { const k = (t * .06 + i / 9) % 1; C(g, `rgba(150,158,162,${.10 * Math.sin(k * Math.PI)})`, 238 - k * 90 + Math.sin(i * 3) * 8, 44 - k * 40, 6 + k * 18); } // steam
   if (n === 'natandawn') for (let i = 0; i < 6; i++) { const l = i % 2, x = (l ? 330 : 34) + Math.sin(t * .22 + i * 2) * 16, y = 88 + i * 17; for (const q of [1, .7, .4]) C(g, 'rgba(150,170,200,.022)', x, y, 36 * q, 11 * q); } // mist
-  if (n === 'recognise') { const k = Math.sin(t * 21) > .93 ? .3 : 1; halo(g, 294, 69, 24, '235,220,170', .16 * k); } // a street lamp that is about to fail
+  if (n === 'recognise') { const k = Math.sin(t * 21) > .93 ? .3 : 1; softGlow(g, 294, 69, 24, '235,220,170', .16 * k); } // a street lamp that is about to fail
   eyes(g, n, t);
   if (['knock', 'opens', 'recognise', 'captain', 'sweeper'].includes(n)) rain(g, now, 40, .25);
 }

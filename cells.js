@@ -9,7 +9,7 @@ Object.assign(NOTES, {
 });
 
 sfx.pipe = () => { A.tone(392, .5, 'triangle', .16, 0, 0, 1); A.tone(1046, .22, 'sine', .07); A.hiss(.02, 2400, .2); };
-sfx.train = () => { A.tone(46, 6, 'sawtooth', .2, 0, 40); for (let i = 0; i < 16; i++) { A.hiss(.07, 420, .8, i * .36); A.hiss(.07, 380, .6, i * .36 + .12); } };
+sfx.train = () => { A.hiss(6.4, 190, 1, 0, .6, 130, 2.6); A.tone(46, 6, 'sawtooth', .16, 0, 40); for (const n of [349, 440]) A.note('reed', n, .5, .2, 1.3); for (let i = 0; i < 16; i++) { const v = Math.sin((i + 1) / 17 * Math.PI); for (const [k, f] of [[0, 420], [.12, 380]]) { A.hiss(.07, f, 1.1 * v, i * .36 + k); A.tone(72, .09, 'sine', .4 * v, i * .36 + k, 48); } } };
 sfx.cough = () => { for (const t of [0, .3, .55]) A.hiss(.12, 620, .3, t, 2); };
 
 // ---- what was in the lining ------------------------------------------------------------

@@ -9,53 +9,6 @@ const G = { t: 0, busy: 0, view: null, fade: 0, fadeTo: 0, fadeRGB: '0,0,0', sha
 const hero = { kind: 'adam', x: 200, y: 190, face: 1, row: 0, want: 0, turnT: 0, phase: 0, walking: false, pose: null };
 let npcs = [], walkJob = null;
 
-// ---- sound ---------------------------------------------------------------
-// Rain is built from single drops, not hiss: mostly tiny soft ticks, now and then a rounder plop, over a barely audible wash.
-const RAIN = { title: [.8, 2600], studio: [.85, 1100], hall: [.6, 650], study: [.7, 900], office: [.35, 600], square: [1.35, 3400], lane: [1.35, 3000], cemetery: [1.2, 2600] }; // level, muffling
-function rainBuffer(c) {
-  const sr = c.sampleRate, n = sr * 11, b = c.createBuffer(2, n, sr), L = b.getChannelData(0), Rr = b.getChannelData(1), r = rng(77);
-  const drop = (at, f, len, v, bend) => { const pan = r(), m = len * sr | 0, gl = v * Math.sqrt(1 - pan), gr = v * Math.sqrt(pan); let ph = 0; for (let i = 0; i < m; i++) { const k = i / m, e = Math.min(1, i / (sr * .0012)) * Math.exp(-k * 5.5) * (1 - k); ph += 2 * Math.PI * f * (1 + bend * k) / sr; const y = Math.sin(ph) * e, j = (at + i) % n; L[j] += y * gl; Rr[j] += y * gr; } };
-  for (let i = 0; i < 11 * 260; i++) drop(r() * n | 0, 900 + r() * r() * 4200, .004 + r() * .008, .012 + r() ** 5 * .11, -.25);
-  for (let i = 0; i < 11 * 7; i++) drop(r() * n | 0, 420 + r() * 700, .03 + r() * .04, .03 + r() * .06, .5 + r() * .5);
-  for (const d of [L, Rr]) { let a = 0, q = 0; const w = new Float32Array(n + sr); for (let i = 0; i < w.length; i++) { a += ((r() * 2 - 1) - a) * .09; q += (a - q) * .004; w[i] = (a - q) * .05; } for (let i = 0; i < n; i++) { const k = Math.min(1, i / sr); d[i] += w[i] * Math.sqrt(k) + (i < sr ? w[n + i] * Math.sqrt(1 - k) : 0); } } // the wash loops without a seam
-  return b;
-}
-const A = {
-  ctx: null, muted: false,
-  init() {
-    if (this.ctx) return; const X = window.AudioContext || window.webkitAudioContext; if (!X) return;
-    const c = this.ctx = new X(); this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : .8; this.out.connect(c.destination);
-    const n = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = n.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; l = l * .6 + w * .4; d[i] = l; } this.noise = n;
-    const s = c.createBufferSource(); s.buffer = rainBuffer(c); s.loop = true; this.rainF = c.createBiquadFilter(); this.rainF.type = 'lowpass'; this.rainF.frequency.value = 3000; this.rainF.Q.value = .2; this.rainG = c.createGain(); this.rainG.gain.value = 0; s.connect(this.rainF).connect(this.rainG).connect(this.out); s.start();
-    this.echo = c.createDelay(1); this.echo.delayTime.value = .42; const fb = c.createGain(); fb.gain.value = .42; this.echo.connect(fb).connect(this.echo); const eg = c.createGain(); eg.gain.value = .5; this.echo.connect(eg).connect(this.out);
-    this.drone = c.createGain(); this.drone.gain.value = 0; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 210; for (const h of [73.4, 73.9, 110]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = h; o.connect(lp); o.start(); } lp.connect(this.drone).connect(this.out);
-    this.mood(); this.next = c.currentTime + 1; this.step = 0; setInterval(() => this.music(), 120);
-  },
-  mood() { if (!this.ctx) return; const r = S.room, t = this.ctx.currentTime; const [lv, cut] = RAIN[r === 'hall' && S.f.opened ? 'lane' : r] || [0, 800]; this.rainG.gain.setTargetAtTime(lv, t, .6); this.rainF.frequency.setTargetAtTime(cut, t, .3); this.drone.gain.setTargetAtTime({ title: .07, studio: .02, hall: .025, square: .05, lane: .065, cemetery: .075, cellar: .1 }[r] || .03, t, 1); },
-  tone(f, d = .3, type = 'triangle', v = .15, at = 0, slide, echo) { if (!this.ctx) return; const c = this.ctx, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g); g.connect(this.out); if (echo) g.connect(this.echo); o.start(t); o.stop(t + d + .05); },
-  hiss(d, f, v, at = 0, q = 1) { if (!this.ctx) return; const c = this.ctx, t = c.currentTime + at, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(b).connect(g).connect(this.out); s.start(t, Math.random() * 2); s.stop(t + d); },
-  music() { // slow plucked line in D, the Ahavah Rabbah mode: D Eb F# G A Bb C
-    const c = this.ctx; if (this.next > c.currentTime + .3) return; const M = [146.8, 155.6, 185, 196, 220, 233.1, 261.6, 293.7, 311.1, 370], L = [0, null, 2, 1, 0, null, null, 4, 5, 4, 2, null, 3, 2, 1, null, 0, null, 7, 6, 5, 4, null, null, 2, 1, 2, null, 0, null, null, null];
-    const k = L[this.step++ % L.length]; if (k != null && !G.busyMusic) { const at = Math.max(0, this.next - c.currentTime); this.tone(M[k], 1.3, 'triangle', .07, at, 0, 1); this.tone(M[k] * 2.003, .5, 'sine', .025, at, 0, 1); if (this.step % 8 === 1) this.tone(73.4, 2.4, 'triangle', .09, at); }
-    this.next = Math.max(this.next, c.currentTime) + .48;
-  }
-};
-const VOICE = { rabbi: 92, scribe: 205, adam: 150, lila: 215, judith: 190, captain: 98, sweeper: 235, keeper: 112, officer: 125, golem: 46, guard: 105, radio: 180 };
-const sfx = {
-  bell() { for (const t of [0, .16, .32, .48, .9, 1.06, 1.22, 1.38]) { A.tone(1320, .22, 'square', .05, t); A.tone(1760, .25, 'triangle', .09, t + .02); } },
-  phone() { for (let i = 0; i < 9; i++) { A.tone(880, .06, 'square', .05, i * .07); A.tone(1108, .06, 'square', .05, i * .07 + .03); } },
-  dial() { for (let i = 0; i < 6; i++) for (let k = 0; k < 5; k++) A.hiss(.025, 2600, .3, i * .28 + k * .045, 4); },
-  tear() { A.hiss(.28, 3600, .9); A.hiss(.16, 1800, .7, .06); }, brush() { A.hiss(.09, 4200, .1); },
-  knock() { for (const t of [0, .32, .64]) { A.tone(105, .16, 'sine', .7, t, 60); A.hiss(.06, 500, .7, t); } },
-  door() { A.tone(70, 1.1, 'sawtooth', .05, 0, 130); A.hiss(.5, 300, .5, .1); }, latch() { A.hiss(.05, 1500, .5); A.tone(220, .08, 'square', .06, .03); },
-  stone() { A.hiss(1.5, 150, 1.4, 0, .6); A.tone(45, 1.6, 'sawtooth', .16, 0, 38); }, turn() { A.hiss(.28, 260, .9, 0, .8); A.tone(80, .15, 'sine', .3, .2, 50); },
-  snap() { A.tone(420, .07, 'square', .06); A.hiss(.06, 1100, .5); A.tone(630, .3, 'triangle', .1, .05, 0, 1); },
-  get() { [294, 370, 440, 587].forEach((f, i) => A.tone(f, .35, 'triangle', .1, i * .07, 0, 1)); }, stamp() { A.tone(80, .22, 'sine', .9, 0, 40); A.hiss(.1, 700, 1); },
-  glass() { for (let i = 0; i < 7; i++) A.tone(1500 + _h(i, 3) * 2600, .16, 'triangle', .07, i * .035); A.hiss(.3, 5200, .5); }, torches() { for (let i = 0; i < 10; i++) A.tone(62, .1, 'sine', .3, i * .19, 45); A.hiss(2, 420, .25); },
-  match() { A.hiss(.5, 3000, .5); A.hiss(.9, 900, .25, .2); }, chant() { [[146.8, 0], [155.6, 1.1], [185, 1.9], [155.6, 3], [146.8, 3.8]].forEach(([f, t]) => { for (const m of [1, 1.004, 1.5]) A.tone(f * m, 1.5, 'sawtooth', .018, t, 0, 1); }); },
-  car() { A.tone(58, 2.4, 'sawtooth', .14, 0, 95); }, roar() { A.tone(38, 3, 'sawtooth', .28, 0, 30); A.hiss(2.6, 90, 1.6); }, step(k) { k === 'leaf' ? (A.hiss(.09, 2600, .22), A.hiss(.05, 5200, .12, .05)) : k === 'wood' ? (A.tone(130, .05, 'sine', .14, 0, 80), A.hiss(.03, 700, .16)) : A.hiss(.05, 1300, .2); }
-};
-
 // ---- timing --------------------------------------------------------------
 let skip = null; // resolves the current pause
 const wait = ms => new Promise(r => setTimeout(r, ms / G.rate));

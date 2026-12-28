@@ -361,16 +361,18 @@ const clayArt = m => cached('clay' + m, () => { // paler when dry, darker and gl
   g.putImageData(im, 0, 0); return g.canvas;
 });
 
-// ---- 1590: a small man and a large shadow -----------------------------------
+// ---- 1590: something under a cloth, and what stood in the gate. Nothing here may prove or rule out that he was alive -----------------------------------
 const GATE = { x: 192, base: 166, top: 77, fx: 150, fy: 184 }; // gate centre, foot and top of the arch; where the clay man stands
 function clayMan(g, x, y, s, c, sway = 0) { // crude, broad, hardly any neck; y = feet
   const q = (...p) => P(g, c, ...p.map((v, i) => i % 2 ? y - v * s : x + (v + sway * p[i + 1] / 60) * s));
   q(-13, 0, -14, 24, -2, 27, -3, 0); q(4, 0, 3, 27, 14, 24, 13, 0); q(-14, 22, -20, 50, -9, 55, 9, 55, 20, 49, 14, 22); q(-19, 50, -26, 34, -25, 15, -18, 14, -18, 32, -12, 46); q(19, 50, 27, 35, 27, 17, 20, 15, 19, 32, 12, 46); q(-8, 53, -10, 62, -7, 70, 6, 71, 10, 63, 8, 53);
 }
-function smallMan(g, lx) { // the figure itself, seen from behind, lit by the lamp at his feet
-  const m = cached('clayman', () => { const m = mk(); clayMan(m, GATE.fx, GATE.fy, .66, '#000'); return m; }), d = m.getImageData(100, 124, 100, 66).data, on = (x, y) => x >= 0 && y >= 0 && x < 100 && y < 66 && d[(y * 100 + x) * 4 + 3] > 120, s = lx < GATE.fx ? -1 : 1;
-  C(g, 'rgba(0,0,0,.45)', GATE.fx, GATE.fy, 13, 3);
-  for (let y = 0; y < 66; y++) for (let x = 0; x < 100; x++) { if (!on(x, y)) continue; let e = 0; while (e < 9 && on(x + s * (e + 1), y)) e++; const X = x + 100, Y = y + 124, k = .8 - e * .09 + (fbm(X / 4, Y / 4) - .5) * .5 + BAYER[(Y & 3) * 4 + (X & 3)] * .25 - (on(x, y - 2) ? 0 : .25); R(g, k > .82 ? '#83583a' : k > .6 ? '#5a3c28' : k > .38 ? '#3b271b' : k > .15 ? '#261810' : '#150d09', X, Y, 1, 1); }
+function smallMan(g, lx) { // only ever seen under wet linen: broad, bowed, heavier than cloth ought to look
+  const s = lx < GATE.fx ? -1 : 1, H0 = 58, half = v => v > .93 ? 7 * Math.sqrt(Math.max(0, 1 - ((v - .86) / .14) ** 2)) : v > .78 ? 7 + (.93 - v) * 8 : v > .7 ? 8.2 + (.78 - v) * 78 : 14.5 + (.7 - v) * 9 + (v < .06 ? 3 : 0);
+  C(g, 'rgba(0,0,0,.5)', GATE.fx, GATE.fy, 24, 4);
+  for (let r = 0; r < H0; r++) { const v = r / H0, w = half(v), y = GATE.fy + 1 - r; for (let x = -Math.round(w); x <= w; x++) {
+    const X = GATE.fx + x, u = x / (w + .5), fold = Math.sin(x * (.75 - v * .2) + Math.sin(r * .09) * 1.6) * (v < .74 ? .2 : .06) * (1 - v * .4), sag = v > .55 && v < .74 ? Math.sin((x * x) * .02 + r * .8) * .07 : 0, k = .46 + u * s * .42 - u * u * .12 + fold + sag + (fbm(X / 5, y / 5) - .5) * .25 + (v < .05 ? -.2 : 0) + (BAYER[(y & 3) * 4 + (X & 3)] - .5) * .2;
+    R(g, k > .84 ? '#a3937a' : k > .64 ? '#786a59' : k > .44 ? '#51463c' : k > .24 ? '#332b27' : '#1b1715', X, y, 1, 1); } }
 }
 function castShadow() {
   let done = 0, held = 0, lock = 0, tries = 0; const near = v => Math.max(0, Math.min(1, (212 - v.ly) / 24));
@@ -378,12 +380,12 @@ function castShadow() {
   const say1 = s => { const p = $('hint').querySelector('p'); if (p) p.textContent = s; };
   const judge = async () => {
     if (done || lock) return; const h = shape(v), dx = h.x - GATE.x; tries++; 
-    if (h.top > GATE.top - 14) return say1('“Smaller than the gate,” says the rabbi. “They would laugh at him.”'); if (h.top < 2) return say1('“Now he is only darkness,” says the rabbi. “Nobody runs from the dark. They run from someone in it.”');
-    if (Math.abs(dx) > 15) return say1('“They will come in by the gate,” says the rabbi. “He has to be standing in it.”');
+    if (h.top > GATE.top - 14) return say1('“Not yet,” says the rabbi. “They have to see him from the bridge.”'); if (h.top < 2) return say1('“Now he is only darkness,” says the rabbi. “Nobody runs from the dark. They run from someone in it.”');
+    if (Math.abs(dx) > 15) return say1('“They will come in by the gate,” says the rabbi. “That is where he is needed.”');
     done = 1; held = 0; A.tone(55, 3, 'triangle', .2, 0, 0, 1); G.shake = .2; await wait(900); v.ready?.();
   };
   const v = {
-    hint: 'Move the lamp. The clay man is no taller than a child, but a shadow can be any size.', kh: 'Arrow keys move it, E asks the rabbi.', cursor: 'grab', lx: 96, ly: 208, sway: 0, shake: 0,
+    hint: 'Move the lamp until he fills the gate. The rabbi says not to lift the cloth.', kh: 'Arrow keys move it, E asks the rabbi.', cursor: 'grab', lx: 96, ly: 208, sway: 0, shake: 0,
     set(x, y) { v.lx = Math.max(64, Math.min(330, x)); v.ly = Math.max(188, Math.min(212, y)); },
     key(k) { const d = { left: [-5, 0], right: [5, 0], up: [0, -2], down: [0, 2] }[k]; if (done) return false; if (d) { v.set(v.lx + d[0], v.ly + d[1]); return true; } if (k === 'act') { judge(); return true; } },
     down(x, y) { if (done) return; held = 1; v.set(x, y); }, move(x, y, h) { if (h && held && !done) v.set(x, y); }, up() { if (held) { held = 0; judge(); } },
@@ -397,7 +399,7 @@ function castShadow() {
       const x = v.lx | 0, y = v.ly | 0; R(g, '#15110f', x - 5, y - 2, 11, 4); R(g, '#7a5a34', x - 4, y - 3, 9, 3); P(g, '#c08424', x - 2, y - 3, x, y - 11 + w, x + 3, y - 3); R(g, '#fff3bf', x, y - 7, 1, 4);
     }
   };
-  v.hints = () => ['Lamps make big shadows out of small men. It depends how near they stand.', 'Closer to him makes the shadow bigger. Moving the lamp one way sends the shadow the other way.', 'Put the lamp just behind him, and a little to his left. The shadow slides right, into the gate, and its head rises above the arch.'];
+  v.hints = () => ['Watch the gate, not the cloth. The lamp decides how much of him can be seen there.', 'The nearer the lamp, the taller he stands. Move it one way and he goes the other.', 'Put the lamp just behind him, and a little to his left. He moves right, into the gate, and his head rises above the arch.'];
   v.want = [123, 193]; v.shape = () => shape(v); v.solve = () => { if (done) return; v.set(...v.want); judge(); };
   return v;
 }
