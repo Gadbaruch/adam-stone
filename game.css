@@ -63,6 +63,7 @@ body.atTitle #bag,body.atTitle #bGoal{visibility:hidden}
   #tools button{min-height:44px}
 }
 body.still #say{inset:auto 6% 5%}
+body.still.high #say{inset:3.5% 6% auto}
 
 #toast{position:absolute;left:50%;top:3%;z-index:5;transform:translate(-50%,-30px);opacity:0;transition:.3s;pointer-events:none;background:#efe0b8;color:#3a1c1c;padding:.3em .9em;font-size:clamp(14px,2cqw,22px);white-space:nowrap;box-shadow:0 3px 0 #8a6a3a}
 #toast.on{opacity:1;transform:translate(-50%,0)}

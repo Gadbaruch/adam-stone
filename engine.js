@@ -16,7 +16,7 @@ const pause = ms => new Promise(r => { const t = setTimeout(end, ms / G.rate); f
 const fade = async (to, ms = 500, rgb = '0,0,0') => { G.fadeRGB = rgb; G.fadeTo = to; G.fadeV = 1000 / ms; await wait(ms + 40); G.fade = to; };
 
 // ---- dialogue ------------------------------------------------------------
-const WHO = { rabbi: ['The rabbi', '#d8b888'], scribe: ['You, his scribe', '#a8c8b0'], adam: ['Adam', '#f3dfae'], captain: ['The man in the hat', '#98b8d0'], sweeper: ['Růžena', '#e8a08c'], lila: ['The answering machine', '#a9c0d8'], keeper: ['The Keeper', '#d8c898'], judith: ['Judith', '#d0a8b8'], officer: ['Voice on the line', '#a8c4b4'], golem: ['', '#e2745a'], guard: ['Border guard', '#a8c088'], radio: ['The wireless', '#b9a7c4'], father: ['Father’s handwriting', '#c9b18a'], tell: ['', '#c4c2ba'] };
+const WHO = { rabbi: ['The rabbi', '#d8b888'], scribe: ['The boy', '#a8c8b0'], adam: ['Adam', '#f3dfae'], captain: ['The man in the hat', '#98b8d0'], sweeper: ['Růžena', '#e8a08c'], lila: ['The answering machine', '#a9c0d8'], keeper: ['The Keeper', '#d8c898'], judith: ['Judith', '#d0a8b8'], officer: ['Voice on the line', '#a8c4b4'], golem: ['', '#e2745a'], guard: ['Border guard', '#a8c088'], radio: ['The wireless', '#b9a7c4'], father: ['Father’s handwriting', '#c9b18a'], tell: ['', '#c4c2ba'] };
 let speaking = null;
 async function say(who, text) {
   const [name, col] = WHO[who], el = $('say'); el.style.color = col; el.innerHTML = name && who !== 'adam' ? `<i>${name}</i>` : ''; el.append(text); speaking = who;

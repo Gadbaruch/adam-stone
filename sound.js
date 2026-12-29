@@ -140,7 +140,7 @@ const LOUD = { title: 1.04, studio: .59, bubble: .87, call: 1.62, grief: .72, ha
 
 function cueNow() { // which scene are we hearing?
   const r = S.room, f = S.f, s = G.still && G.still.name, d = f.dir; if (G.cue) return G.cue;
-  if (r !== 'title' && body.classList.contains('past')) return s === 'mob' ? 'mob' : G.view ? 'making' : 'rabbi';
+  if (r !== 'title' && body.classList.contains('past')) return s === 'mob' ? 'mob' : s === 'yard' ? 'making' : 'rabbi';
   const by = { call: 'call', knock: 'door', recognise: 'door', opens: 'door', captain: 'captain', toe: 'relic', mouth: 'relic', mouthback: 'relic', boy: 'boy', men: 'forger', earback: 'forger', page40: 'forger', natan: 'natan', natandawn: r === 'crossing' ? 'crossing' : 'dawn', copy: 'caught', car: 'caught', colonel: 'colonel', colface: 'colonel', lilasad: 'truth', march: 'march' }[s]; if (by) return by;
   return { title: 'title', studio: G.view ? 'bubble' : f.called ? 'grief' : 'studio', hall: f.opened ? 'street' : f.called ? 'grief' : 'hall', study: 'study', office: 'office', square: 'square', lane: f.f10 ? 'cold' : f.out ? 'captain' : 'lane', cemetery: 'cemetery', cellar: 'cellar', archive: 'archive', strip: 'hills', village: f.dawn ? 'dawn' : 'village', house: d === 'loft' ? 'loft' : 'house', crossing: f.caught9 ? 'caught' : 'crossing', cell: d === 'bunk' || f.bag9 ? 'cell' : 'colonel', slavia: f.march ? f.knowsJ && d !== 'quay' ? 'truth' : 'march' : 'slavia' }[r] || 'cellar';
 }

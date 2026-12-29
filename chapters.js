@@ -16,7 +16,7 @@ function chapterOf(d) {
 const rank = d => chapterOf(d) * 1000 + Object.keys(d.f || {}).length;
 
 // saves from before there was a chapter list: rebuild the start of each chapter already played from what the save remembers
-const KNOWN = { 2: 'notes lookd brushed care gotPkg called toldPell frog', 3: 'notebook found tape', 4: 'untied seal under', 5: 'jud thumb offer clip visa askedJ ticket gift packed', 6: 'map17 told0 metR metC told wall lane cem lantern asked wantFire signs heard flame q17 qdad qdoor qread qtale qwall refused known year blessed wish lit', 7: 'inside sealed cellarOpen toe night toeTold done', 8: 'deal p13 ears free forty rang', 9: 'line found8 arrived told8 inside8 mouth promised knock8 copied nq', 10: 'dawn caught9 f9 gave lies mug night9' };
+const KNOWN = { 2: 'notes lookd brushed care gotPkg called toldPell frog', 3: 'notebook found tape', 4: 'untied seal under', 5: 'jud thumb offer clip visa askedJ ticket gift packed', 6: 'map17 told0 metR metC told wall lane cem lantern asked wantFire signs q17 qdad qdoor qread qtale qwall refused known year blessed wish lit', 7: 'inside sealed cellarOpen toe night toeTold done', 8: 'deal p13 ears free forty rang', 9: 'line found8 arrived told8 inside8 mouth promised knock8 copied nq', 10: 'dawn caught9 f9 gave lies mug night9' };
 const PLACE = { 2: ['studio', 'package'], 3: ['study', 'package notebook', 'door'], 4: ['studio', 'notebook photo seal page'], 5: ['studio', 'notebook photo seal page ticket'], 6: ['lane', 'notebook photo seal page lantern'], 7: ['lane', 'notebook photo lantern page toe'], 8: ['archive', 'notebook photo lantern page passport', 'captain'], 9: ['village', 'notebook photo lantern page passport'], 10: ['cell', 'notebook photo lantern page passport', 'celldoor'] };
 function rebuild(d) {
   const b = book(), top = chapterOf(d); let known = [];
@@ -51,7 +51,7 @@ $('bChap').onclick = e => { e.stopPropagation(); if (!G.busy) openChapters(); };
 function chapterAfterReload() { let n; try { n = sessionStorage.getItem('adam-chapter'); sessionStorage.removeItem('adam-chapter'); } catch { } if (n) openChapter(isNaN(n) ? n : +n); return !!n; }
 
 // for the author: every chapter open, whatever has been played. The real game is put aside untouched, and comes back whole.
-const FULL = { room: 'slavia', inv: [], f: { ...Object.fromEntries(Object.values(KNOWN).join(' ').split(' ').map(k => [k, 1])), notes: [], care: 5, toldPell: 0, frog: 0, askedJ: 'none', signs: ['a', 'b', 'c'], heard: 'yes', flame: 'shield', gift: 'scotch', told0: 'business', told: 'truth', wish: 'father', toeTold: 'truth', forty: 'forty', nq: [], caught9: 2, gave: ['Doctor Stone'], lies: 0, f10: 1 } };
+const FULL = { room: 'slavia', inv: [], f: { ...Object.fromEntries(Object.values(KNOWN).join(' ').split(' ').map(k => [k, 1])), notes: [], care: 5, toldPell: 0, frog: 0, askedJ: 'none', signs: ['a', 'b', 'c'], gift: 'scotch', told0: 'business', told: 'truth', wish: 'father', toeTold: 'truth', forty: 'forty', nq: [], caught9: 2, gave: ['Doctor Stone'], lies: 0, f10: 1 } };
 function openAll() {
   if (S.room !== 'title' || G.busy || $('chap').open) return; tidy(); const b = book(), s = load(); if (s && s.f && !b.mine) { b.mine = { save: s, at: copyOf(b.at), far: b.far }; delete b.far; keep(b); }
   rebuild(FULL); sfx.latch(); openChapters();

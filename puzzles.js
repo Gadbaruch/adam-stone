@@ -188,12 +188,13 @@ async function openWheels() {
     else if (set[w[1].i] === 'מ' && set[w[2].i] === 'ת' && !tries++) { lock = 1; await say('adam', 'Mem, tav. On its own that spells “met”. Dead. I’d like that first letter in place, please.'); lock = 0; }
     else if (++turns % 5 === 0) tip(['It isn’t moving. Father ringed three letters: the first, the middle and the last.', 'The first letter is aleph, א. Hebrew starts on the right, so aleph goes on the right-hand wheel.', 'Aleph, mem, tav. That’s א on the right, מ in the middle, ת on the left.'][Math.min(2, turns / 5 - 1)]);
   };
-  const page = cached('wheelpage', () => { const g = mk(); P(g, 'rgba(0,0,0,.5)', 9, 10, 146, 7, 149, 57, 12, 60); P(g, '#dcc490', 6, 7, 143, 4, 146, 53, 9, 56); ALEF.forEach((c, i) => { const row = i < 11 ? 0 : 1, x = 135 - (i % 11) * 12, y = 19 + row * 22, on = i === 0 || i === 12 || i === 21; if (on) { C(g, '#9c2430', x, y, 10); C(g, '#f0dfb0', x, y, 8); } heb(g, c, x, y - 1, on ? 14 : 12, on ? '#74222a' : '#6a4a34'); }); return g.canvas; });
+  const page = PIC.page(); let out = 0; // his page stays in the satchel until the player takes it out
   const v = {
-    hint: 'Three letters open the door. Father ringed three on his page. Tap a wheel to turn it.', kh: 'Keys: left and right choose, E turns.', sel: 0,
-    key(k) { if (k === 'left' || k === 'right') { v.sel = Math.max(0, Math.min(2, v.sel + (k === 'left' ? 1 : -1))); return true; } if (['act', 'up', 'down'].includes(k)) { v.down(w[v.sel].x, 140); return true; } }, hints: () => ['Father wrote: “Truth stands on three legs: the first, the middle and the last.” The page in the corner is his. Which letters did he ring?', 'He means the alphabet. It starts at א, turns at מ and ends at ת. And Hebrew is read from the right.', 'Right-hand wheel א, middle wheel מ, left-hand wheel ת.'], solve() { if (lock || done) return; w.forEach((d, i) => { d.i = set.indexOf(want[i]); d.a = 1; }); sfx.turn(); check(); }, buttons: [['Step back', () => { if (!lock) v.end(0); }]],
-    down(x, y) { if (lock || done) return; for (const d of w) if (Math.hypot(x - d.x, y - 140) < 37) { d.i = (d.i + 1) % set.length; d.a = 1; sfx.turn(); lock = 1; setTimeout(async () => { lock = 0; await check(); }, 260 / G.rate); return; } },
-    draw(g, t) { g.drawImage(wall, 0, 0); g.drawImage(page, 0, 0); for (const d of w) { d.a = Math.max(0, d.a - .07); const o = d.a * .9; C(g, '#a08c76', d.x, 140, 30); C(g, '#8a7664', d.x, 141, 28); for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i / 7) * Math.PI * 2 - o, X = d.x + Math.cos(a) * 26, Y = 140 + Math.sin(a) * 26; C(g, i ? '#5c4e44' : '#c9a45c', X, Y, 2); } heb(g, set[d.i], d.x, 139 - d.a * 6 | 0, 38, glow ? '#ffdb7a' : '#241c1a'); if (G.kb && w[v.sel] === d && !done) R(g, '#ffdb7a', d.x - 12, 180, 25, 2); if (glow) { g.globalAlpha = .16 + Math.sin(t * 5) * .08; C(g, '#eab043', d.x, 140, 34); g.globalAlpha = 1; } } }
+    hint: 'Three wheels, three letters. I’ve seen this door before, on Father’s page. Tap a wheel to turn it.', kh: 'Keys: left and right choose, E turns, P takes out the page.', sel: 0,
+    show() { if (done) return; out = !out; sfx.brush(); $('cv').style.cursor = out ? 'pointer' : 'default'; if (out) tip('', 'Father’s page, from the parcel. Tap it to put it away.'); else tip('', 'Tap a wheel to turn it.'); },
+    key(k) { if (k === 'p' || k === 'P' || out) { v.show(); return true; } if (k === 'left' || k === 'right') { v.sel = Math.max(0, Math.min(2, v.sel + (k === 'left' ? 1 : -1))); return true; } if (['act', 'up', 'down'].includes(k)) { v.down(w[v.sel].x, 140); return true; } }, hints: () => ['Father wrote: “Truth stands on three legs: the first, the middle and the last.” Take out his page and see which letters he ringed.', 'He means the alphabet. It starts at א, turns at מ and ends at ת. And Hebrew is read from the right.', 'Right-hand wheel א, middle wheel מ, left-hand wheel ת.'], solve() { if (lock || done) return; out = 0; w.forEach((d, i) => { d.i = set.indexOf(want[i]); d.a = 1; }); sfx.turn(); check(); }, buttons: [['Father’s page', () => v.show()], ['Step back', () => { if (!lock) v.end(0); }]],
+    down(x, y) { if (out) return v.show(); if (lock || done) return; for (const d of w) if (Math.hypot(x - d.x, y - 140) < 37) { d.i = (d.i + 1) % set.length; d.a = 1; sfx.turn(); lock = 1; setTimeout(async () => { lock = 0; await check(); }, 260 / G.rate); return; } },
+    draw(g, t) { if (out) return void g.drawImage(page, 0, 0); g.drawImage(wall, 0, 0); for (const d of w) { d.a = Math.max(0, d.a - .07); const o = d.a * .9; C(g, '#a08c76', d.x, 140, 30); C(g, '#8a7664', d.x, 141, 28); for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i / 7) * Math.PI * 2 - o, X = d.x + Math.cos(a) * 26, Y = 140 + Math.sin(a) * 26; C(g, i ? '#5c4e44' : '#c9a45c', X, Y, 2); } heb(g, set[d.i], d.x, 139 - d.a * 6 | 0, 38, glow ? '#ffdb7a' : '#241c1a'); if (G.kb && w[v.sel] === d && !done) R(g, '#ffdb7a', d.x - 12, 180, 25, 2); if (glow) { g.globalAlpha = .16 + Math.sin(t * 5) * .08; C(g, '#eab043', d.x, 140, 34); g.globalAlpha = 1; } } }
   };
   v.w = w; return runView(v);
 }
@@ -222,6 +223,11 @@ async function carveYear() {
 
 // ---- close-ups with lettering added on top ---------------------------------
 const PIC = {
+  yard: () => cached('picyard', () => { // 1590, from outside: a shut door and what light gets round it
+    const g = mk(); g.drawImage(ART.s_gate, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#5a5872'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+    for (let y = 161; y < 206; y++) for (let x = 130; x < 260; x++) { const d = Math.hypot((x - 194) / (26 + (y - 161) * .8), (y - 161) / 40), k = (1 - d) * 5 + BAYER[(y & 3) * 4 + (x & 3)]; if (k > .5) R(g, `rgba(255,160,70,${Math.min(5, Math.round(k)) * .06})`, x, y, 1, 1); }
+    R(g, '#c08424', 173, 161, 43, 2); R(g, '#ffdf9a', 176, 161, 37, 1); R(g, 'rgba(255,190,100,.55)', 194, 96, 1, 65); return g.canvas; }),
+  page: () => cached('under', () => deskOf(underdrawing)),
   parcel: () => cached('picparcel', () => { const g = mk(); g.imageSmoothingEnabled = false; g.drawImage(ART.c_parcel, 0, 0, W, H); const t = (s, x, y, f, c) => { const m = mk(); m.font = f; m.fillText(s, x, y); const d = m.getImageData(0, 0, W, H).data; for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 110) R(g, c, i % W, i / W | 0, 1, 1); }; const hand = 'italic 700 17px "Frank Ruhl Libre",serif'; t('Dr Adam Stone', 138, 92, hand, '#2a2440'); t('London', 150, 115, hand, '#2a2440'); t('Anglie', 164, 138, hand, '#2a2440'); const p = '400 10px Digits,"Pixelify Sans",monospace'; t('PRAHA', 188, 44, p, '#1c0f0c'); t('24.10.89', 182, 55, p, '#1c0f0c'); return g.canvas; })
 };
 
@@ -362,45 +368,3 @@ const clayArt = m => cached('clay' + m, () => { // paler when dry, darker and gl
   g.putImageData(im, 0, 0); return g.canvas;
 });
 
-// ---- 1590: something under a cloth, and what stood in the gate. Nothing here may prove or rule out that he was alive -----------------------------------
-const GATE = { x: 192, base: 166, top: 77, fx: 150, fy: 184 }; // gate centre, foot and top of the arch; where the clay man stands
-function clayMan(g, x, y, s, c, sway = 0) { // crude, broad, hardly any neck; y = feet
-  const q = (...p) => P(g, c, ...p.map((v, i) => i % 2 ? y - v * s : x + (v + sway * p[i + 1] / 60) * s));
-  q(-13, 0, -14, 24, -2, 27, -3, 0); q(4, 0, 3, 27, 14, 24, 13, 0); q(-14, 22, -20, 50, -9, 55, 9, 55, 20, 49, 14, 22); q(-19, 50, -26, 34, -25, 15, -18, 14, -18, 32, -12, 46); q(19, 50, 27, 35, 27, 17, 20, 15, 19, 32, 12, 46); q(-8, 53, -10, 62, -7, 70, 6, 71, 10, 63, 8, 53);
-}
-function smallMan(g, lx) { // only ever seen under wet linen: broad, bowed, heavier than cloth ought to look
-  const s = lx < GATE.fx ? -1 : 1, H0 = 58, half = v => v > .93 ? 7 * Math.sqrt(Math.max(0, 1 - ((v - .86) / .14) ** 2)) : v > .78 ? 7 + (.93 - v) * 8 : v > .7 ? 8.2 + (.78 - v) * 78 : 14.5 + (.7 - v) * 9 + (v < .06 ? 3 : 0);
-  C(g, 'rgba(0,0,0,.5)', GATE.fx, GATE.fy, 24, 4);
-  for (let r = 0; r < H0; r++) { const v = r / H0, w = half(v), y = GATE.fy + 1 - r; for (let x = -Math.round(w); x <= w; x++) {
-    const X = GATE.fx + x, u = x / (w + .5), fold = Math.sin(x * (.75 - v * .2) + Math.sin(r * .09) * 1.6) * (v < .74 ? .2 : .06) * (1 - v * .4), sag = v > .55 && v < .74 ? Math.sin((x * x) * .02 + r * .8) * .07 : 0, k = .46 + u * s * .42 - u * u * .12 + fold + sag + (fbm(X / 5, y / 5) - .5) * .25 + (v < .05 ? -.2 : 0) + (BAYER[(y & 3) * 4 + (X & 3)] - .5) * .2;
-    R(g, k > .84 ? '#a3937a' : k > .64 ? '#786a59' : k > .44 ? '#51463c' : k > .24 ? '#332b27' : '#1b1715', X, y, 1, 1); } }
-}
-function castShadow() {
-  let done = 0, held = 0, lock = 0, tries = 0; const near = v => Math.max(0, Math.min(1, (212 - v.ly) / 24));
-  const shape = v => { const n = near(v), s = .75 + n * n * 1.75; return { s, x: GATE.fx + (GATE.fx - v.lx) * (.5 + s * .55), top: GATE.base - 71 * s }; };
-  const say1 = s => { const p = $('hint').querySelector('p'); if (p) p.textContent = s; };
-  const judge = async () => {
-    if (done || lock) return; const h = shape(v), dx = h.x - GATE.x; tries++; 
-    if (h.top > GATE.top - 14) return say1('“Not yet,” says the rabbi. “They have to see him from the bridge.”'); if (h.top < 2) return say1('“Now he is only darkness,” says the rabbi. “Nobody runs from the dark. They run from someone in it.”');
-    if (Math.abs(dx) > 15) return say1('“They will come in by the gate,” says the rabbi. “That is where he is needed.”');
-    done = 1; held = 0; A.tone(55, 3, 'triangle', .2, 0, 0, 1); G.shake = .2; await wait(900); v.ready?.();
-  };
-  const v = {
-    hint: 'Move the lamp until he fills the gate. The rabbi says not to lift the cloth.', kh: 'Arrow keys move it, E asks the rabbi.', cursor: 'grab', lx: 96, ly: 208, sway: 0, shake: 0,
-    set(x, y) { v.lx = Math.max(64, Math.min(330, x)); v.ly = Math.max(188, Math.min(212, y)); },
-    key(k) { const d = { left: [-5, 0], right: [5, 0], up: [0, -2], down: [0, 2] }[k]; if (done) return false; if (d) { v.set(v.lx + d[0], v.ly + d[1]); return true; } if (k === 'act') { judge(); return true; } },
-    down(x, y) { if (done) return; held = 1; v.set(x, y); }, move(x, y, h) { if (h && held && !done) v.set(x, y); }, up() { if (held) { held = 0; judge(); } },
-    draw(g, t) {
-      g.drawImage(ART.s_gate, 0, 0); const h = shape(v), n = near(v), w = v.shake ? Math.sin(t * 11) * v.shake + Math.sin(t * 17) * v.shake * .6 : Math.sin(t * 2.3) * .25;
-      const m = mk(); m.globalAlpha = .3; for (const k of [-1, 1, 0]) { if (!k) m.globalAlpha = 1; clayMan(m, h.x + w * 2 + k * (1 + n * 2.5), GATE.base + 1, h.s * (k ? 1.015 + n * .015 : 1), '#000', v.sway + w); } // soft edge, then the man
-      g.save(); g.beginPath(); g.rect(0, 0, W, GATE.base + 1); g.clip(); g.globalAlpha = .86; g.drawImage(m.canvas, 0, 0); g.restore();
-      const lit = g.createRadialGradient(v.lx * .4 + 100, 120, 20, v.lx * .4 + 100, 110, 260); lit.addColorStop(0, `rgb(${232 + w * 14 | 0},${176 + w * 10 | 0},116)`); lit.addColorStop(.5, '#6a5046'); lit.addColorStop(1, '#1c1a26'); g.globalCompositeOperation = 'multiply'; g.fillStyle = lit; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
-      g.save(); g.globalAlpha = .9 + w * .08; g.drawImage(cached('floorlight', () => { const q = mk(140, 60); for (let y = 0; y < 60; y++) for (let x = 0; x < 140; x++) { const d = Math.hypot((x - 70) / 70, (y - 30) / 30), k = (1 - d) * 5 + BAYER[(y & 3) * 4 + (x & 3)]; if (k > .5) R(q, `rgba(255,170,80,${Math.min(5, Math.round(k)) * .075})`, x, y, 1, 1); } return q.canvas; }), Math.round(v.lx - 70), Math.round(v.ly - 32)); g.restore();
-      smallMan(g, v.lx);
-      const x = v.lx | 0, y = v.ly | 0; R(g, '#15110f', x - 5, y - 2, 11, 4); R(g, '#7a5a34', x - 4, y - 3, 9, 3); P(g, '#c08424', x - 2, y - 3, x, y - 11 + w, x + 3, y - 3); R(g, '#fff3bf', x, y - 7, 1, 4);
-    }
-  };
-  v.hints = () => ['Watch the gate, not the cloth. The lamp decides how much of him can be seen there.', 'The nearer the lamp, the taller he stands. Move it one way and he goes the other.', 'Put the lamp just behind him, and a little to his left. He moves right, into the gate, and his head rises above the arch.'];
-  v.want = [123, 193]; v.shape = () => shape(v); v.solve = () => { if (done) return; v.set(...v.want); judge(); };
-  return v;
-}

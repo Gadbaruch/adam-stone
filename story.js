@@ -46,7 +46,7 @@ const NOTES = {
 const ITEMS = {
   passport: { name: 'Passport', look: () => say('adam', 'Mine again. I could be home by tonight.') },
   toe: { name: 'Clay toe', look: () => talk('adam', 'East, and three strokes. It’s still damp.', 'adam', 'I shouldn’t like to have to explain it to anybody.') },
-  page: { name: 'Father’s page', look: () => talk('adam', 'The Hebrew page from the parcel. His hand, pretending to be somebody else’s.', 'adam', 'Underneath the top writing, three ringed letters. The first, the middle and the last.', ...(f.toe ? ['adam', 'And fifteen, written as ten and five. The Keeper winced at it too.'] : [])) },
+  page: { name: 'Father’s page', look: async () => { body.classList.add('high'); await still('page'); await wait(900); await talk('adam', 'The page from the parcel. His hand, pretending to be somebody else’s.', 'adam', 'A lion, a door, three wheels. And three ringed letters: the first, the middle and the last.', ...(f.toe ? ['adam', 'And fifteen, written as ten and five. The Keeper winced at it too.'] : [])); unstill(); body.classList.remove('high'); } },
   notebook: { name: 'Father’s notebook', look: () => talk('father', '“Truth stands on three legs: the first, the middle and the last.”', 'father', '“Remove the first and what is left is dead.”', 'adam', f.under ? 'The three ringed letters. First, middle, last.' : 'He wrote like that. Shopping lists, too.') },
   package: { name: 'Package', look: () => talk('adam', 'My name, in Father’s handwriting. No note. I’ll open it at the worktable.') },
   photo: { name: 'Photograph', look: async () => { await still('photo'); await talk('adam', 'An arched door. Number 17. On the back: “Loew. By flame, not by lamp.”'); unstill(); } },
@@ -251,23 +251,22 @@ async function doToe() {
   await talk('adam', 'It’s still damp inside. It’s four hundred years old.', 'keeper', 'I wet the cloth every night.', 'adam', 'Every night?', 'keeper', 'Most nights.', 'adam', 'My father’s hands were covered in wet clay.');
   await talk('adam', 'What was it for? All of him, I mean.', 'keeper', 'I can only tell you what I was told. It was told by the boy who held the lamp.');
 }
-async function night1590() {
-  await fade(1, 900); unstill(); body.classList.add('past'); await card('Prague, about 1590', 'The same quarter, before anyone had a story to tell about it.', 3000); await still('rabbi'); await uncard(); await fade(0, 900); await wait(700);
-  await talk('scribe', 'Rabbi? There are men at the bridge. They have torches.', 'rabbi', 'Yes. I have been speaking to Him about it all night.', 'rabbi', 'Tell me something. You copy the prayers. Do you ever feel that nobody is listening?');
-  const c = await choose([['Every day.', 'yes'], ['I thought it was only me.', 'me'], ['Rabbi, you mustn’t say that.', 'no']]); f.heard = c;
-  await talk('rabbi', { yes: 'Every day. And still such beautiful handwriting.', me: 'So did I. For sixty years.', no: 'No. That is why I am asking you, and not the congregation.' }[c]);
-  sfx.glass(); G.shake = .4; await wait(900); await talk('scribe', 'That was the glazier’s house.', 'tell', 'The old man looks at the candle a little longer. Then he gets up and puts on his coat.', 'rabbi', 'Then we had better do it ourselves.');
-  await fade(1, 700); unstill(); const v = castShadow(), end = runView(v); await wait(300); await fade(0, 900);
-  const ready = new Promise(r => v.ready = r);
-  await talk('tell', 'River clay. Two hours, four hands. Before the breast is closed, the rabbi unwraps something and presses it in.', 'scribe', 'What is that?', 'rabbi', 'Older than this. Fetch the lamp.', 'tell', 'When you come back there is a wet cloth over him. The rabbi’s lips have just stopped moving.', 'scribe', 'What did you say to him?', 'rabbi', 'Set the lamp down where I show you.'); v.freshHint?.();
-  await ready; sfx.torches(); await talk('tell', 'Boots. Then the bar of the gate, breaking.', 'tell', 'The wind finds the lamp. Something under the cloth settles, as wet clay does.');
-  const w = await choose([['Shield the flame with your hands.', 'shield'], ['Let it shake.', 'shake']]); f.flame = w; if (w === 'shake') v.shake = 1.4; sfx.door(); await wait(900); v.sway = 5; await wait(700);
-  await fade(1, 200); v.end(); await still('mob'); sfx.roar(); G.shake = .6; await fade(0, 250); await wait(2400);
-  await talk('tell', 'Nobody struck him. Nobody came near enough.', 'tell', 'By morning each of them had seen something different, and all of them had seen it clearly.');
+async function night1590() { // told, never played: whoever moves the lamp knows too much. The boy sees a closed door, and we see only faces
+  await fade(1, 900); unstill(); body.classList.add('past'); await card('Prague, about 1590', 'As the boy who held the lamp told it.', 3000); await still('rabbi'); await uncard(); await fade(0, 900); await wait(700);
+  await talk('scribe', 'Rabbi? There are men at the bridge. They have torches.', 'rabbi', 'I know. I have been asking Him since yesterday.', 'scribe', 'And what does He say?', 'rabbi', 'He is waiting to see what we will do.');
+  sfx.glass(); G.shake = .4; await wait(900); await talk('scribe', 'That was the glazier’s house.', 'tell', 'The old man looks at the candle a little longer. Then he gets up and puts on his coat.');
+  await talk('rabbi', 'I have asked long enough. There is a way of calling Him that He cannot refuse.', 'scribe', 'Is that allowed?', 'rabbi', 'No. Wash your hands, and bring the lamp.');
+  await fade(1, 900); body.classList.add('high'); await still('yard'); await fade(0, 900); await wait(900);
+  await talk('tell', 'River clay. Two hours, four hands. Before the breast is closed, the rabbi unwraps something and presses it in.', 'scribe', 'What is that?', 'rabbi', 'Older than this. Now go outside, and shut the door.');
+  await talk('tell', 'The boy stands in the yard. Through the door he can hear the rabbi speak, and stop, and wait, the way you wait when somebody is answering.');
+  sfx.torches(); await talk('tell', 'Then boots. Then the bar of the gate, breaking.', 'tell', 'Behind the boy, the door opens.');
+  await fade(1, 200); await wait(600); body.classList.remove('high'); await still('mob'); sfx.roar(); G.shake = .6; await fade(0, 250); await wait(2600);
+  await talk('tell', 'Nobody struck them. Nobody came near enough.', 'tell', 'By morning each of them had seen something different, and all of them had seen it clearly.');
   await fade(1, 700); await still('rabbi'); await fade(0, 700);
-  await (w === 'shield' ? talk('scribe', 'He turned his head.', 'rabbi', 'You have been awake for two nights.', 'scribe', 'I was holding the flame still, Rabbi. Did you not see?', 'rabbi', 'My eyes were shut. I was asking.', 'scribe', 'And did anyone answer?', 'tell', 'The rabbi looks at the clay on his hands for a long time.') : talk('scribe', 'He turned his head.', 'rabbi', 'You let the flame shake.', 'scribe', 'Yes. And then it was still again, and he had not finished turning.', 'tell', 'The rabbi looks at the clay on his hands for a long time.', 'rabbi', 'Do not write that down.'));
-  await talk('tell', 'When it gets light there is wet clay on the stones, all the way from the cloth to the gate.', 'tell', 'It had rained. And two men had been carrying clay all night.');
-  learn('mob'); f.night = 1; await fade(1, 900); unstill(); body.classList.remove('past');
+  await talk('scribe', 'Rabbi, what did they see?', 'rabbi', 'What did you see?', 'scribe', 'I had my eyes shut.', 'rabbi', 'Good. Then you will be able to sleep.', 'tell', 'He looks at the clay on his hands for a long time.', 'rabbi', 'We must never do that to Him again.');
+  learn('mob'); f.night = 1; await fade(1, 900); unstill(); body.classList.remove('past'); refresh(); await wait(500); await fade(0, 900);
+  await talk('keeper', 'In the morning there was wet clay on the stones, all the way from the door to the gate.', 'adam', 'They’d been carrying clay all night.', 'keeper', 'Yes. And it had rained. My grandfather also said so.');
+  await talk('keeper', 'That same day they broke him into pieces, and gave them to people who could keep quiet. One does not do that to a statue.', 'adam', 'One might, if one didn’t want anybody to look at it closely.', 'keeper', 'You see? One hour, and already you argue like one of us.');
 }
 async function takePassport() {
   f.lit = 0; f.out = 1; await fade(1, 500); await card('Three in the morning', '', 1600); enter('lane', 196, 190, -1); await uncard(); await fade(0); save();
