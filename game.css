@@ -69,8 +69,8 @@ body.still.high #say{inset:3.5% 6% auto}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .keys{margin:.5em 0 0;font-size:clamp(14px,1.9cqw,21px);text-align:center;color:#f1e4c4;text-shadow:0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000}
 .menu{justify-content:center}
-#tools{grid-template-columns:auto auto}#bNotes{grid-column:1/-1}
-#tools #bNotes.fresh{background:#5e2430}
+#tools{grid-template-columns:auto auto}body.view #tools{grid-template-columns:auto}
+#tools .fresh{background:#5e2430}
 body.atTitle #bNotes{visibility:hidden}body.view #bNotes{display:none}
 #notes,#chap{width:min(760px,94vw);height:min(640px,90dvh);max-width:none;max-height:none;padding:0;border:0;background:#ead9ae;color:#33201a;box-shadow:0 0 0 6px #5e2430,0 20px 60px #000}
 #notes[open],#chap[open]{display:flex;flex-direction:column}
@@ -94,3 +94,14 @@ body.past #bag,body.past #bNotes,body.past #bGoal{visibility:hidden}
 #chapList button:hover,#chapList button:focus-visible{background:#7d303b}#chapList button:disabled{background:#cdb98a;color:#6b5638;cursor:default}
 #chapList small{font-size:14px;white-space:nowrap}
 .menu{flex-wrap:wrap}
+
+#watch{display:none;flex:1;margin:0;font-size:15px;line-height:1.3;color:var(--dim)}#watch button{min-height:32px;padding:0 6px;color:var(--ink);text-decoration:underline}
+body.atTitle #watch{display:block}body.atTitle #bag,body.atTitle #bNotes,body.atTitle #bGoal{display:none}body.atTitle #tools{grid-template-columns:auto}
+#fb{width:min(560px,94vw);max-height:92dvh;padding:0;border:0;background:#ead9ae;color:#33201a;box-shadow:0 0 0 6px #5e2430,0 20px 60px #000;overflow-y:auto}#fb::backdrop{background:#0a0710cc}
+#fb header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#5e2430;color:#f6e6be}#fb h2{margin:0;font:400 38px/1 "Jacquard 24",Digits,"Pixelify Sans",serif}#fb header button{min-height:44px;padding:4px 16px;background:#7d303b}
+#fb .in{padding:16px 20px 20px;display:grid;gap:12px}#fb p{margin:0;font:15px/1.4 Georgia,"Times New Roman",serif}
+#fb .kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}#fb .kinds button{min-height:44px;background:#d6c08a;color:#33201a}#fb .kinds button[aria-pressed=true]{background:#5e2430;color:#f6e6be}
+#fb textarea{width:100%;padding:10px;border:2px solid #8a6a3a;border-radius:0;background:#f8eed0;color:#33201a;font:17px/1.4 Georgia,"Times New Roman",serif;resize:vertical}
+#fb .go{display:flex;gap:14px;align-items:center}#fbSend{min-height:44px;padding:4px 24px;background:#5e2430;color:#fff0d4}#fbSend:disabled{opacity:.55;cursor:default}
+@media(max-width:600px){#title .keys{display:none}} /* no keyboard on a phone, and no room */
+@media(max-height:480px){#fb header{padding:4px 20px}#fb .in{padding:8px 20px 10px;gap:7px}#fb .kinds{grid-template-columns:repeat(4,1fr)}#fb textarea{height:84px}}

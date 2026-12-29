@@ -31,14 +31,21 @@
     <ul id="list" aria-label="Things out of place"></ul>
     <div id="choices"></div>
     <div id="hint"></div>
+    <p id="watch"><span id="watchText"></span> <button id="watchOff"></button></p>
     <div id="tools">
       <button id="bNotes">Field notes</button>
+      <button id="bSay">Feedback</button>
       <button id="bGoal">What now?</button>
       <button id="bMute" aria-pressed="false">Sound on</button>
     </div>
   </div>
   <dialog id="notes" aria-labelledby="nh"><header><h2 id="nh">Field notes</h2><div><button id="bChap2">Chapters</button> <button id="bClose">Close</button></div></header><div id="noteList"></div></dialog>
   <dialog id="chap" aria-labelledby="ch"><header><h2 id="ch">Chapters</h2><button id="bChapClose">Close</button></header><p>Go back to any chapter you have reached. Your furthest place is kept.</p><div id="chapList"></div></dialog>
+  <dialog id="fb" aria-labelledby="fh"><header><h2 id="fh">Feedback</h2><button id="fbClose">Close</button></header><div class="in">
+    <div class="kinds"><button data-k="stuck">I’m stuck</button><button data-k="confused">I’m confused</button><button data-k="broken">Something broke</button><button data-k="like">I like this</button></div>
+    <label for="fbText">What happened? One line is plenty.</label><textarea id="fbText" rows="4" maxlength="2000"></textarea>
+    <p>It’s sent with your place in the game, so there’s no need to explain where you are. Please leave out names and addresses.</p>
+    <div class="go"><button id="fbSend">Send</button><span id="fbNote" role="status"></span></div></div></dialog>
 </main>
 <script src="art.js"></script>
 <script src="rooms.js"></script>
@@ -53,5 +60,6 @@
 <script src="more.js"></script>
 <script src="alive.js"></script>
 <script src="chapters.js"></script>
+<script src="track.js"></script>
 </body>
 </html>
