@@ -1,7 +1,7 @@
 // The feedback button, and anonymous notes on where players get stuck or stop. Loads last.
 // No names, no cookies, no outside script: a random number per browser, and what happened in the game. It can be turned off on the title screen.
 const Track = (() => {
-  const to = { url: 'https://eu.i.posthog.com/i/v0/e/', key: 'phc_xnKMLWMtY8jqdWP3FC6jYufoTHCnXN7nycNx5HZGT7gj', live: location.hostname === 'gadbaruch.github.io' }, sent = [], KEY = 'adam-stone-beta';
+  const to = { url: 'https://eu.i.posthog.com/i/v0/e/', key: 'phc_xnKMLWMtY8jqdWP3FC6jYufoTHCnXN7nycNx5HZGT7gj', live: ['gadbaruch.com', 'gadbaruch.github.io'].includes(location.hostname) }, sent = [], KEY = 'adam-stone-beta';
   let me; try { me = JSON.parse(localStorage.getItem(KEY)); } catch { } me = me && me.id ? me : { id: '', top: 0, off: 0 };
   const rnd = () => (crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')), visit = rnd();
   const put = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch { } };
